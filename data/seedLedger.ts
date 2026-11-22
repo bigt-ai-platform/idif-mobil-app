@@ -255,7 +255,7 @@ export const seedLedger: SignedRecord[] = [
 
   // ── SUBSCRIPTIONS ─────────────────────────────────────────────────────────
   // Ada – Business plan, active, 20 days left from seed date
-  record('subscription', dids.ada, 'Business', { subscriber: dids.ada, tier: 'Business', billing: 'monthly', periodEnd: '2026-10-29T12:00:00.000Z', txRef: 'ADA-BUSINESS-SUB-VERIFIED', status: 'active' } as any, 'confirmed', 'tx-seed-sub-ada'),
+  record('subscription', dids.ada, 'Business', { subscriber: dids.ada, tier: 'Business', billing: 'monthly', periodEnd: '2027-12-31T12:00:00.000Z', txRef: 'ADA-BUSINESS-SUB-VERIFIED', status: 'active' } as any, 'confirmed', 'tx-seed-sub-ada'),
   // Ben – Freelancer, EXPIRED
   record('subscription', dids.ben, 'Freelancer', { subscriber: dids.ben, tier: 'Freelancer', billing: 'monthly', periodEnd: '2026-09-01T00:00:00.000Z', txRef: 'BEN-FREELANCER-SUB-EXPIRED', status: 'active' } as any, 'confirmed', 'tx-seed-sub-ben'),
 

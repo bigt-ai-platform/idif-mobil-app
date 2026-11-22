@@ -77,7 +77,7 @@ describe('Phase 6 Funding Validators & Domain Rules', () => {
       goal: 10000,
       currency: 'BIG',
       valueUsd: 5000,
-      deadline: '2026-11-20T00:00:00.000Z',
+      deadline: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
       termsCid: 'cid:terms',
       status: 'open',
       story: 'This is a valid long story describing the second campaign attempt in detail.',

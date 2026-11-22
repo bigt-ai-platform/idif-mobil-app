@@ -4,6 +4,8 @@ import { DashboardData } from '@/types/dashboard';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useIdifState } from '@/hooks/useIdifState';
 import { useAuthStore } from '@/store/authStore';
+import { isBackendLive } from '@/services/backend/config';
+import { syncBackendState } from '@/services/backend/sync';
 export function useDashboard() {
   const [remoteData, setRemoteData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -13,10 +15,14 @@ export function useDashboard() {
   const activeDid = useAuthStore((s) => s.activeDid);
   const fetchDashboard = useCallback(async () => {
     setLoading(true); setError(null);
-    try { if (simulateFailure) throw new Error('Simulated network failure.'); setRemoteData(await homeService.getDashboard()); }
+    try {
+      if (isBackendLive) await syncBackendState(activeDid).catch(() => undefined);
+      if (simulateFailure) throw new Error('Simulated network failure.');
+      setRemoteData(await homeService.getDashboard());
+    }
     catch (err) { setError(err instanceof Error ? err : new Error('Failed to load')); }
     finally { setLoading(false); }
-  }, [simulateFailure]);
+  }, [simulateFailure, activeDid]);
   useEffect(() => { void fetchDashboard(); }, [fetchDashboard]);
   const data = useMemo(() => {
     const base = remoteData;

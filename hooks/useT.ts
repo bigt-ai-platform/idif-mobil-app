@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSettingsStore } from '@/store/settingsStore';
 import i18n from '@/i18n';
+import { DEFAULT_LOCALE, resolveLocale, type AppLocale } from '@/constants/config';
 
 export function useT() {
   const { t: baseT } = useTranslation();
@@ -23,5 +24,5 @@ export function useT() {
     return (result ?? '') as string;
   };
 
-  return { t, locale: (locale || (i18n.language.startsWith('de') ? 'de' : 'en')) as 'en' | 'de' };
+  return { t, locale: (locale || resolveLocale(i18n.language) || DEFAULT_LOCALE) as AppLocale };
 }

@@ -7,6 +7,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { mockDelay } from './mockDelay';
+import { forgetIdentity } from './backend/identity';
 
 export interface DeletePrecheck {
   key: 'activeCampaigns' | 'pendingPayouts' | 'activeSubscription' | 'projectOwnership';
@@ -33,6 +34,8 @@ const SECURE_KEYS_TO_CLEAR = [
   'idif-wallet-mnemonic',
   'idif-pin',
   'idif-session-token',
+  'idif-identity-seed',
+  'idif-identity-profile',
 ];
 
 const accountService = {
@@ -75,6 +78,8 @@ const accountService = {
         // best-effort
       }
     }
+    // Drop the in-memory identity cache too.
+    await forgetIdentity().catch(() => undefined);
 
     const referenceId = `DEL-${Date.now().toString(36).toUpperCase()}`;
     return { success: true, referenceId };

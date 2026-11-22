@@ -21,6 +21,9 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { OfflineBanner } from '@/components/features/offline/OfflineBanner';
 import { TermsUpdatedScreen } from '@/components/features/legal/TermsUpdatedScreen';
 import { LEGAL_VERSION } from '@/constants/config';
+import { isBackendLive } from '@/services/backend/config';
+import { syncBackendState } from '@/services/backend/sync';
+import { useAutoUpdatePrompt } from '@/hooks/useAppUpdate';
 import '../global.css';
 
 const queryClient = new QueryClient();
@@ -41,15 +44,25 @@ export default function RootLayout() {
   const pathname = usePathname();
   const router = useRouter();
   const [isReady, setIsReady] = useState(false);
+  useAutoUpdatePrompt(isReady && hasHydrated && isAuthenticated);
 
   useEffect(() => {
     if (hasHydrated) resumeFromBackground();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'background' || state === 'inactive') markBackgrounded();
-      if (state === 'active') resumeFromBackground();
+      if (state === 'active') {
+        resumeFromBackground();
+        if (isBackendLive && isAuthenticated) void syncBackendState().catch(() => undefined);
+      }
     });
     return () => subscription.remove();
-  }, [markBackgrounded, resumeFromBackground, hasHydrated]);
+  }, [markBackgrounded, resumeFromBackground, hasHydrated, isAuthenticated]);
+
+  // Live mode: hydrate the projection cache from the backend on cold start.
+  useEffect(() => {
+    if (!isBackendLive || !isAuthenticated || !hasHydrated) return;
+    void syncBackendState().catch(() => undefined);
+  }, [isAuthenticated, hasHydrated]);
 
   useEffect(() => {
     if (fontsLoaded) {

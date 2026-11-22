@@ -47,7 +47,18 @@
     "tasks": "Offene Aufgaben",
     "campaigns": "Kampagnen",
     "investments": "Investitionen",
-    "notifications": "Benachrichtigungen"
+    "notifications": "Benachrichtigungen",
+    "account": "Konto",
+    "persona": "Persona",
+    "continueWorking": "Weiterarbeiten",
+    "allProjects": "Alle Projekte",
+    "viewAllProjects": "Alle Projekte anzeigen",
+    "openProject": "{{title}} öffnen",
+    "activeCollaborators": "{{count}} aktiv",
+    "fromLedger": "Aus dem Ledger",
+    "protected": "Geschützt",
+    "published": "Veröffentlicht",
+    "draft": "Entwurf"
   },
   "publish": {
     "title": "Veröffentlichen",
@@ -84,7 +95,11 @@
     "copied": "In die Zwischenablage kopiert",
     "copy": "Kopieren",
     "verified": "Verifiziert",
-    "back": "Zurück"
+    "back": "Zurück",
+    "error": "Fehler",
+    "done": "Fertig",
+    "contact": "Support kontaktieren",
+    "close": "Schließen"
   },
   "errors": {
     "generic": "Etwas ist schiefgelaufen",
@@ -428,7 +443,8 @@
     "confirmReset": "Auf Seed zurücksetzen",
     "logout": "Abmelden",
     "logoutConfirmTitle": "Abmelden?",
-    "logoutConfirmMsg": "Sie benötigen Ihre PIN oder Anmeldedaten, um sich erneut anzumelden."
+    "logoutConfirmMsg": "Sie benötigen Ihre PIN oder Anmeldedaten, um sich erneut anzumelden.",
+    "privacySection": "Datenschutz"
   },
   "help": {
     "title": "Hilfe & Support",
@@ -454,7 +470,8 @@
     "feedbackPlaceholder": "Teilen Sie uns Ihre Gedanken, Vorschläge oder Probleme mit...",
     "submitFeedback": "Nachricht senden",
     "feedbackSentTitle": "Feedback erhalten",
-    "feedbackSentMsg": "Vielen Dank für Ihre Unterstützung bei der Verbesserung der IDIF-Plattform!"
+    "feedbackSentMsg": "Vielen Dank für Ihre Unterstützung bei der Verbesserung der IDIF-Plattform!",
+    "reportProblem": "Problem melden"
   },
   "matching": {
     "recommendedForYou": "Für Sie empfohlen",
@@ -486,7 +503,12 @@
     "cardLabelPerson": "Match: {{name}}",
     "cardLabelProject": "Match: {{title}}",
     "moreOptions": "Weitere Optionen",
-    "allProjects": "Alle Projekte"
+    "allProjects": "Alle Projekte",
+    "emptyNoProjectTitle": "Keine offenen Projekte",
+    "emptyNoProjectDesc": "Öffne ein Projekt, damit Mitwirkende Treffer erhalten.",
+    "goToProjects": "Zu den Projekten",
+    "lockedCountMsg": "{{count}} Treffer gefunden",
+    "featureName": "Matching"
   },
   "aiTools": {
     "title": "KI-Assistententools",
@@ -507,7 +529,9 @@
     "quickPromptList": "Meine geschützten Ideen auflisten",
     "fieldsToFill": "Vorab auszufüllende Felder",
     "approvalTitle": "KI-Vorschlag prüfen",
-    "approvalDescription": "Prüfen und genehmigen Sie den Entwurf, bevor das vorausgefüllte Formular geöffnet wird. Es werden keine Datensätze automatisch verankert."
+    "approvalDescription": "Prüfen und genehmigen Sie den Entwurf, bevor das vorausgefüllte Formular geöffnet wird. Es werden keine Datensätze automatisch verankert.",
+    "prefillPublishSuccess": "Entwurf im Veröffentlichungsablauf vorbefüllt. Nichts wurde übermittelt.",
+    "prefillCampaignSuccess": "Entwurf im Kampagnen-Assistenten vorbefüllt. Nichts wurde übermittelt."
   },
   "offline": {
     "bannerMsg": "Sie sind offline. Ledger-Verankerung ist deaktiviert.",
@@ -707,9 +731,39 @@
     "logOutConfirmTitle": "Abmelden?",
     "logOutConfirmDesc": "Sind Sie sicher, dass Sie sich abmelden möchten?",
     "logOutConfirmSummary": "Ihre lokale Sitzung wird gelöscht und Sie kehren zum Willkommensbildschirm zurück.",
-    "signedIn": "Sicher auf diesem Gerät angemeldet · DID {{did}}..."
+    "signedIn": "Sicher auf diesem Gerät angemeldet · DID {{did}}...",
+    "freePlan": "Kostenlos",
+    "activeLicenses": "{{count}} aktiv",
+    "notVerified": "Nicht verifiziert",
+    "accredited": "Akkreditiert",
+    "basic": "Basis",
+    "expired": "Abgelaufen",
+    "newCount": "{{count}} neu",
+    "member": "Mitglied",
+    "idifMember": "IDIF-Mitglied"
   },
   "demo": {
     "banner": "Demo-Build. Nichts wird auf einer echten Chain aufgezeichnet."
+  },
+  "roles": {
+    "creator": "Creator",
+    "freelancer": "Freelancer",
+    "investor": "Investor",
+    "supporter": "Unterstützer"
+  },
+  "updates": {
+    "title": "App-Updates",
+    "current": "Installierte Version",
+    "check": "Nach Updates suchen",
+    "checking": "Prüfe…",
+    "installing": "Installiere…",
+    "upToDate": "Sie sind auf dem neuesten Stand.",
+    "availableTitle": "Update verfügbar",
+    "availableBody": "Version {{version}} ist verfügbar. Jetzt installieren?",
+    "install": "Installieren",
+    "later": "Später",
+    "unavailable": "Update-Prüfung nicht verfügbar.",
+    "failed": "Update fehlgeschlagen",
+    "failedDetail": "Das Update konnte nicht installiert werden."
   }
 }

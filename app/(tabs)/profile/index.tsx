@@ -68,7 +68,9 @@ export default function ProfileScreen() {
     (s) => s.payload.subscriber === activeDid,
   );
   const entitlements = getEntitlements(userSubs);
-  const planName = entitlements.plan.name;
+  const planName = entitlements.plan.name === 'Free'
+    ? t('profile.freePlan', 'Free')
+    : entitlements.plan.name;
 
   const kycRecord = state.kyc.find(
     (k) => k.from === activeDid || k.to === activeDid,
@@ -76,15 +78,17 @@ export default function ProfileScreen() {
   const kycStatus = kycRecord
     ? Date.parse(kycRecord.payload.expiresAt) > Date.now()
       ? kycRecord.payload.tier === "accredited"
-        ? "Accredited"
-        : "Basic"
-      : "Expired"
-    : "Not verified";
+        ? t('profile.accredited', 'Accredited')
+        : t('profile.basic', 'Basic')
+      : t('profile.expired', 'Expired')
+    : t('profile.notVerified', 'Not verified');
 
   const userLicenses = state.licenses.filter(
     (l) => l.licensee === activeDid || l.granterDid === activeDid,
   );
-  const licenseValue = `${userLicenses.length} active`;
+  const licenseValue = t('profile.activeLicenses', '{{count}} active', {
+    count: userLicenses.length,
+  });
 
   const unreadCount = state.notifications.filter(
     (n) =>
@@ -92,7 +96,10 @@ export default function ProfileScreen() {
       !dismissedIds.includes(n.id) &&
       !readIds.includes(n.id),
   ).length;
-  const notifValue = unreadCount > 0 ? `${unreadCount} new` : undefined;
+  const notifValue =
+    unreadCount > 0
+      ? t('profile.newCount', '{{count}} new', { count: unreadCount })
+      : undefined;
   const { totalCount: matchCount } = useMatches();
   const matchValue = matchCount > 0 ? `${matchCount}` : undefined;
 
@@ -133,12 +140,12 @@ export default function ProfileScreen() {
         <View className="p-4 rounded-2xl bg-surface border border-border/60 flex-row items-center mb-6">
           <Avatar
             uri={user?.avatarUrl}
-            name={user?.name ?? "Member"}
+            name={user?.name ?? t('profile.member', 'Member')}
             size="lg"
           />
           <View className="ml-3.5 flex-1">
             <Text className="text-lg font-semibold text-text" numberOfLines={1}>
-              {user?.name ?? "IDIF Member"}
+              {user?.name ?? t('profile.idifMember', 'IDIF Member')}
             </Text>
             <Text className="text-xs text-muted font-mono">
               {user?.username ?? activeDid}
@@ -146,7 +153,7 @@ export default function ProfileScreen() {
             <View className="mt-1 flex-row items-center gap-1.5">
               <View className="w-2 h-2 rounded-full bg-emerald-500" />
               <Text className="text-xs text-emerald-400 capitalize">
-                {user?.role ?? "Creator"}
+                {t(`roles.${(user?.role ?? 'creator').toLowerCase()}`, user?.role ?? 'Creator')}
               </Text>
             </View>
           </View>

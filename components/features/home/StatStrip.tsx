@@ -4,23 +4,27 @@ import { Lightbulb, FolderKanban, ListTodo, Megaphone, HandCoins, Bell } from 'l
 import { DashboardSummary } from '@/types/dashboard';
 import { useRouter } from 'expo-router';
 import { Colors } from '@/constants/theme';
+import { useT } from '@/hooks/useT';
 
 const items = [
-  { key: 'publishedProjects', label: 'Projects', Icon: FolderKanban, route: '/(tabs)/projects' },
-  { key: 'ideas', label: 'Ideas', Icon: Lightbulb, route: '/(tabs)/publish' },
-  { key: 'openTasks', label: 'Tasks', Icon: ListTodo, route: '/tasks' },
-  { key: 'campaigns', label: 'Campaigns', Icon: Megaphone, route: '/(tabs)/funding' },
-  { key: 'investments', label: 'Invested', Icon: HandCoins, route: '/(tabs)/funding' },
-  { key: 'notifications', label: 'Alerts', Icon: Bell, route: '/notifications' },
+  { key: 'publishedProjects', labelKey: 'home.projects', Icon: FolderKanban, route: '/(tabs)/projects' },
+  { key: 'ideas', labelKey: 'home.ideas', Icon: Lightbulb, route: '/(tabs)/publish' },
+  { key: 'openTasks', labelKey: 'home.tasks', Icon: ListTodo, route: '/tasks' },
+  { key: 'campaigns', labelKey: 'home.campaigns', Icon: Megaphone, route: '/(tabs)/funding' },
+  { key: 'investments', labelKey: 'home.investments', Icon: HandCoins, route: '/(tabs)/funding' },
+  { key: 'notifications', labelKey: 'home.notifications', Icon: Bell, route: '/notifications' },
 ] as const;
 
 export function StatStrip({ summary }: { summary?: DashboardSummary }): React.JSX.Element | null {
   const router = useRouter();
+  const { t } = useT();
   if (!summary) return null;
 
   return (
     <View className="flex-row flex-wrap" style={{ gap: 10 }}>
-      {items.map(({ key, label, Icon, route }) => (
+      {items.map(({ key, labelKey, Icon, route }) => {
+        const label = t(labelKey, labelKey.split('.').pop());
+        return (
         <Pressable
           key={key}
           onPress={() => router.push(route as any)}
@@ -60,7 +64,8 @@ export function StatStrip({ summary }: { summary?: DashboardSummary }): React.JS
             {summary[key] ?? 0}
           </Text>
         </Pressable>
-      ))}
+        );
+      })}
     </View>
   );
 }

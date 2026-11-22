@@ -4,10 +4,61 @@ import { mockDelay } from '@/services/mockDelay';
 import { useAuthStore } from '@/store/authStore';
 import { useLedgerStore } from '@/store/ledgerStore';
 import { validateRecord } from '@/domain/validators';
-let statusListeners: Array<() => void> = [];
+import { isBackendLive } from './backend/config';
+import { buildSocialRecord, postSignedRecord } from './backend/records';
+import { createProject } from './backend/api';
+import { syncBackendState } from './backend/sync';
+
+let statusListeners: (() => void)[] = [];
 const notify = () => statusListeners.forEach((fn) => fn());
+
+/**
+ * Live mode: turn the app's record write into a signed `social.*` record,
+ * anchor it through the graph-indexer, then refresh the local projection cache.
+ */
+async function anchorLive<T extends RecordType>(
+  type: T,
+  payload: SignedRecord<T>['payload'],
+  options?: { from?: string; to?: string }
+): Promise<Pick<SignedRecord<T>, 'txid' | 'status'>> {
+  const auth = useAuthStore.getState();
+  if (auth.walletLocked) throw new Error('WALLET_LOCKED');
+  const from = options?.from ?? auth.activeDid;
+  const p = payload as unknown as Record<string, unknown>;
+
+  // A project is a group + metadata. The backend owns group-id generation so
+  // two publishes can never collide on a placeholder id.
+  if (type === 'project') {
+    const created = await createProject({
+      title: String(p.title ?? ''),
+      stage: typeof p.stage === 'string' ? p.stage : undefined,
+      ipId: typeof p.ipId === 'string' ? p.ipId : undefined,
+      summary: typeof p.summary === 'string' ? p.summary : undefined,
+    });
+    await syncBackendState(from).catch(() => undefined);
+    notify();
+    return { txid: created.txid, status: 'confirmed' };
+  }
+
+  const to =
+    options?.to ??
+    (typeof p.ipId === 'string' ? p.ipId : undefined) ??
+    (typeof p.projectId === 'string' ? p.projectId : undefined) ??
+    (typeof p.groupId === 'string' ? p.groupId : undefined) ??
+    (typeof p.campaignId === 'string' ? p.campaignId : undefined) ??
+    'record-target';
+
+  const record = buildSocialRecord(type, payload, from, to);
+  const anchored = await postSignedRecord(record);
+  await syncBackendState(from).catch(() => undefined);
+  notify();
+  return { txid: anchored.txid, status: 'confirmed' };
+}
+
 export const chainService = {
   async anchor<T extends RecordType>(type: T, payload: SignedRecord<T>['payload'], options?: { from?: string; to?: string }): Promise<Pick<SignedRecord<T>, 'txid' | 'status'>> {
+    if (isBackendLive) return anchorLive(type, payload, options);
+
     const auth = useAuthStore.getState();
     if (auth.walletLocked) throw new Error('WALLET_LOCKED');
     const from = options?.from ?? auth.activeDid ?? 'did:idif:local-user';

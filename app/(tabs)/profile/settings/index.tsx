@@ -10,20 +10,20 @@ import {
   SettingsGroup,
   SettingsRow,
   SwitchRow,
-  SegmentedRow,
   DevSection,
-  LogoutRow,
 } from "../../../../components/features/settings";
 import { useSettingsStore } from "../../../../store/settingsStore";
+import { LanguageSelectRow } from "@/components/ui/LanguageSwitch";
 import { useT } from "@/hooks/useT";
+import { useAppUpdate } from "@/hooks/useAppUpdate";
 import {
-  Globe,
   ShieldCheck,
   CreditCard,
   KeyRound,
   FileCode,
   Layers,
   Download,
+  RefreshCw,
   Trash2,
   UserX,
 } from "lucide-react-native";
@@ -36,9 +36,8 @@ export default function SettingsScreen() {
   const { t } = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { current, checking, installing, check } = useAppUpdate();
   const {
-    locale,
-    setLocale,
     previewEscrow,
     setPreviewEscrow,
     showTechDetails,
@@ -93,16 +92,7 @@ export default function SettingsScreen() {
 
         {/* Preferences */}
         <SettingsGroup title={t("settings.preferencesSection", "Preferences")}>
-          <SegmentedRow
-            icon={Globe}
-            label={t("settings.language", "Language")}
-            value={locale}
-            options={[
-              { label: "English", value: "en" },
-              { label: "Deutsch", value: "de" },
-            ]}
-            onValueChange={(val) => setLocale(val as any)}
-          />
+          <LanguageSelectRow label={t("settings.language", "Language")} />
 
           <SwitchRow
             icon={Layers}
@@ -128,6 +118,27 @@ export default function SettingsScreen() {
         </SettingsGroup>
 
         {/* Privacy & AI Activity */}
+        <SettingsGroup title={t("updates.title", "App updates")}>
+          <SettingsRow
+            icon={Download}
+            label={t("updates.current", "Installed version")}
+            value={`${current.versionName} (${current.versionCode})`}
+            showChevron={false}
+          />
+          <SettingsRow
+            icon={RefreshCw}
+            label={
+              checking
+                ? t("updates.checking", "Checking…")
+                : installing
+                  ? t("updates.installing", "Installing…")
+                  : t("updates.check", "Check for updates")
+            }
+            onPress={() => void check(true)}
+            showChevron={!checking && !installing}
+          />
+        </SettingsGroup>
+
         <SettingsGroup title={t("settings.privacySection", "Privacy")}>
           <SettingsRow
             icon={UserX}

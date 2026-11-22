@@ -45,16 +45,28 @@ function withAndroidSecurity(config) {
       const dataRulesContent = `<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
     <cloud-backup>
-        <exclude path="." />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </cloud-backup>
     <device-transfer>
-        <exclude path="." />
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
     </device-transfer>
 </data-extraction-rules>
 `;
       fs.writeFileSync(path.join(resXmlDir, 'data_extraction_rules.xml'), dataRulesContent);
 
       // network_security_config.xml
+      // HTTPS is required for all public traffic, but local development must
+      // reach the dai services over plain HTTP (adb reverse / emulator host).
+      // Whitelisting the loopback hosts keeps production HTTPS-only while
+      // allowing `npx expo run:android` against ./scripts/dev.sh.
       const networkConfigContent = `<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
@@ -62,6 +74,11 @@ function withAndroidSecurity(config) {
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
 </network-security-config>
 `;
       fs.writeFileSync(path.join(resXmlDir, 'network_security_config.xml'), networkConfigContent);

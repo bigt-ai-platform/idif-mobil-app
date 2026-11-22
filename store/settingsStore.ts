@@ -2,10 +2,10 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
-import type { AppLocale } from '@/constants/config';
+import { resolveLocale, type AppLocale } from '@/constants/config';
 import i18n from '@/i18n';
 
-const deviceLocale: AppLocale = getLocales()[0]?.languageCode?.startsWith('de') ? 'de' : 'en';
+const deviceLocale: AppLocale = resolveLocale(getLocales()[0]?.languageCode);
 
 export type SettlementFailureReason =
   | 'none'

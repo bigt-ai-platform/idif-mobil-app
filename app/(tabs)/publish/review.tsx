@@ -170,7 +170,7 @@ export default function PublishReviewScreen() {
             await chainService.anchor(
               "project",
               {
-                groupId: "a".repeat(64),
+                groupId: "",
                 ipId,
                 title: draft.title,
                 stage: "idea",

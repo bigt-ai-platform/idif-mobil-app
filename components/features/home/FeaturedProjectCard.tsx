@@ -8,6 +8,7 @@ import {
 import { FeaturedProject } from "@/types/dashboard";
 import { useRouter } from "expo-router";
 import { Colors } from "@/constants/theme";
+import { useT } from "@/hooks/useT";
 
 export function FeaturedProjectCard({
   project,
@@ -15,6 +16,7 @@ export function FeaturedProjectCard({
   project?: FeaturedProject;
 }) {
   const router = useRouter();
+  const { t } = useT();
   if (!project) return null;
 
   const shortHash = project.hash
@@ -33,12 +35,12 @@ export function FeaturedProjectCard({
             fontSize: 15,
           }}
         >
-          Continue working
+          {t("home.continueWorking", "Continue working")}
         </Text>
         <Pressable
           onPress={() => router.push("/(tabs)/projects")}
           accessibilityRole="button"
-          accessibilityLabel="View all projects"
+          accessibilityLabel={t("home.viewAllProjects", "View all projects")}
           className="flex-row items-center"
           style={{ gap: 4 }}
           hitSlop={8}
@@ -50,7 +52,7 @@ export function FeaturedProjectCard({
               fontSize: 13,
             }}
           >
-            All projects
+            {t("home.allProjects", "All projects")}
           </Text>
           <ArrowRight size={14} color={Colors.primary} />
         </Pressable>
@@ -59,7 +61,7 @@ export function FeaturedProjectCard({
       <Pressable
         onPress={() => router.push("/(tabs)/projects")}
         accessibilityRole="button"
-        accessibilityLabel={`Open ${project.title}`}
+        accessibilityLabel={t("home.openProject", "Open {{title}}", { title: project.title })}
         style={{
           backgroundColor: Colors.surfaceHigh,
           borderRadius: 12,
@@ -88,7 +90,13 @@ export function FeaturedProjectCard({
                   fontSize: 12,
                 }}
               >
-                {project.status}
+                {project.status === "Protected"
+                  ? t("home.protected", "Protected")
+                  : project.status === "Published"
+                    ? t("home.published", "Published")
+                    : project.status === "Draft"
+                      ? t("home.draft", "Draft")
+                      : project.status}
               </Text>
             ) : null}
           </View>
@@ -129,7 +137,9 @@ export function FeaturedProjectCard({
               fontSize: 12,
             }}
           >
-            {project.lastEdited}
+            {project.lastEdited === "From ledger"
+              ? t("home.fromLedger", "From ledger")
+              : project.lastEdited}
           </Text>
           {project.activeCollaborators > 0 ? (
             <View className="flex-row items-center" style={{ gap: 6 }}>
@@ -141,7 +151,9 @@ export function FeaturedProjectCard({
                   fontSize: 12,
                 }}
               >
-                {project.activeCollaborators} active
+                {t("home.activeCollaborators", "{{count}} active", {
+                  count: project.activeCollaborators,
+                })}
               </Text>
             </View>
           ) : null}

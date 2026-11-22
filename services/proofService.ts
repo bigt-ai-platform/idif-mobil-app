@@ -1,6 +1,10 @@
 import { mockDelay } from './mockDelay';
 import { mockProjects } from '@/data/projects';
 import type { Certificate, VerificationResult } from '@/types/proof';
+import { isBackendLive } from './backend/config';
+import { getIp, getProject, ipCertificateUrl, listIps } from './backend/api';
+
+// ── mock fixtures (demo mode) ─────────────────────────────────────────────
 
 // Certificates exist for published/protected projects
 const certificates: Record<string, Certificate> = {
@@ -28,46 +32,61 @@ const certificates: Record<string, Certificate> = {
     inventorName: 'Kiran Patel',
     verificationUrl: 'https://verify.idif.app/c/0x7f3c2a1b9e8d5f4c',
   },
-  proj_004: {
-    projectId: 'proj_004',
-    projectTitle: 'Biomorphic Soft-Robotics Actuator',
-    fingerprint: 'a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4',
-    txId: '0x1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2',
-    network: 'Ethereum Mainnet',
-    blockNumber: '#19,821,004',
-    protectionType: 'Patent Prior Art (WIPO)',
-    timestamp: '2024-09-29T15:00:00Z',
-    inventorName: 'Marcus Thorne',
-    verificationUrl: 'https://verify.idif.app/c/0x1a2b3c4d5e6f7a8b',
-  },
-  proj_005: {
-    projectId: 'proj_005',
-    projectTitle: 'ZK-SNARK Identity Verification Framework',
-    fingerprint: 'f9e8d7c6b5a4938271605142f3e2d1c0b9a8f7e6d5c4b3a2918071f6e5d4c3b2',
-    txId: '0x9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4b3c2d1e0f9a8',
-    network: 'Ethereum Mainnet',
-    blockNumber: '#19,830,500',
-    protectionType: 'Copyright (Timestamp)',
-    timestamp: '2024-10-05T11:30:00Z',
-    inventorName: 'Aurora Solitude',
-    verificationUrl: 'https://verify.idif.app/c/0x9a8b7c6d5e4f3a2b',
-  },
-  proj_008: {
-    projectId: 'proj_008',
-    projectTitle: 'BioSensor Neural Interface Chip',
-    fingerprint: 'b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2',
-    txId: '0x3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4',
-    network: 'Ethereum Mainnet',
-    blockNumber: '#19,835,112',
-    protectionType: 'Patent Prior Art',
-    timestamp: '2024-10-16T14:00:00Z',
-    inventorName: 'Aurora Solitude',
-    verificationUrl: 'https://verify.idif.app/c/0x3c4d5e6f7a8b9c0d',
-  },
 };
 
 export const proofService = {
   async getCertificate(projectId: string): Promise<Certificate> {
+    if (isBackendLive) {
+      let ipId = projectId;
+      // Proof screens navigate with a project id (a group id). Resolve the
+      // linked IP claim first; fall back to treating the id as an ipId.
+      try {
+        const detail = await getProject(projectId);
+        if (detail.project.ipId) ipId = detail.project.ipId;
+      } catch {
+        /* not a project id — use it as the ipId */
+      }
+
+      const detail = await getIp(ipId);
+      let certificate: Record<string, unknown> | null = null;
+      try {
+        const res = await fetch(`${ipCertificateUrl(ipId)}?format=json`);
+        if (res.ok) certificate = (await res.json()) as Record<string, unknown>;
+      } catch {
+        certificate = null;
+      }
+
+      const anchor = (certificate?.anchor ?? {}) as {
+        txid?: string;
+        chainlength?: number;
+        blockHash?: string;
+      };
+      const kind = String(detail.asset.ipKind ?? 'copyright');
+      const kindLabel =
+        kind === 'patent'
+          ? 'Patent Prior Art'
+          : kind === 'trademark'
+            ? 'Trademark (Timestamp)'
+            : kind === 'design'
+              ? 'Design (Timestamp)'
+              : kind === 'tradesecret'
+                ? 'Trade Secret (Timestamp)'
+                : 'Copyright (Timestamp)';
+
+      return {
+        projectId,
+        projectTitle: detail.asset.title,
+        fingerprint: detail.asset.docHash ?? detail.asset.txid,
+        txId: anchor.txid ?? detail.asset.txid,
+        network: 'BigTangle L1-SOCIAL',
+        blockNumber: anchor.chainlength != null ? `#${anchor.chainlength}` : '—',
+        protectionType: kindLabel,
+        timestamp: new Date(detail.asset.ts).toISOString(),
+        inventorName: detail.asset.owner,
+        verificationUrl: ipCertificateUrl(ipId),
+      };
+    }
+
     const cert = certificates[projectId] || mockProjects.find(p => p.id === projectId) ? {
       projectId: projectId || 'proj_001',
       projectTitle: mockProjects.find(p => p.id === projectId)?.title || 'Project Aether: Autonomous Decentralized Drone Mesh',
@@ -85,6 +104,19 @@ export const proofService = {
   },
 
   async verifyFingerprint(fingerprint: string): Promise<VerificationResult> {
+    if (isBackendLive) {
+      const ips = await listIps({ limit: 200 });
+      const matched = ips.find((asset) => asset.docHash === fingerprint);
+      return matched
+        ? {
+            matched: true,
+            fingerprint,
+            matchedProjectTitle: matched.title,
+            matchedTimestamp: new Date(matched.ts).toISOString(),
+          }
+        : { matched: false, fingerprint };
+    }
+
     const matched = Object.values(certificates).find(
       (c) => c.fingerprint === fingerprint
     );

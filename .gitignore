@@ -44,3 +44,7 @@ yarn-error.*
 *.html
 
 docs
+# Android release signing (key lives in ~/keys/app, never in the repo)
+keystore.properties
+out/
+keys/

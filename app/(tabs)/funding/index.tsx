@@ -12,6 +12,8 @@ import { DiscoverTab } from "@/components/features/funding/DiscoverTab";
 import { MyCampaignsTab } from "@/components/features/funding/MyCampaignsTab";
 import { MyInvestmentsTab } from "@/components/features/funding/MyInvestmentsTab";
 import { FundingHeaderBl } from "@/components/features/funding/FundingHeaderBl";
+import { isBackendLive } from "@/services/backend/config";
+import { syncBackendState } from "@/services/backend/sync";
 
 export default function FundingScreen(): React.JSX.Element {
   const state = useIdifState();
@@ -37,12 +39,13 @@ export default function FundingScreen(): React.JSX.Element {
 
   // Deadline closing check on mount and interval
   useEffect(() => {
+    if (isBackendLive) void syncBackendState(activeDid).catch(() => undefined);
     void campaignService.closeExpired();
     const interval = setInterval(() => {
       void campaignService.closeExpired();
     }, 60000);
     return () => clearInterval(interval);
-  }, []);
+  }, [activeDid]);
 
   return (
     <Screen padded={false} className="flex-1 bg-stone-950">

@@ -8,6 +8,7 @@ import {
 } from "@/store/settingsStore";
 import { fastForward, resetClock, getClockOffsetMs } from "@/utils/clock";
 import { useT } from "@/hooks/useT";
+import { APP_LOCALES, LOCALE_META } from "@/constants/config";
 
 export default function SettingsScreen(): React.JSX.Element {
   const router = useRouter();
@@ -54,14 +55,14 @@ export default function SettingsScreen(): React.JSX.Element {
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
         {/* Language Selection */}
         <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
-          Language / Sprache
+          Language / Sprache / 语言
         </Text>
-        <View className="flex-row gap-2 mb-6">
-          {(["en", "de"] as const).map((lang) => (
+        <View className="flex-row flex-wrap gap-2 mb-6">
+          {APP_LOCALES.map((lang) => (
             <TouchableOpacity
               key={lang}
               onPress={() => setLocale(lang)}
-              className={`flex-1 py-3 rounded-xl border items-center justify-center min-h-[44px] ${
+              className={`px-4 py-3 rounded-xl border items-center justify-center min-h-[44px] ${
                 locale === lang
                   ? "bg-amber-500/20 border-amber-500"
                   : "bg-stone-900 border-stone-800"
@@ -70,7 +71,10 @@ export default function SettingsScreen(): React.JSX.Element {
               <Text
                 className={`text-sm font-bold ${locale === lang ? "text-primary/90" : "text-stone-300"}`}
               >
-                {lang === "en" ? "English (EN)" : "Deutsch (DE)"}
+                {LOCALE_META[lang].nativeName}
+              </Text>
+              <Text className="text-[10px] text-stone-500 mt-0.5">
+                {LOCALE_META[lang].name} · {lang.toUpperCase()}
               </Text>
             </TouchableOpacity>
           ))}

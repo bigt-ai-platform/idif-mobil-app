@@ -1,11 +1,33 @@
 export const TOKEN_SYMBOL = 'BIG';
-export const APP_LOCALES = ['en', 'de'] as const;
+export const APP_LOCALES = ['en', 'zh', 'de', 'ja', 'fr', 'es', 'hi', 'ar', 'pt', 'id', 'ru', 'ko'] as const;
 export type AppLocale = (typeof APP_LOCALES)[number];
 export const DEFAULT_LOCALE: AppLocale = 'en';
 
+/** Display metadata for the language picker. Order mirrors APP_LOCALES. */
+export const LOCALE_META: Record<AppLocale, { name: string; nativeName: string; rtl?: boolean }> = {
+  en: { name: 'English', nativeName: 'English' },
+  zh: { name: 'Chinese', nativeName: '中文' },
+  de: { name: 'German', nativeName: 'Deutsch' },
+  ja: { name: 'Japanese', nativeName: '日本語' },
+  fr: { name: 'French', nativeName: 'Français' },
+  es: { name: 'Spanish', nativeName: 'Español' },
+  hi: { name: 'Hindi', nativeName: 'हिन्दी' },
+  ar: { name: 'Arabic', nativeName: 'العربية', rtl: true },
+  pt: { name: 'Portuguese', nativeName: 'Português' },
+  id: { name: 'Indonesian', nativeName: 'Bahasa Indonesia' },
+  ru: { name: 'Russian', nativeName: 'Русский' },
+  ko: { name: 'Korean', nativeName: '한국어' },
+};
+
+/** Resolve a device language code to a supported locale (default English). */
+export function resolveLocale(code: string | undefined | null): AppLocale {
+  const base = (code ?? '').toLowerCase().split('-')[0];
+  return (APP_LOCALES as readonly string[]).includes(base) ? (base as AppLocale) : DEFAULT_LOCALE;
+}
+
 // ── Phase 9: Build flags ──────────────────────────────────────────────────────
 /** True while using mock services. Must be false in production release. */
-export const USE_MOCK_API = true;
+export const USE_MOCK_API = process.env.EXPO_PUBLIC_BACKEND_MODE?.toLowerCase() !== 'live';
 /** Demo mode: shown in UI as a banner. Must match USE_MOCK_API. */
 export const DEMO_MODE = USE_MOCK_API;
 

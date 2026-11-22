@@ -52,7 +52,15 @@ export const useAuthStore = create<AuthState>()(
       markBackgrounded: () => set({ backgroundedAt: Date.now() }),
       resumeFromBackground: () => set((state) => state.backgroundedAt && Date.now() - state.backgroundedAt >= 5 * 60 * 1000 ? { walletLocked: true, backgroundedAt: null } : { backgroundedAt: null }),
       setAuth: (user, session) =>
-        set({ user, session, isAuthenticated: true }),
+        set((state) => ({
+          user,
+          session,
+          isAuthenticated: true,
+          // Live mode authenticates as a did:key identity; bind the active DID
+          // to it so every projection is scoped to the signed-in account.
+          activeDid: user.id.startsWith('did:') ? user.id : state.activeDid,
+          personaName: user.id.startsWith('did:') ? user.name : state.personaName,
+        })),
       clearAuth: () =>
         set({ user: null, session: null, isAuthenticated: false, walletLocked: true }),
       signOut: () =>
@@ -86,7 +94,9 @@ export const useAuthStore = create<AuthState>()(
         return persistedState as AuthState;
       },
       onRehydrateStorage: () => (state) => {
-        state?.setHasHydrated(true);
+        // Persist rehydrates during module import, before the first React
+        // commit; defer so setHasHydrated cannot update an unmounted component.
+        if (state) setTimeout(() => state.setHasHydrated(true), 0);
       },
     }
   )

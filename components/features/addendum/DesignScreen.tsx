@@ -3400,9 +3400,11 @@ export function CertificateDetailsScreen() {
   const router = useRouter();
   const toast = useToast();
   const records = useLedgerStore((s) => s.records);
-  const record = [...records]
-    .reverse()
-    .find((item) => item.type === "ip-register");
+  // Latest claim, not merely the last array slot: in live mode the projection
+  // cache is replaced by sync, so array order is not chronological.
+  const record = records
+    .filter((item) => item.type === "ip-register")
+    .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts))[0];
   const [verification, setVerification] = useState<string>("Not checked");
   const [verified, setVerified] = useState<boolean | null>(null);
   const [checking, setChecking] = useState(false);

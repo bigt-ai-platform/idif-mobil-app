@@ -1,5 +1,7 @@
 import { mockDelay } from '@/services/mockDelay';
 import { useSettingsStore, type SettlementFailureReason } from '@/store/settingsStore';
+import { isBackendLive } from './backend/config';
+import { chainTransactionStatus } from './backend/api';
 
 export interface SettlementRequest {
   txRef: string;
@@ -31,6 +33,25 @@ const FAILURE_MESSAGES: Record<SettlementFailureReason, string> = {
 
 export const settlementService = {
   async verify(input: SettlementRequest): Promise<SettlementResult> {
+    if (isBackendLive) {
+      // Ask the chain relay about the referenced transfer. This proves the tx
+      // exists and is confirmed; the indexer's reconciliation pass performs the
+      // authoritative UTXO/amount/recipient check server-side.
+      try {
+        const status = await chainTransactionStatus(input.txRef);
+        const confirmed = String(status.status ?? '').toLowerCase() === 'confirmed';
+        return confirmed
+          ? { settled: true, verifiedAt: new Date().toISOString(), txRef: input.txRef }
+          : { settled: false, reason: 'The transfer is not confirmed on chain yet.', txRef: input.txRef };
+      } catch (error) {
+        return {
+          settled: false,
+          reason: error instanceof Error ? error.message : 'Could not verify the transfer on chain.',
+          txRef: input.txRef,
+        };
+      }
+    }
+
     await mockDelay(null, 350, 750);
     const settings = useSettingsStore.getState();
 

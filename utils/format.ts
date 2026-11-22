@@ -6,10 +6,25 @@
  * - de: 1.234,50 USD, 12. Nov. 2026
  */
 
-import type { AppLocale } from '@/constants/config';
+import { APP_LOCALES, type AppLocale } from '@/constants/config';
+
+/** BCP-47 tag used for Intl formatting (falls back to the app code). */
+export function intlLocale(locale: AppLocale): string {
+  switch (locale) {
+    case 'en': return 'en-US';
+    case 'zh': return 'zh-CN';
+    case 'pt': return 'pt-BR';
+    case 'de': return 'de-DE';
+    default: return locale;
+  }
+}
+
+function isAppLocale(value: string | undefined): value is AppLocale {
+  return !!value && (APP_LOCALES as readonly string[]).includes(value);
+}
 
 export function formatNumber(value: number, locale: AppLocale = 'en'): string {
-  return new Intl.NumberFormat(locale === 'de' ? 'de-DE' : 'en-US').format(value);
+  return new Intl.NumberFormat(intlLocale(locale)).format(value);
 }
 
 export function formatProgress(raised: number, target: number): number {
@@ -27,19 +42,16 @@ export function formatCurrency(
   let currency = 'BIG';
 
   if (arg3) {
-    if (arg2.includes('-') || arg2 === 'en' || arg2 === 'de') {
-      locale = arg2.startsWith('de') ? 'de-DE' : 'en-US';
+    if (isAppLocale(arg2)) {
+      locale = intlLocale(arg2);
       currency = arg3;
     } else {
       currency = arg2;
-      locale = arg3.startsWith('de') ? 'de-DE' : 'en-US';
+      locale = isAppLocale(arg3) ? intlLocale(arg3) : 'en-US';
     }
   } else {
-    if (arg2 === 'de') {
-      locale = 'de-DE';
-      currency = 'BIG';
-    } else if (arg2 === 'en') {
-      locale = 'en-US';
+    if (isAppLocale(arg2)) {
+      locale = intlLocale(arg2);
       currency = 'BIG';
     } else {
       currency = arg2;
@@ -66,7 +78,7 @@ export function formatDate(
   const d = new Date(isoDateString);
   if (isNaN(d.getTime())) return '';
 
-  return new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-US', {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -80,7 +92,7 @@ export function formatDateTime(
   const d = new Date(isoDateString);
   if (isNaN(d.getTime())) return '';
 
-  return new Intl.DateTimeFormat(locale === 'de' ? 'de-DE' : 'en-US', {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     day: 'numeric',
     month: 'short',
     year: 'numeric',
@@ -181,7 +193,7 @@ export function formatRelativeTime(
   ) {
     try {
       const rtf = new (Intl as any).RelativeTimeFormat(
-        locale === 'de' ? 'de-DE' : 'en-US',
+        intlLocale(locale),
         { numeric: 'auto' }
       );
 

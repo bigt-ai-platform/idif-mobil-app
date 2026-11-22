@@ -47,7 +47,18 @@
     "tasks": "Open tasks",
     "campaigns": "Campaigns",
     "investments": "Investments",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "account": "Account",
+    "persona": "Persona",
+    "continueWorking": "Continue working",
+    "allProjects": "All projects",
+    "viewAllProjects": "View all projects",
+    "openProject": "Open {{title}}",
+    "activeCollaborators": "{{count}} active",
+    "fromLedger": "From ledger",
+    "protected": "Protected",
+    "published": "Published",
+    "draft": "Draft"
   },
   "publish": {
     "title": "Publish",
@@ -84,7 +95,11 @@
     "copied": "Copied to clipboard",
     "copy": "Copy",
     "verified": "Verified",
-    "back": "Back"
+    "back": "Back",
+    "error": "Error",
+    "done": "Done",
+    "contact": "Contact support",
+    "close": "Close"
   },
   "errors": {
     "generic": "Something went wrong",
@@ -428,7 +443,8 @@
     "confirmReset": "Reset to Seed",
     "logout": "Sign Out",
     "logoutConfirmTitle": "Sign Out?",
-    "logoutConfirmMsg": "You will need your PIN or credentials to sign back in."
+    "logoutConfirmMsg": "You will need your PIN or credentials to sign back in.",
+    "privacySection": "Privacy"
   },
   "help": {
     "title": "Help & Support",
@@ -454,7 +470,8 @@
     "feedbackPlaceholder": "Share your thoughts, suggestions, or issues...",
     "submitFeedback": "Send Message",
     "feedbackSentTitle": "Feedback Received",
-    "feedbackSentMsg": "Thank you for helping us improve the IDIF platform!"
+    "feedbackSentMsg": "Thank you for helping us improve the IDIF platform!",
+    "reportProblem": "Report a problem"
   },
   "matching": {
     "recommendedForYou": "Recommended for you",
@@ -486,7 +503,12 @@
     "cardLabelPerson": "Match: {{name}}",
     "cardLabelProject": "Match: {{title}}",
     "moreOptions": "More options",
-    "allProjects": "All projects"
+    "allProjects": "All projects",
+    "emptyNoProjectTitle": "No open projects",
+    "emptyNoProjectDesc": "Open a project for collaborators to get matches.",
+    "goToProjects": "Go to projects",
+    "lockedCountMsg": "{{count}} matches found",
+    "featureName": "Matching"
   },
   "aiTools": {
     "title": "AI Assistant Tools",
@@ -507,7 +529,9 @@
     "quickPromptList": "List my protected ideas",
     "fieldsToFill": "Fields to prefill",
     "approvalTitle": "Review AI Proposal",
-    "approvalDescription": "Review and approve the draft before opening the prefilled form. No records are anchored automatically."
+    "approvalDescription": "Review and approve the draft before opening the prefilled form. No records are anchored automatically.",
+    "prefillPublishSuccess": "Draft prefilled into Publish flow. Nothing submitted.",
+    "prefillCampaignSuccess": "Draft prefilled into Campaign wizard. Nothing submitted."
   },
   "offline": {
     "bannerMsg": "You are offline. Ledger anchoring is disabled.",
@@ -707,9 +731,39 @@
     "logOutConfirmTitle": "Log out?",
     "logOutConfirmDesc": "Are you sure you want to log out?",
     "logOutConfirmSummary": "Your local session will be cleared and you will return to the welcome screen.",
-    "signedIn": "Signed in securely on this device · DID {{did}}..."
+    "signedIn": "Signed in securely on this device · DID {{did}}...",
+    "freePlan": "Free",
+    "activeLicenses": "{{count}} active",
+    "notVerified": "Not verified",
+    "accredited": "Accredited",
+    "basic": "Basic",
+    "expired": "Expired",
+    "newCount": "{{count}} new",
+    "member": "Member",
+    "idifMember": "IDIF Member"
   },
   "demo": {
     "banner": "Demo build. Nothing is recorded on a real chain."
+  },
+  "roles": {
+    "creator": "Creator",
+    "freelancer": "Freelancer",
+    "investor": "Investor",
+    "supporter": "Supporter"
+  },
+  "updates": {
+    "title": "App updates",
+    "current": "Installed version",
+    "check": "Check for updates",
+    "checking": "Checking…",
+    "installing": "Installing…",
+    "upToDate": "You are on the latest version.",
+    "availableTitle": "Update available",
+    "availableBody": "Version {{version}} is available. Install it now?",
+    "install": "Install",
+    "later": "Later",
+    "unavailable": "Update check unavailable.",
+    "failed": "Update failed",
+    "failedDetail": "Could not install the update."
   }
 }

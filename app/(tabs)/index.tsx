@@ -30,6 +30,7 @@ import { ProjectProgress } from "@/components/features/ledger/ProjectProgress";
 import { MatchesSection } from "@/components/features/matching/MatchesSection";
 import { DemoModeBanner, SoftUpdateBanner } from "@/components/features/system";
 import { useT } from "@/hooks/useT";
+import { isBackendLive } from "@/services/backend/config";
 
 export default function HomeScreen() {
   const { data, loading, error, refresh } = useDashboard();
@@ -108,8 +109,9 @@ export default function HomeScreen() {
       <SoftUpdateBanner />
       <View className="px-5 pt-3 pb-32 gap-y-6">
         <Text className="text-xs uppercase tracking-widest text-muted">
-          Persona · {personaName}
+          {isBackendLive ? t("home.account", "Account") : t("home.persona", "Persona")} · {personaName}
         </Text>
+        {!isBackendLive && (
         <ScrollView horizontal className="flex-row gap-1 overflow-x-auto">
           {[
             {
@@ -153,6 +155,7 @@ export default function HomeScreen() {
             />
           ))}
         </ScrollView>
+        )}
         <View className="flex-row gap-2">
           <Chip
             label={t("home.discover", "Discover")}

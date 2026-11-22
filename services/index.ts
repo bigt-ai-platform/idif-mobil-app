@@ -21,12 +21,15 @@ import { feedService } from './feedService';
 import { homeService } from './homeService';
 import { chainService } from './chainService';
 import { mockDelay, setSimulateFailure, getSimulateFailure } from './mockDelay';
+import { isBackendLive, backendUrls } from './backend/config';
+import { syncBackendState } from './backend/sync';
 
 /**
  * Feature flag for switching between local mock services and remote backend API.
- * Defaults to true for phase testing and development.
+ * Defaults to true for phase testing and development; `EXPO_PUBLIC_BACKEND_MODE=live`
+ * switches the app to the dai backend (see BACKEND_INTEGRATION.md).
  */
-export const USE_MOCK_API = process.env.EXPO_PUBLIC_USE_MOCK_API !== 'false';
+export const USE_MOCK_API = !isBackendLive;
 
 export interface ApiClientConfig {
   baseUrl: string;
@@ -62,4 +65,7 @@ export {
   mockDelay,
   setSimulateFailure,
   getSimulateFailure,
+  isBackendLive,
+  backendUrls,
+  syncBackendState,
 };
