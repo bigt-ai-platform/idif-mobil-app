@@ -1,0 +1,122 @@
+{
+  "privacy": {
+    "lastUpdated": "2026-10-26",
+    "sections": [
+      {
+        "title": "What we process",
+        "body": "We process the information you enter into the app: your display name, handle (Pschentrix ID), skills, profile avatar, content you post, files you upload, and campaign or project data you create. We also store cryptographic fingerprints of your published work (hashes and CIDs) on the distributed ledger. Device identifiers are used for session management only."
+      },
+      {
+        "title": "How we use your data",
+        "body": "Your data is used to operate the IDIF platform: to anchor timestamps and proof certificates, to enable peer-to-peer funding, to match creators with collaborators, and to show your content to others as you choose. We do not use your data for advertising and we do not sell it."
+      },
+      {
+        "title": "Legal bases",
+        "body": "Processing is based on your consent (at registration), on the performance of our contract with you, and on our legitimate interests in operating a secure, fraud-resistant platform."
+      },
+      {
+        "title": "Retention",
+        "body": "Profile and account data is retained for as long as your account is active. After deletion, profile data is removed from our systems within 30 days. Blockchain records (cryptographic fingerprints and timestamps) are permanent and cannot be deleted."
+      },
+      {
+        "title": "Sharing",
+        "body": "Blockchain records (hashes, timestamps, DIDs) are public and permanent by the nature of the distributed ledger. If you enable Google Drive mirroring, files are stored in your own Drive account — we do not access them. Identity verification is handled by our verification partner; only a confirmation status is returned to the app. No data is sold. No analytics providers receive your personal data."
+      },
+      {
+        "title": "Your rights",
+        "body": "You may access, export, and delete your data through the app (Settings → Export my data; Settings → Delete account). Note: on-chain records cannot be erased. They are linked to a pseudonymous identifier, not your name. For questions, contact privacy@idif.app."
+      },
+      {
+        "title": "Children",
+        "body": "IDIF is for users aged 18 and over. We do not knowingly collect data from minors. If you believe a minor has created an account, contact us immediately."
+      },
+      {
+        "title": "Security",
+        "body": "All data is encrypted in transit (HTTPS/TLS). Wallet keys and recovery phrases are stored only in your device's secure enclave. We never hold custody of wallet keys."
+      },
+      {
+        "title": "Changes",
+        "body": "If we update this policy in a material way, we will show an in-app notice and ask for re-consent before you can continue using the app."
+      }
+    ]
+  },
+  "terms": {
+    "lastUpdated": "2026-10-26",
+    "sections": [
+      {
+        "title": "Eligibility",
+        "body": "You must be at least 18 years old to use IDIF. By creating an account you confirm that you meet this requirement."
+      },
+      {
+        "title": "Account and wallet responsibility",
+        "body": "You are responsible for keeping your recovery phrase safe. If you lose it, we cannot restore access to your wallet or its contents. IDIF never holds your private keys."
+      },
+      {
+        "title": "Acceptable use",
+        "body": "You may not use IDIF to post illegal content, harass others, impersonate anyone, or infringe third-party rights. Violations may result in account suspension."
+      },
+      {
+        "title": "Intellectual property statement",
+        "body": "IDIF records the existence and date of your work on a distributed ledger. It does NOT grant, register, or guarantee any legal intellectual property protection, patent, or copyright. You remain responsible for pursuing formal IP protection through appropriate legal channels."
+      },
+      {
+        "title": "Payments and custody",
+        "body": "Campaign pledges and payment requests are peer-to-peer transfers between wallets. IDIF never holds funds in custody and cannot issue refunds. You transact directly with other users."
+      },
+      {
+        "title": "Crowdfunding risk",
+        "body": "Campaign pledges are not investments. There is no guarantee of returns. Funds may not be recovered if a campaign fails to reach its goal or if the creator does not deliver."
+      },
+      {
+        "title": "Liability",
+        "body": "To the extent permitted by law, IDIF is not liable for any indirect, incidental or consequential damages arising from your use of the app."
+      },
+      {
+        "title": "Governing law",
+        "body": "[Governing law jurisdiction — to be determined by counsel.]"
+      }
+    ]
+  },
+  "guidelines": {
+    "lastUpdated": "2026-10-26",
+    "sections": [
+      {
+        "title": "What is prohibited",
+        "body": "Spam and scams, harassment and hate speech, illegal content, stolen or plagiarised ideas, impersonation, and content that endangers minors."
+      },
+      {
+        "title": "What happens after a report",
+        "body": "Reports are reviewed by the IDIF team. Content that violates these guidelines may be hidden from the app. Chain records are not deleted — they remain as a pseudonymous record on the ledger."
+      },
+      {
+        "title": "How to report",
+        "body": "Tap the overflow menu (⋯) on any post, profile, campaign, or message and choose 'Report'. Select a reason and optionally add details."
+      },
+      {
+        "title": "Appeals",
+        "body": "If you believe your content was incorrectly removed, contact support@idif.app with the reference ID shown in the notification."
+      }
+    ]
+  },
+  "risk": {
+    "lastUpdated": "2026-10-26",
+    "sections": [
+      {
+        "title": "IDIF records timestamps, not legal rights",
+        "body": "IDIF records the existence and date of your work on a distributed ledger. This is a timestamping service only. It is not a legal registration, patent filing, or copyright registration. IDIF does not replace lawyers or formal IP registration processes."
+      },
+      {
+        "title": "Token and equity value",
+        "body": "Tokens used on the IDIF platform and any equity models in campaigns can lose value. Past performance is not a guide to future results. Do not commit funds you cannot afford to lose."
+      },
+      {
+        "title": "Payments between users",
+        "body": "All payments (campaign pledges, payment requests) go directly between users' wallets. IDIF never holds funds and cannot issue refunds. Settle disputes directly with the other party."
+      },
+      {
+        "title": "Blockchain records are permanent",
+        "body": "Once a record is anchored to the blockchain it cannot be deleted or altered. This includes certificates, pledge records, and timestamps. The record is linked to a pseudonymous identifier, not your legal name."
+      }
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+appId: com.idif.app
+---
+# Journey 2: Register & Anchor Intellectual Property
+- launchApp
+- tapOn:
+    id: "tab-publish"
+- assertVisible:
+    text: "Anchor Intellectual Property"
+- tapOn:
+    id: "ip-title-input"
+- inputText: "Decentralized Proof Protocol"
+- tapOn:
+    id: "ip-description-input"
+- inputText: "Zero-knowledge timestamping and verifiable license attestation ledger."
+- tapOn:
+    id: "ip-category-select"
+- tapOn:
+    text: "Software"
+- tapOn:
+    id: "publish-submit-btn"
+- assertVisible:
+    text: "Proof Anchored"
+- assertVisible:
+    id: "proof-hash-view"

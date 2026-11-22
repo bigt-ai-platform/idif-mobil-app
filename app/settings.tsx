@@ -1,0 +1,178 @@
+import React, { useState } from "react";
+import { View, Text, ScrollView, TouchableOpacity, Switch } from "react-native";
+import { useRouter } from "expo-router";
+import { Screen } from "@/components/ui";
+import {
+  useSettingsStore,
+  type SettlementFailureReason,
+} from "@/store/settingsStore";
+import { fastForward, resetClock, getClockOffsetMs } from "@/utils/clock";
+import { useT } from "@/hooks/useT";
+
+export default function SettingsScreen(): React.JSX.Element {
+  const router = useRouter();
+  const { t } = useT();
+
+  const simulateFailure = useSettingsStore((s) => s.simulateFailure);
+  const setSimulateFailure = useSettingsStore((s) => s.setSimulateFailure);
+  const failureReason = useSettingsStore((s) => s.settlementFailureReason);
+  const setFailureReason = useSettingsStore(
+    (s) => s.setSettlementFailureReason,
+  );
+  const previewEscrow = useSettingsStore((s) => s.previewEscrow);
+  const setPreviewEscrow = useSettingsStore((s) => s.setPreviewEscrow);
+  const locale = useSettingsStore((s) => s.locale);
+  const setLocale = useSettingsStore((s) => s.setLocale);
+
+  const [, setTick] = useState(0);
+  const offsetDays = Math.round(getClockOffsetMs() / (1000 * 60 * 60 * 24));
+
+  const failureReasons: SettlementFailureReason[] = [
+    "none",
+    "insufficient_funds",
+    "timeout",
+    "wrong_amount",
+    "wrong_recipient",
+  ];
+
+  return (
+    <Screen padded={false} className="flex-1 bg-stone-950">
+      <View className="px-4 py-3 bg-stone-950 border-b border-stone-800 flex-row items-center">
+        <TouchableOpacity
+          onPress={() => router.back()}
+          className="mr-3 min-h-[44px] justify-center px-1"
+        >
+          <Text className="text-primary/90 font-bold text-sm">
+            ← {t("common.back", "Back")}
+          </Text>
+        </TouchableOpacity>
+        <Text className="text-lg font-bold text-white">
+          Settings & Dev Tools
+        </Text>
+      </View>
+
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
+        {/* Language Selection */}
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
+          Language / Sprache
+        </Text>
+        <View className="flex-row gap-2 mb-6">
+          {(["en", "de"] as const).map((lang) => (
+            <TouchableOpacity
+              key={lang}
+              onPress={() => setLocale(lang)}
+              className={`flex-1 py-3 rounded-xl border items-center justify-center min-h-[44px] ${
+                locale === lang
+                  ? "bg-amber-500/20 border-amber-500"
+                  : "bg-stone-900 border-stone-800"
+              }`}
+            >
+              <Text
+                className={`text-sm font-bold ${locale === lang ? "text-primary/90" : "text-stone-300"}`}
+              >
+                {lang === "en" ? "English (EN)" : "Deutsch (DE)"}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {/* Time Travel / Fast Forward */}
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1">
+          Fast-Forward Time (Deterministic Clock)
+        </Text>
+        <Text className="text-xs text-stone-400 mb-2">
+          Current simulated offset: +{offsetDays} days. Used for deadline
+          testing and auto-closing.
+        </Text>
+        <View className="flex-row gap-2 mb-2">
+          {[1, 7, 30].map((d) => (
+            <TouchableOpacity
+              key={d}
+              onPress={() => {
+                fastForward(d);
+                setTick((v) => v + 1);
+              }}
+              className="flex-1 py-2.5 rounded-xl bg-stone-900 border border-stone-800 items-center justify-center min-h-[44px]"
+            >
+              <Text className="text-xs font-bold text-primary/90">
+                +{d} Day{d > 1 ? "s" : ""}
+              </Text>
+            </TouchableOpacity>
+          ))}
+          <TouchableOpacity
+            onPress={() => {
+              resetClock();
+              setTick((v) => v + 1);
+            }}
+            className="flex-1 py-2.5 rounded-xl bg-stone-900 border border-stone-700 items-center justify-center min-h-[44px]"
+          >
+            <Text className="text-xs font-bold text-stone-300">Reset</Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Failure Simulation */}
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mt-5 mb-2">
+          Settlement Simulator Fixtures
+        </Text>
+        <View className="p-4 rounded-xl bg-stone-900 border border-stone-800 mb-4">
+          <View className="flex-row justify-between items-center mb-3">
+            <Text className="text-sm font-semibold text-white">
+              Simulate Settlement Failure
+            </Text>
+            <Switch
+              value={simulateFailure}
+              onValueChange={setSimulateFailure}
+              trackColor={{ false: "#292524", true: "#E0A01B" }}
+              thumbColor="#FFFFFF"
+            />
+          </View>
+
+          <Text className="text-xs text-stone-400 mb-2">
+            Configured Failure Reason:
+          </Text>
+          <View className="flex-row gap-1.5 flex-wrap">
+            {failureReasons.map((r) => (
+              <TouchableOpacity
+                key={r}
+                onPress={() => setFailureReason(r)}
+                className={`px-3 py-1.5 rounded-lg border min-h-[36px] justify-center ${
+                  failureReason === r
+                    ? "bg-amber-500/20 border-amber-500"
+                    : "bg-stone-950 border-stone-800"
+                }`}
+              >
+                <Text
+                  className={`text-xs ${failureReason === r ? "text-primary/90 font-bold" : "text-stone-400"}`}
+                >
+                  {r}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Escrow Preview Dev Flag */}
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
+          Milestone Escrow Preview
+        </Text>
+        <View className="p-4 rounded-xl bg-stone-900 border border-stone-800 flex-row justify-between items-center mb-4">
+          <View className="flex-1 mr-3">
+            <Text className="text-sm font-semibold text-white">
+              Preview Escrow Screens
+            </Text>
+            <Text className="text-xs text-stone-400">
+              Preview Approve, Release, and Refund modal sheets (normally hidden
+              when ESCROW_ENABLED is false).
+            </Text>
+          </View>
+          <Switch
+            value={previewEscrow}
+            onValueChange={setPreviewEscrow}
+            trackColor={{ false: "#292524", true: "#E0A01B" }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+      </ScrollView>
+    </Screen>
+  );
+}

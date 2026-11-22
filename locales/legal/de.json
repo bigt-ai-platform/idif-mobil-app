@@ -1,0 +1,122 @@
+{
+  "privacy": {
+    "lastUpdated": "2026-10-26",
+    "sections": [
+      {
+        "title": "Was wir verarbeiten",
+        "body": "Wir verarbeiten die Informationen, die Sie in die App eingeben: Ihren Anzeigenamen, Ihr Handle (Pschentrix ID), Ihre Fähigkeiten, Ihr Profilavatar, Inhalte, die Sie veröffentlichen, Dateien, die Sie hochladen, sowie Kampagnen- oder Projektdaten, die Sie erstellen. Wir speichern auch kryptografische Fingerabdrücke Ihrer veröffentlichten Werke (Hashes und CIDs) im verteilten Ledger. Gerätekennungen werden nur für das Sitzungsmanagement verwendet."
+      },
+      {
+        "title": "Wie wir Ihre Daten verwenden",
+        "body": "Ihre Daten werden verwendet, um die IDIF-Plattform zu betreiben: zur Verankerung von Zeitstempeln und Proof-Zertifikaten, zur Ermöglichung von Peer-to-Peer-Finanzierungen, zur Vernetzung von Kreativen mit Mitarbeitern und zur Anzeige Ihrer Inhalte für andere nach Ihrer Wahl. Wir verwenden Ihre Daten nicht für Werbung und verkaufen sie nicht."
+      },
+      {
+        "title": "Rechtsgrundlagen",
+        "body": "Die Verarbeitung basiert auf Ihrer Einwilligung (bei der Registrierung), auf der Erfüllung unseres Vertrags mit Ihnen und auf unseren berechtigten Interessen am Betrieb einer sicheren, betrugsresistenten Plattform."
+      },
+      {
+        "title": "Aufbewahrung",
+        "body": "Profil- und Kontodaten werden so lange aufbewahrt, wie Ihr Konto aktiv ist. Nach der Löschung werden Profildaten innerhalb von 30 Tagen aus unseren Systemen entfernt. Blockchain-Einträge (kryptografische Fingerabdrücke und Zeitstempel) sind dauerhaft und können nicht gelöscht werden."
+      },
+      {
+        "title": "Weitergabe",
+        "body": "Blockchain-Einträge (Hashes, Zeitstempel, DIDs) sind aufgrund der Natur des verteilten Ledgers öffentlich und dauerhaft. Wenn Sie Google Drive-Spiegelung aktivieren, werden Dateien in Ihrem eigenen Drive-Konto gespeichert — wir greifen nicht darauf zu. Die Identitätsverifizierung wird von unserem Verifizierungspartner durchgeführt; nur ein Bestätigungsstatus wird an die App zurückgegeben. Es werden keine Daten verkauft. Keine Analyseanbieter erhalten Ihre persönlichen Daten."
+      },
+      {
+        "title": "Ihre Rechte",
+        "body": "Sie können Ihre Daten über die App aufrufen, exportieren und löschen (Einstellungen → Meine Daten exportieren; Einstellungen → Konto löschen). Hinweis: On-Chain-Einträge können nicht gelöscht werden. Sie sind mit einer pseudonymen Kennung verknüpft, nicht mit Ihrem Namen. Bei Fragen wenden Sie sich an datenschutz@idif.app."
+      },
+      {
+        "title": "Kinder",
+        "body": "IDIF richtet sich an Nutzer ab 18 Jahren. Wir erheben wissentlich keine Daten von Minderjährigen. Wenn Sie glauben, dass ein Minderjähriger ein Konto erstellt hat, kontaktieren Sie uns sofort."
+      },
+      {
+        "title": "Sicherheit",
+        "body": "Alle Daten werden im Transit verschlüsselt (HTTPS/TLS). Wallet-Schlüssel und Wiederherstellungsphrasen werden nur im sicheren Bereich Ihres Geräts gespeichert. Wir verwahren niemals Wallet-Schlüssel."
+      },
+      {
+        "title": "Änderungen",
+        "body": "Wenn wir diese Richtlinie wesentlich aktualisieren, werden wir einen In-App-Hinweis anzeigen und um erneute Einwilligung bitten, bevor Sie die App weiterhin nutzen können."
+      }
+    ]
+  },
+  "terms": {
+    "lastUpdated": "2026-10-26",
+    "sections": [
+      {
+        "title": "Berechtigung",
+        "body": "Sie müssen mindestens 18 Jahre alt sein, um IDIF zu nutzen. Durch die Erstellung eines Kontos bestätigen Sie, dass Sie diese Anforderung erfüllen."
+      },
+      {
+        "title": "Konto- und Wallet-Verantwortung",
+        "body": "Sie sind dafür verantwortlich, Ihre Wiederherstellungsphrase sicher aufzubewahren. Wenn Sie sie verlieren, können wir den Zugang zu Ihrem Wallet oder dessen Inhalt nicht wiederherstellen. IDIF verwahrt niemals Ihre privaten Schlüssel."
+      },
+      {
+        "title": "Zulässige Nutzung",
+        "body": "Sie dürfen IDIF nicht verwenden, um illegale Inhalte zu veröffentlichen, andere zu belästigen, jemanden zu imitieren oder Rechte Dritter zu verletzen. Verstöße können zur Kontosperrung führen."
+      },
+      {
+        "title": "Erklärung zum geistigen Eigentum",
+        "body": "IDIF erfasst die Existenz und das Datum Ihres Werkes in einem verteilten Ledger. Es gewährt, registriert oder garantiert KEINEN rechtlichen Schutz des geistigen Eigentums, kein Patent und kein Urheberrecht. Sie sind weiterhin dafür verantwortlich, formellen IP-Schutz durch geeignete rechtliche Kanäle zu verfolgen."
+      },
+      {
+        "title": "Zahlungen und Verwahrung",
+        "body": "Kampagnenzusagen und Zahlungsanfragen sind Peer-to-Peer-Transfers zwischen Wallets. IDIF verwahrt niemals Gelder und kann keine Rückerstattungen ausstellen. Sie transagieren direkt mit anderen Nutzern."
+      },
+      {
+        "title": "Crowdfunding-Risiko",
+        "body": "Kampagnenzusagen sind keine Investitionen. Es gibt keine Garantie für Renditen. Gelder können möglicherweise nicht zurückgewonnen werden, wenn eine Kampagne ihr Ziel nicht erreicht oder der Ersteller nicht liefert."
+      },
+      {
+        "title": "Haftung",
+        "body": "Soweit gesetzlich zulässig, haftet IDIF nicht für indirekte, zufällige oder Folgeschäden, die aus Ihrer Nutzung der App entstehen."
+      },
+      {
+        "title": "Anwendbares Recht",
+        "body": "[Gerichtsstand und anwendbares Recht — durch Rechtsanwalt festzulegen.]"
+      }
+    ]
+  },
+  "guidelines": {
+    "lastUpdated": "2026-10-26",
+    "sections": [
+      {
+        "title": "Was verboten ist",
+        "body": "Spam und Betrug, Belästigung und Hassrede, illegale Inhalte, gestohlene oder plagiierte Ideen, Identitätsdiebstahl und Inhalte, die Minderjährige gefährden."
+      },
+      {
+        "title": "Was nach einer Meldung passiert",
+        "body": "Meldungen werden vom IDIF-Team überprüft. Inhalte, die gegen diese Richtlinien verstoßen, können in der App ausgeblendet werden. Chain-Einträge werden nicht gelöscht — sie bleiben als pseudonymer Eintrag im Ledger erhalten."
+      },
+      {
+        "title": "So melden Sie",
+        "body": "Tippen Sie auf das Überlaufmenü (⋯) bei einem Beitrag, Profil, einer Kampagne oder Nachricht und wählen Sie 'Melden'. Wählen Sie einen Grund und fügen Sie optional Details hinzu."
+      },
+      {
+        "title": "Einsprüche",
+        "body": "Wenn Sie glauben, dass Ihr Inhalt fälschlicherweise entfernt wurde, wenden Sie sich an support@idif.app mit der in der Benachrichtigung angezeigten Referenz-ID."
+      }
+    ]
+  },
+  "risk": {
+    "lastUpdated": "2026-10-26",
+    "sections": [
+      {
+        "title": "IDIF erfasst Zeitstempel, keine Rechte",
+        "body": "IDIF erfasst die Existenz und das Datum Ihres Werkes in einem verteilten Ledger. Dies ist nur ein Zeitstempeldienst. Es handelt sich nicht um eine rechtliche Registrierung, Patentanmeldung oder Urheberrechtsregistrierung. IDIF ersetzt keine Rechtsanwälte oder formellen IP-Registrierungsprozesse."
+      },
+      {
+        "title": "Token- und Eigenkapitalwert",
+        "body": "Token, die auf der IDIF-Plattform verwendet werden, und alle Eigenkapitalmodelle in Kampagnen können an Wert verlieren. Die vergangene Wertentwicklung ist kein verlässlicher Indikator für zukünftige Ergebnisse. Setzen Sie keine Gelder ein, die Sie sich nicht leisten können zu verlieren."
+      },
+      {
+        "title": "Zahlungen zwischen Nutzern",
+        "body": "Alle Zahlungen (Kampagnenzusagen, Zahlungsanfragen) erfolgen direkt zwischen den Wallets der Nutzer. IDIF verwahrt keine Gelder und kann keine Rückerstattungen ausstellen. Lösen Sie Streitigkeiten direkt mit der anderen Partei."
+      },
+      {
+        "title": "Blockchain-Einträge sind dauerhaft",
+        "body": "Sobald ein Eintrag in der Blockchain verankert ist, kann er nicht gelöscht oder geändert werden. Dies umfasst Zertifikate, Zusageeinträge und Zeitstempel. Der Eintrag ist mit einer pseudonymen Kennung verknüpft, nicht mit Ihrem rechtlichen Namen."
+      }
+    ]
+  }
+}

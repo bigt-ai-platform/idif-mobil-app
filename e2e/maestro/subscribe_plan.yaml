@@ -1,0 +1,23 @@
+appId: com.idif.app
+---
+# Journey 6: Subscription Plan Upgrade
+- launchApp
+- tapOn:
+    id: "tab-profile"
+- tapOn:
+    id: "settings-nav-btn"
+- tapOn:
+    text: "Subscription & Billing"
+- assertVisible:
+    text: "Pro"
+- tapOn:
+    id: "select-tier-pro-btn"
+- tapOn:
+    id: "subscribe-confirm-btn"
+- assertVisible:
+    text: "Subscription Active"
+- tapOn:
+    id: "header-back-btn"
+- assertVisible:
+    id: "user-tier-badge"
+    text: "PRO"

@@ -1,0 +1,32 @@
+appId: com.idif.app
+---
+# Flow: Registration consent gate and age verification
+- launchApp
+- tapOn: "Create account"
+
+# Step 1 – Identity fields visible
+- assertVisible: "Full Name"
+- assertVisible: "Pschentrix ID"
+
+# Consent block must be present
+- assertVisible: "I am 18 years of age or older"
+- assertVisible: "Terms of Service"
+- assertVisible: "Privacy Policy"
+
+# Next button must be disabled before both boxes are checked
+- assertNotVisible:
+    id: "register-next-btn"
+    enabled: true
+
+# Check age box – button still disabled
+- tapOn: "I am 18 years of age or older"
+- assertNotVisible:
+    id: "register-next-btn"
+    enabled: true
+
+# Check terms box – button now enabled
+- tapOn:
+    text: "I agree to the"
+- assertVisible:
+    id: "register-next-btn"
+    enabled: true

@@ -1,0 +1,43 @@
+[
+  {
+    "name": "expo",
+    "version": "57.0.31",
+    "license": "MIT",
+    "repository": "https://github.com/expo/expo",
+    "licenseText": "MIT License\n\nCopyright (c) 2015-present 650 Industries, Inc. (Expo)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software."
+  },
+  {
+    "name": "react-native",
+    "version": "0.86.3",
+    "license": "MIT",
+    "repository": "https://github.com/facebook/react-native",
+    "licenseText": "MIT License\n\nCopyright (c) Meta Platforms, Inc. and affiliates.\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software."
+  },
+  {
+    "name": "zustand",
+    "version": "5.0.15",
+    "license": "MIT",
+    "repository": "https://github.com/pmndrs/zustand",
+    "licenseText": "MIT License\n\nCopyright (c) 2019 Paul Henschel"
+  },
+  {
+    "name": "nativewind",
+    "version": "4.x",
+    "license": "MIT",
+    "repository": "https://github.com/marklawlor/nativewind",
+    "licenseText": "MIT License\n\nCopyright (c) 2022 Mark Lawlor"
+  },
+  {
+    "name": "lucide-react-native",
+    "version": "1.52.0",
+    "license": "ISC",
+    "repository": "https://github.com/lucide-icons/lucide",
+    "licenseText": "ISC License\n\nCopyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2022."
+  },
+  {
+    "name": "NOTE",
+    "version": "0.0.0",
+    "license": "N/A",
+    "licenseText": "Run 'npx ts-node scripts/generate-licenses.ts' to regenerate this file with all installed packages."
+  }
+]

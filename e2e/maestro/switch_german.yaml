@@ -1,0 +1,30 @@
+appId: com.idif.app
+---
+# Journey 8: Language Switch to German and Translation Verification
+- launchApp
+- tapOn:
+    id: "tab-profile"
+- tapOn:
+    id: "settings-nav-btn"
+- tapOn:
+    text: "Preferences"
+- tapOn:
+    id: "language-selector-de"
+- assertVisible:
+    text: "Sprache"
+- tapOn:
+    id: "tab-home"
+- assertVisible:
+    text: "Übersicht"
+- tapOn:
+    id: "tab-projects"
+- assertVisible:
+    text: "Projekte"
+- tapOn:
+    id: "tab-funding"
+- assertVisible:
+    text: "Finanzierung"
+- tapOn:
+    id: "tab-publish"
+- assertVisible:
+    text: "Veröffentlichen"

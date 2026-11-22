@@ -1,0 +1,127 @@
+// @ts-nocheck
+/**
+ * scripts/release-check.ts
+ * Verifies Android release readiness for Google Play Store submission.
+ * Validates build flags, permissions, SDK versions, legal URLs, and i18n keys.
+ */
+import fs from 'fs';
+import path from 'path';
+
+interface CheckResult {
+  name: string;
+  passed: boolean;
+  message: string;
+}
+
+const results: CheckResult[] = [];
+const ROOT = process.cwd();
+
+function check(name: string, passed: boolean, message: string) {
+  results.push({ name, passed, message });
+}
+
+// 1. Config Flags Audit
+const configFile = fs.readFileSync(path.join(ROOT, 'constants', 'config.ts'), 'utf8');
+const isMock = /export const USE_MOCK_API\s*=\s*true/.test(configFile);
+const isDemo = /export const DEMO_MODE\s*=\s*(?:true|USE_MOCK_API)/.test(configFile) && isMock;
+const isEscrow = /export const ESCROW_ENABLED\s*=\s*true/.test(configFile);
+const planMatch = configFile.match(/export const PLAN_PURCHASE_MODE[^=]*=\s*['"]([^'"]+)['"]/);
+const planMode = planMatch ? planMatch[1] : 'none';
+
+check('USE_MOCK_API is false', !isMock, isMock ? 'USE_MOCK_API is true (mock active)' : 'OK');
+check('DEMO_MODE is false', !isDemo, isDemo ? 'DEMO_MODE is active' : 'OK');
+check('ESCROW_ENABLED is false', !isEscrow, isEscrow ? 'ESCROW_ENABLED is true' : 'OK');
+check("PLAN_PURCHASE_MODE is 'none'", planMode === 'none', `PLAN_PURCHASE_MODE is '${planMode}'`);
+
+// 2. Legal URLs Audit
+const legalUrlsMatch = configFile.match(/export const LEGAL_URLS\s*=\s*({[\s\S]*?})\s*as const/);
+if (legalUrlsMatch) {
+  const urlsObj = eval(`(${legalUrlsMatch[1]})`);
+  const placeholders = Object.entries(urlsObj).filter(([_, url]) =>
+    typeof url !== 'string' || !url.startsWith('https://') || url.includes('example.com') || url.includes('localhost')
+  );
+  check('LEGAL_URLS are valid HTTPS', placeholders.length === 0,
+    placeholders.length > 0 ? `Placeholders found: ${placeholders.map(([k, u]) => `${k}=${u}`).join(', ')}` : 'OK'
+  );
+} else {
+  check('LEGAL_URLS defined', false, 'Could not parse LEGAL_URLS from config.ts');
+}
+
+// 3. App Manifest & Permissions Audit
+const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8'));
+const android = appJson.expo?.android || {};
+const permissions: string[] = android.permissions || [];
+const targetSdk = android.targetSdkVersion || 0;
+
+const FORBIDDEN_PERMISSIONS = [
+  'android.permission.CAMERA',
+  'android.permission.RECORD_AUDIO',
+  'android.permission.ACCESS_FINE_LOCATION',
+  'android.permission.ACCESS_COARSE_LOCATION',
+  'android.permission.READ_EXTERNAL_STORAGE',
+  'android.permission.WRITE_EXTERNAL_STORAGE',
+  'android.permission.READ_MEDIA_IMAGES',
+  'android.permission.READ_MEDIA_VIDEO',
+  'android.permission.READ_MEDIA_AUDIO',
+  'android.permission.READ_PHONE_STATE',
+  'android.permission.ACCESS_BACKGROUND_LOCATION',
+  'android.permission.SYSTEM_ALERT_WINDOW',
+  'com.google.android.gms.permission.AD_ID',
+];
+
+const foundForbidden = permissions.filter((p) => FORBIDDEN_PERMISSIONS.includes(p));
+check('No forbidden permissions in app.json', foundForbidden.length === 0,
+  foundForbidden.length > 0 ? `Forbidden permissions detected: ${foundForbidden.join(', ')}` : 'OK'
+);
+check('targetSdkVersion is at least 36', targetSdk >= 36, `targetSdkVersion is ${targetSdk}`);
+check('allowBackup is false', android.allowBackup === false, `allowBackup is ${android.allowBackup}`);
+
+// 4. i18n Translation Keys Parity
+const enJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', 'en.json'), 'utf8'));
+const deJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'locales', 'de.json'), 'utf8'));
+
+function getLeaves(obj: Record<string, any>, prefix = ''): string[] {
+  let keys: string[] = [];
+  for (const [k, v] of Object.entries(obj)) {
+    const full = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      keys = keys.concat(getLeaves(v, full));
+    } else {
+      keys.push(full);
+    }
+  }
+  return keys;
+}
+
+const enKeys = new Set(getLeaves(enJson));
+const deKeys = new Set(getLeaves(deJson));
+
+const missingInDe = [...enKeys].filter((k) => !deKeys.has(k));
+const missingInEn = [...deKeys].filter((k) => !enKeys.has(k));
+
+check('i18n parity between en.json and de.json',
+  missingInDe.length === 0 && missingInEn.length === 0,
+  missingInDe.length > 0 ? `${missingInDe.length} missing in de.json (e.g. ${missingInDe.slice(0, 3).join(', ')})` :
+  missingInEn.length > 0 ? `${missingInEn.length} missing in en.json` : 'OK'
+);
+
+// Summary Output
+console.log('\n========================================');
+console.log('   IDIF GOOGLE PLAY RELEASE AUDIT');
+console.log('========================================\n');
+
+let hasFailure = false;
+for (const r of results) {
+  const mark = r.passed ? '\x1b[32m[PASS]\x1b[0m' : '\x1b[31m[FAIL]\x1b[0m';
+  console.log(`${mark} ${r.name.padEnd(42)} : ${r.message}`);
+  if (!r.passed) hasFailure = true;
+}
+
+console.log('\n========================================');
+if (hasFailure) {
+  console.error('\x1b[31mAudit FAILED. Fix highlighted issues before production release build.\x1b[0m\n');
+  process.exit(1);
+} else {
+  console.log('\x1b[32mAudit PASSED. Ready for Google Play production build.\x1b[0m\n');
+  process.exit(0);
+}

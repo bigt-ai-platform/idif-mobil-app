@@ -1,0 +1,148 @@
+﻿import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, Modal, ActivityIndicator, Alert } from 'react-native';
+import { SYSTEM_ISSUER_DID } from '../../../constants/config';
+import { chainService } from '../../../services/chainService';
+import { useAuthStore } from '../../../store/authStore';
+import { useT } from '@/hooks/useT';
+import { Icon } from '../../ui/Icon';
+import { X, ShieldCheck, ShieldAlert, XCircle } from 'lucide-react-native';
+
+interface SimulatedProviderSheetProps {
+  visible: boolean;
+  onClose: () => void;
+  onSuccess?: () => void;
+}
+
+export function SimulatedProviderSheet({ visible, onClose, onSuccess }: SimulatedProviderSheetProps) {
+  const { t } = useT();
+  const activeDid = useAuthStore((s) => s.activeDid) || 'did:idif:local-user';
+  const [loading, setLoading] = useState(false);
+
+  const handleAttest = async (tier: 'basic' | 'accredited') => {
+    setLoading(true);
+    try {
+      const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+      const attestationHash = `0x${Array.from({ length: 64 }, () =>
+        Math.floor(Math.random() * 16).toString(16)
+      ).join('')}`;
+
+      const res = await chainService.anchor(
+        'kyc-attestation',
+        {
+          tier,
+          issuer: SYSTEM_ISSUER_DID,
+          expiresAt,
+          attestationHash,
+        },
+        {
+          from: SYSTEM_ISSUER_DID,
+          to: activeDid,
+        }
+      );
+
+      if (res.status === 'rejected') {
+        const record = chainService.getStatus(res.txid);
+        Alert.alert(t('common.error', 'Error'), record?.rejectReason || 'Attestation rejected');
+      } else {
+        Alert.alert(
+          t('identity.verifiedTitle', 'Identity Verified!'),
+          t('identity.verifiedMsg', `Your DID is now verified at the ${tier} level.`)
+        );
+        onSuccess?.();
+        onClose();
+      }
+    } catch (err: any) {
+      Alert.alert(t('common.error', 'Error'), err?.message || 'Verification failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSimulateReject = () => {
+    Alert.alert(
+      t('identity.rejectedTitle', 'Verification Rejected'),
+      t('identity.rejectedMsg', 'Simulated provider error: Document expired or unrecognized country ID.'),
+      [{ text: t('common.close', 'Close'), onPress: onClose }]
+    );
+  };
+
+  return (
+    <Modal visible={visible} transparent animationType="slide">
+      <View className="flex-1 bg-black/75 justify-end">
+        <View className="bg-[#25211B] rounded-t-3xl border-t border-[#35302A] p-6 pb-8">
+          <View className="flex-row items-center justify-between mb-4">
+            <Text className="text-white text-base font-bold">
+              {t('identity.providerTitle', 'Simulated Identity Provider')}
+            </Text>
+            <TouchableOpacity onPress={onClose} disabled={loading}>
+              <Icon icon={X} size={20} color="#A39B8F" />
+            </TouchableOpacity>
+          </View>
+
+          <Text className="text-[#A39B8F] text-xs mb-5">
+            {t(
+              'identity.providerSubtitle',
+              'Choose a verification outcome to simulate identity verification and issuer attestation.'
+            )}
+          </Text>
+
+          {loading ? (
+            <View className="py-8 items-center justify-center">
+              <ActivityIndicator size="large" color="#E0A01B" />
+              <Text className="text-white text-xs mt-3">
+                {t('identity.anchoringAttestation', 'Generating ZK proof & anchoring attestation...')}
+              </Text>
+            </View>
+          ) : (
+            <View className="gap-3">
+              <TouchableOpacity
+                onPress={() => handleAttest('basic')}
+                className="p-3.5 rounded-xl bg-[#1D1A16] border border-emerald-500/40 flex-row items-center gap-3 active:bg-emerald-500/10"
+              >
+                <Icon icon={ShieldCheck} size={20} color="#10B981" />
+                <View className="flex-1">
+                  <Text className="text-white text-sm font-semibold">
+                    {t('identity.approveBasic', 'Approve Basic Verification')}
+                  </Text>
+                  <Text className="text-[#A39B8F] text-[11px]">
+                    {t('identity.basicScope', 'ID & liveness check passed')}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={() => handleAttest('accredited')}
+                className="p-3.5 rounded-xl bg-[#1D1A16] border border-amber-500/40 flex-row items-center gap-3 active:bg-amber-500/10"
+              >
+                <Icon icon={ShieldCheck} size={20} color="#E0A01B" />
+                <View className="flex-1">
+                  <Text className="text-white text-sm font-semibold">
+                    {t('identity.approveAccredited', 'Approve Accredited Investor')}
+                  </Text>
+                  <Text className="text-[#A39B8F] text-[11px]">
+                    {t('identity.accreditedScope', 'Income/wealth accreditation verified')}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                onPress={handleSimulateReject}
+                className="p-3.5 rounded-xl bg-[#1D1A16] border border-rose-500/30 flex-row items-center gap-3 active:bg-rose-500/10"
+              >
+                <Icon icon={XCircle} size={20} color="#F43F5E" />
+                <View className="flex-1">
+                  <Text className="text-rose-400 text-sm font-semibold">
+                    {t('identity.simulateReject', 'Simulate Rejection')}
+                  </Text>
+                  <Text className="text-[#A39B8F] text-[11px]">
+                    {t('identity.rejectScope', 'Document unreadable or invalid')}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+}

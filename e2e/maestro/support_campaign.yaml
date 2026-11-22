@@ -1,0 +1,21 @@
+appId: com.idif.app
+---
+# Journey 4: Crowdfunding Campaign Pledge & Support
+- launchApp
+- tapOn:
+    id: "tab-funding"
+- tapOn:
+    text: "Neural Edge Hardware"
+- assertVisible:
+    text: "Target"
+- tapOn:
+    id: "pledge-campaign-btn"
+- tapOn:
+    id: "pledge-amount-input"
+- inputText: "500"
+- tapOn:
+    id: "confirm-pledge-btn"
+- assertVisible:
+    text: "Pledge Confirmed"
+- assertVisible:
+    text: "Settlement Verified"

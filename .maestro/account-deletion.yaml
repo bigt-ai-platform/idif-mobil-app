@@ -1,0 +1,41 @@
+appId: com.idif.app
+---
+# Flow: Account deletion and data export (Google Play policy compliance)
+- launchApp
+
+# Navigate to Settings
+- tapOn: "Profile"
+- tapOn: "Settings"
+- assertVisible: "Account"
+
+# --- Data Export ---
+- tapOn: "Export my data"
+- assertVisible: "Export my data"
+- assertVisible: "Create export"
+- tapOn: "Create export"
+# Native share sheet should appear; dismiss it
+- back
+
+# Navigate to Account Deletion
+- tapOn: "Profile"
+- tapOn: "Settings"
+- tapOn: "Delete account"
+
+# Verify explainer content is shown
+- assertVisible: "What we delete"
+- assertVisible: "DELETE"
+
+# Button must be disabled without confirmation text
+- assertNotVisible:
+    id: "delete-account-btn"
+    enabled: true
+
+# Type the confirmation word
+- tapOn:
+    id: "delete-confirm-input"
+- inputText: "DELETE"
+
+# Deletion button should now be enabled
+- assertVisible:
+    id: "delete-account-btn"
+    enabled: true

@@ -1,0 +1,39 @@
+appId: com.idif.app
+---
+# Flow: Content reporting and blocking (Google Play safety requirement)
+- launchApp
+
+# Navigate to the feed
+- tapOn: "Dashboard"
+- assertVisible: "Dashboard"
+
+# Open overflow menu on first visible post
+- tapOn:
+    id: "overflow-menu-button"
+
+# Verify report and block options visible
+- assertVisible: "Report"
+- assertVisible: "Block"
+
+# --- Report Flow ---
+- tapOn: "Report"
+- assertVisible: "Report this"
+- assertVisible: "Spam or scam"
+- assertVisible: "Harassment or hate"
+- assertVisible: "Illegal content"
+- tapOn: "Spam or scam"
+- tapOn: "Submit report"
+- assertVisible: "Thanks"
+
+# --- Block Flow ---
+- tapOn:
+    id: "overflow-menu-button"
+- tapOn: "Block"
+- assertVisible: "Block this person?"
+- tapOn: "Block"
+
+# Verify blocked users list
+- tapOn: "Profile"
+- tapOn: "Settings"
+- tapOn: "Blocked users"
+- assertVisible: "Blocked users"

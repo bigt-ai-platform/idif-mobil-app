@@ -1,0 +1,13 @@
+appId: com.idif.app
+---
+# Journey 9: Offline Banner Detection and Reconnection
+- launchApp
+- assertVisible:
+    text: "Dashboard"
+- setAirplaneMode: true
+- assertVisible:
+    id: "offline-banner-view"
+    text: "Offline"
+- setAirplaneMode: false
+- assertNotVisible:
+    id: "offline-banner-view"
