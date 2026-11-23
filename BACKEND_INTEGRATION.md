@@ -144,3 +144,21 @@ projection → dashboard, projects list, and certificate reflect the backend.
   yet; those screens still use mock services.
 - The in-app key is Ed25519. ML-DSA-87 PQ wallets (`did:key` PQ) remain the
   production wallet format in `../dai`; the auth/indexer accept both.
+
+## Publishing the user guide
+
+`IDIF_DEMO.md` is the source of the user guide; its screenshots live in
+`assets/demo/`. The PDF is published in the app's own S3 prefix, in the
+phone-sized layout used by the in-app link:
+
+```sh
+cd ../dai
+npx tsx scripts/docs-pdf.mts --md ../idif-mobile-app/IDIF_DEMO.md \
+  --out /tmp/idif.pdf --lang en --mobile
+# upload with mc to the public bucket, keeping it cache-revalidating:
+#   up/apps/idif/docs/demo/idif.pdf  (Cache-Control: no-cache)
+```
+
+`--mobile` renders a 100 × 177.8 mm page (9:16), stacks screenshots at full
+width and uses the larger type scale; without the flag the same source renders
+the print/desktop layout.

@@ -45,6 +45,12 @@ export const LEGAL_URLS = {
   deletion: 'https://idif.app/delete-account',
 } as const;
 
+/** Printable version of the live demo guide (IDIF_DEMO.md), hosted on S3 next
+ *  to the APK. Open it through `regionalAssetUrl` so Asian phones read the
+ *  local replica; this EU URL is the fallback. */
+export const DEMO_GUIDE_PDF_PATH = '/apps/idif/docs/demo/idif.pdf';
+export const DEMO_GUIDE_PDF_URL = `https://s3.bigt.ai${DEMO_GUIDE_PDF_PATH}`;
+
 // ── Phase 9: App version gating ───────────────────────────────────────────────
 /** Minimum app version clients must have. Fetched from config service (mock). */
 export const MIN_SUPPORTED_VERSION = '1.0.0';
