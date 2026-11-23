@@ -214,7 +214,7 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
                         color: isActive ? '#14110C' : '#A39B8F',
                       }}
                     >
-                      {type === 'pschentrix' ? 'Pschentrix ID' : 'Email'}
+                      {type === 'pschentrix' ? 'Username' : 'Email'}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -233,7 +233,7 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
                 letterSpacing: 1,
               }}
             >
-              {idType === 'pschentrix' ? 'Pschentrix handle or DID' : 'Email address'}
+              {idType === 'pschentrix' ? 'Username or DID' : 'Email address'}
             </Text>
 
             <View

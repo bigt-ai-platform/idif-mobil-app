@@ -62,7 +62,7 @@ export function ExportPanel() {
       <Text className="text-stone-300 text-sm leading-6 mb-4">
         {t(
           'account.exportBody',
-          'Creates a JSON file with your profile, projects, ledger records, and settings. Secrets and recovery phrases are never included.'
+          'Creates a JSON file with your profile, projects, ledger records, and settings. The wallet key is never included.'
         )}
       </Text>
 

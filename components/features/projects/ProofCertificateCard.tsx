@@ -325,7 +325,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                   fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
                 }}
               >
-                Pschentrix DID: 0x8F9B...2A
+                Wallet DID: 0x8F9B...2A
               </Text>
             </View>
           </View>

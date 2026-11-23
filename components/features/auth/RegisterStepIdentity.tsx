@@ -1,29 +1,37 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { UseFormReturn, Controller } from 'react-hook-form';
 import { Input, Button } from '@/components/ui';
 import { ConsentBlock, type ConsentState } from '@/components/features/legal/ConsentBlock';
 
-export interface RegisterIdentityData {
+export interface RegisterProfileData {
   name: string;
   email: string;
-  pschentrixId: string;
+  username: string;
 }
 
 interface Props {
-  form: UseFormReturn<RegisterIdentityData>;
+  form: UseFormReturn<RegisterProfileData>;
   onNext: () => void;
   consent?: ConsentState;
   onConsentChange?: (consent: ConsentState) => void;
 }
 
+/**
+ * Step 1 of registration: the public profile. No credentials are collected —
+ * the wallet key created in step 2 is the account.
+ */
 export function RegisterStepIdentity({
   form,
   onNext,
   consent: externalConsent,
   onConsentChange,
 }: Props): React.JSX.Element {
-  const { control, handleSubmit, formState: { errors, isValid } } = form;
+  const {
+    control,
+    handleSubmit,
+    formState: { errors, isValid },
+  } = form;
 
   const [internalConsent, setInternalConsent] = useState<ConsentState>({
     ageConfirmed: false,
@@ -43,7 +51,7 @@ export function RegisterStepIdentity({
         render={({ field: { value, onChange, onBlur } }) => (
           <Input
             label="Full Name"
-            placeholder="e.g. Satoshi Nakamoto"
+            placeholder="e.g. Aurora Solitude"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -60,7 +68,7 @@ export function RegisterStepIdentity({
         render={({ field: { value, onChange, onBlur } }) => (
           <Input
             label="Email Address"
-            placeholder="satoshi@example.com"
+            placeholder="you@example.com"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -74,32 +82,36 @@ export function RegisterStepIdentity({
 
       <Controller
         control={control}
-        name="pschentrixId"
+        name="username"
         render={({ field: { value, onChange, onBlur } }) => (
-          <Input
-            label="Pschentrix ID"
-            placeholder="e.g. satoshi"
-            value={value}
-            onChangeText={onChange}
-            onBlur={onBlur}
-            error={errors.pschentrixId?.message}
-            autoCapitalize="none"
-            returnKeyType="done"
-            onSubmitEditing={canProceed ? handleSubmit(onNext) : undefined}
-          />
+          <View className="gap-y-1">
+            <Input
+              label="Username"
+              placeholder="aurora.solitude"
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.username?.message}
+              autoCapitalize="none"
+              autoCorrect={false}
+              returnKeyType="done"
+            />
+            <Text className="text-[11px] leading-4 text-muted">
+              Public handle shown on your records and shared projects. Your wallet key stays private.
+            </Text>
+          </View>
         )}
       />
 
       <ConsentBlock value={consent} onChange={setConsent} />
 
-      <View className="mt-4">
-        <Button
-          label="Next: Security"
-          onPress={handleSubmit(onNext)}
-          fullWidth
-          disabled={!canProceed}
-        />
-      </View>
+      <Button
+        label="Next: Wallet key"
+        onPress={handleSubmit(onNext)}
+        disabled={!canProceed}
+        fullWidth
+        className="mt-2"
+      />
     </View>
   );
 }

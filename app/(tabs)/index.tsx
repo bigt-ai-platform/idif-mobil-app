@@ -28,7 +28,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useIdifState } from "@/hooks/useIdifState";
 import { ProjectProgress } from "@/components/features/ledger/ProjectProgress";
 import { MatchesSection } from "@/components/features/matching/MatchesSection";
-import { DemoModeBanner, SoftUpdateBanner } from "@/components/features/system";
+import { DemoModeBanner } from "@/components/features/system";
 import { useT } from "@/hooks/useT";
 import { isBackendLive } from "@/services/backend/config";
 
@@ -106,7 +106,6 @@ export default function HomeScreen() {
   return (
     <Screen scroll onRefresh={handleRefresh} padded={false} header={<HomeAppBar />}>
       <DemoModeBanner />
-      <SoftUpdateBanner />
       <View className="px-5 pt-3 pb-32 gap-y-6">
         <Text className="text-xs uppercase tracking-widest text-muted">
           {isBackendLive ? t("home.account", "Account") : t("home.persona", "Persona")} · {personaName}

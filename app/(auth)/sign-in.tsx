@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -11,16 +10,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets, SafeAreaView } from 'react-native-safe-area-context';
-import {
-  ArrowLeft,
-  BadgeCheck,
-  ChevronRight,
-  Fingerprint,
-  LockKeyhole,
-  Radio,
-  ShieldCheck,
-  UserRound,
-} from 'lucide-react-native';
+import { ChevronRight, LockKeyhole, ShieldCheck } from 'lucide-react-native';
 import { SignInForm } from '@/components/features/auth';
 import { LanguageSwitch } from '@/components/ui/LanguageSwitch';
 import { useT } from '@/hooks/useT';
@@ -110,7 +100,7 @@ export default function SignInScreen(): React.JSX.Element {
               className="text-center"
               style={{ color: colors.text, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 28, lineHeight: 34 }}
             >
-              {t('auth.signInTitle', 'Sign In to IDIF')}
+              {t('auth.signInTitle', 'Unlock IDIF')}
             </Text>
             <Text
               className="text-center"
@@ -123,49 +113,11 @@ export default function SignInScreen(): React.JSX.Element {
                 marginTop: 4,
               }}
             >
-              {t('auth.signInSubtitle', 'Sign in with your IDIF credentials to continue.')}
+              {t('auth.signInSubtitle', 'The wallet key on this device is your account.')}
             </Text>
           </View>
 
           <SignInForm />
-
-          <View className="items-center justify-center" style={{ height: 42, marginVertical: 8 }}>
-            <View
-              className="absolute left-0 right-0"
-              style={{ height: 1, backgroundColor: colors.surfaceHighest }}
-            />
-            <Text
-              style={{
-                color: colors.outline,
-                backgroundColor: colors.background,
-                paddingHorizontal: 12,
-                fontFamily: 'Inter_600SemiBold',
-                fontSize: 10,
-                letterSpacing: 1,
-                textTransform: 'uppercase',
-              }}
-            >
-              {t('auth.orContinueWith', 'Or continue with')}
-            </Text>
-          </View>
-
-          <Pressable
-            onPress={() => router.push('/(auth)/smart-id')}
-            accessibilityRole="button"
-            accessibilityLabel={t('auth.useSmartId', 'Use Smart ID instead')}
-            className="flex-row items-center justify-center"
-            style={{ height: 48, gap: 10, borderRadius: 12, backgroundColor: colors.surfaceLow, marginBottom: 18 }}
-          >
-            <View
-              className="items-center justify-center"
-              style={{ width: 28, height: 28, borderRadius: 8, backgroundColor: colors.surfaceHighest }}
-            >
-              <Fingerprint size={20} color={colors.primary} />
-            </View>
-            <Text style={{ color: colors.text, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 14 }}>
-              {t('auth.useSmartId', 'Use Smart ID instead')}
-            </Text>
-          </Pressable>
 
           <View className="items-center" style={{ gap: 8 }}>
             <View className="flex-row flex-wrap items-center justify-center">

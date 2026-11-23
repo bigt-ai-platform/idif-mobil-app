@@ -4,7 +4,7 @@
     "sections": [
       {
         "title": "Was wir verarbeiten",
-        "body": "Wir verarbeiten die Informationen, die Sie in die App eingeben: Ihren Anzeigenamen, Ihr Handle (Pschentrix ID), Ihre Fähigkeiten, Ihr Profilavatar, Inhalte, die Sie veröffentlichen, Dateien, die Sie hochladen, sowie Kampagnen- oder Projektdaten, die Sie erstellen. Wir speichern auch kryptografische Fingerabdrücke Ihrer veröffentlichten Werke (Hashes und CIDs) im verteilten Ledger. Gerätekennungen werden nur für das Sitzungsmanagement verwendet."
+        "body": "Wir verarbeiten die Informationen, die Sie in die App eingeben: Ihren Anzeigenamen, Ihr Handle (username), Ihre Fähigkeiten, Ihr Profilavatar, Inhalte, die Sie veröffentlichen, Dateien, die Sie hochladen, sowie Kampagnen- oder Projektdaten, die Sie erstellen. Wir speichern auch kryptografische Fingerabdrücke Ihrer veröffentlichten Werke (Hashes und CIDs) im verteilten Ledger. Gerätekennungen werden nur für das Sitzungsmanagement verwendet."
       },
       {
         "title": "Wie wir Ihre Daten verwenden",
@@ -32,7 +32,7 @@
       },
       {
         "title": "Sicherheit",
-        "body": "Alle Daten werden im Transit verschlüsselt (HTTPS/TLS). Wallet-Schlüssel und Wiederherstellungsphrasen werden nur im sicheren Bereich Ihres Geräts gespeichert. Wir verwahren niemals Wallet-Schlüssel."
+        "body": "Alle Daten werden im Transit verschlüsselt (HTTPS/TLS). Der Wallet-Schlüssel wird nur in der sicheren Hardware Ihres Geräts gespeichert. Wir verwahren niemals Wallet-Schlüssel."
       },
       {
         "title": "Änderungen",
@@ -49,7 +49,7 @@
       },
       {
         "title": "Konto- und Wallet-Verantwortung",
-        "body": "Sie sind dafür verantwortlich, Ihre Wiederherstellungsphrase sicher aufzubewahren. Wenn Sie sie verlieren, können wir den Zugang zu Ihrem Wallet oder dessen Inhalt nicht wiederherstellen. IDIF verwahrt niemals Ihre privaten Schlüssel."
+        "body": "Der Wallet-Schlüssel liegt auf diesem Gerät. Bei Verlust oder Löschung des Geräts können wir den Zugang zum Wallet nicht wiederherstellen. IDIF verwahrt niemals Ihre privaten Schlüssel."
       },
       {
         "title": "Zulässige Nutzung",

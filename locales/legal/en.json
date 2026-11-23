@@ -4,7 +4,7 @@
     "sections": [
       {
         "title": "What we process",
-        "body": "We process the information you enter into the app: your display name, handle (Pschentrix ID), skills, profile avatar, content you post, files you upload, and campaign or project data you create. We also store cryptographic fingerprints of your published work (hashes and CIDs) on the distributed ledger. Device identifiers are used for session management only."
+        "body": "We process the information you enter into the app: your display name, handle (username), skills, profile avatar, content you post, files you upload, and campaign or project data you create. We also store cryptographic fingerprints of your published work (hashes and CIDs) on the distributed ledger. Device identifiers are used for session management only."
       },
       {
         "title": "How we use your data",
@@ -32,7 +32,7 @@
       },
       {
         "title": "Security",
-        "body": "All data is encrypted in transit (HTTPS/TLS). Wallet keys and recovery phrases are stored only in your device's secure enclave. We never hold custody of wallet keys."
+        "body": "All data is encrypted in transit (HTTPS/TLS). The wallet key is stored only in your device's secure hardware. We never hold custody of wallet keys."
       },
       {
         "title": "Changes",
@@ -49,7 +49,7 @@
       },
       {
         "title": "Account and wallet responsibility",
-        "body": "You are responsible for keeping your recovery phrase safe. If you lose it, we cannot restore access to your wallet or its contents. IDIF never holds your private keys."
+        "body": "The wallet key lives on this device. If the device is lost or its storage is wiped, we cannot restore access to the wallet or its contents. IDIF never holds your private keys."
       },
       {
         "title": "Acceptable use",

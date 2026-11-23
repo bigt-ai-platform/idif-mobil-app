@@ -60,7 +60,7 @@ export default function SecuritySettingsScreen() {
         <SettingsGroup title={t('settings.authSection', 'Authentication')}>
           <SwitchRow
             icon={Fingerprint}
-            label={t('settings.smartId', 'Smart ID / Biometrics')}
+            label={t('settings.smartId', 'Device unlock / Biometrics')}
             subtitle={t('settings.smartIdDesc', 'Use Face ID or fingerprint to unlock wallet and sign transactions')}
             value={smartIdEnabled}
             onValueChange={setSmartIdEnabled}

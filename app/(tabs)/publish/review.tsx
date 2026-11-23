@@ -126,7 +126,7 @@ export default function PublishReviewScreen() {
       <ConfirmSheet
         ref={sheetRef}
         title="Publish to blockchain"
-        description="Unlock your wallet with Smart ID or PIN before signing this record."
+        description="Unlock your wallet key with your device credential before signing this record."
         summary={`Publish “${draft.title}” as ${draft.protection?.replace("-", " ") || "timestamp only"} for ${draft.feeTokens || fee.tokens} tokens. This can't be undone.`}
         confirmLabel="Continue to wallet unlock"
         cancelLabel="Keep editing"

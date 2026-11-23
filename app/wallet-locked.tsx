@@ -1,13 +1,6 @@
 import React, { useState } from "react";
-import {
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  Pressable,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
+import { Pressable, Text, View } from "react-native";
+import * as LocalAuthentication from "expo-local-authentication";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ShieldCheck, ChevronLeft } from "lucide-react-native";
 import { Screen, Button, Card } from "@/components/ui";
@@ -94,7 +87,7 @@ export default function WalletLockedRoute() {
   const router = useRouter();
   const toast = useToast();
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
-  const [pin, setPin] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
   const unlockWallet = useAuthStore((s) => s.unlockWallet);
 
   function goBack() {
@@ -105,33 +98,48 @@ export default function WalletLockedRoute() {
     }
   }
 
-  function unlock(method: "smart-id" | "pin") {
-    if (method === "pin" && pin.length < 4) {
-      toast.show("PIN must be at least 4 digits");
-      return;
-    }
-    unlockWallet();
-    toast.show("Wallet unlocked");
-    if (returnTo === "publish") {
-      router.replace("/(tabs)/publish/review");
-    } else if (returnTo === "campaign") {
-      if (router.canGoBack()) {
+  async function unlock() {
+    if (unlocking) return;
+    setUnlocking(true);
+    try {
+      const [hasHardware, enrolled] = await Promise.all([
+        LocalAuthentication.hasHardwareAsync(),
+        LocalAuthentication.isEnrolledAsync(),
+      ]);
+      if (hasHardware && enrolled) {
+        const result = await LocalAuthentication.authenticateAsync({
+          promptMessage: "Unlock your IDIF wallet key",
+          cancelLabel: "Cancel",
+          disableDeviceFallback: false,
+        });
+        if (!result.success) return;
+      }
+
+      unlockWallet();
+      toast.show("Wallet key unlocked");
+      if (returnTo === "publish") {
+        router.replace("/(tabs)/publish/review");
+      } else if (returnTo === "campaign") {
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace("/(tabs)/funding");
+        }
+      } else if (returnTo === "version") {
+        if (router.canGoBack()) {
+          router.back();
+        } else {
+          router.replace("/(tabs)/projects");
+        }
+      } else if (returnTo && returnTo.startsWith("/")) {
+        router.replace(returnTo as any);
+      } else if (router.canGoBack()) {
         router.back();
       } else {
-        router.replace("/(tabs)/funding");
+        goBack();
       }
-    } else if (returnTo === "version") {
-      if (router.canGoBack()) {
-        router.back();
-      } else {
-        router.replace("/(tabs)/projects");
-      }
-    } else if (returnTo && returnTo.startsWith("/")) {
-      router.replace(returnTo as any);
-    } else if (router.canGoBack()) {
-      router.back();
-    } else {
-      goBack();
+    } finally {
+      setUnlocking(false);
     }
   }
 
@@ -139,10 +147,7 @@ export default function WalletLockedRoute() {
     <Screen padded={false} scroll={false}>
       <LockedAppBar onBack={goBack} />
 
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-      >
+      <View style={{ flex: 1 }}>
         <Screen padded scroll>
           <Card>
             <View className="items-center" style={{ marginTop: 8 }}>
@@ -178,75 +183,15 @@ export default function WalletLockedRoute() {
                 paddingHorizontal: 8,
               }}
             >
-              Unlock with Smart ID or PIN before signing a record. Nothing can
-              be signed while the wallet is locked.
+              Your wallet key stays locked until this device approves the
+              signature. Nothing can be signed while it is locked.
             </Text>
 
-            {/* Smart ID — centered */}
-            <View
-              className="flex items-center justify-center w-50 mx-auto"
-              style={{ marginTop: 24, alignItems: "center" }}
-            >
+            <View style={{ marginTop: 24 }}>
               <Button
-                label="Unlock with Smart ID"
-                onPress={() => unlock("smart-id")}
-              />
-            </View>
-
-            {/* "or" divider — centered, constrained width */}
-            <View
-              className="flex-row items-center self-center"
-              style={{ marginTop: 20, gap: 12, width: "80%" }}
-            >
-              <View
-                style={{
-                  flex: 1,
-                  height: 1,
-                  backgroundColor: "rgba(157,143,122,0.25)",
-                }}
-              />
-              <Text
-                className="text-xs uppercase text-muted"
-                style={{ letterSpacing: 1 }}
-              >
-                or
-              </Text>
-              <View
-                style={{
-                  flex: 1,
-                  height: 1,
-                  backgroundColor: "rgba(157,143,122,0.25)",
-                }}
-              />
-            </View>
-
-            {/* PIN input — centered, constrained width */}
-            <View
-              className="self-center"
-              style={{ marginTop: 16, width: "80%" }}
-            >
-              <TextInput
-                value={pin}
-                onChangeText={setPin}
-                secureTextEntry
-                keyboardType="number-pad"
-                maxLength={8}
-                placeholder="Enter PIN"
-                placeholderTextColor="#A39B8F"
-                className="h-12 w-full rounded-btn border border-border bg-background px-4 text-text"
-                style={{ textAlign: "center", letterSpacing: 4 }}
-              />
-            </View>
-
-            {/* Unlock with PIN — centered, constrained width */}
-            <View
-              className="self-center"
-              style={{ marginTop: 12, width: "80%" }}
-            >
-              <Button
-                label="Unlock with PIN"
-                variant="secondary"
-                onPress={() => unlock("pin")}
+                label={unlocking ? "Unlocking…" : "Unlock with device"}
+                onPress={unlock}
+                disabled={unlocking}
               />
             </View>
 
@@ -255,7 +200,7 @@ export default function WalletLockedRoute() {
             </View>
           </Card>
         </Screen>
-      </KeyboardAvoidingView>
+      </View>
     </Screen>
   );
 }

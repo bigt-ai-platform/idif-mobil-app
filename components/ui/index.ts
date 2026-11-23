@@ -11,7 +11,6 @@ export * from './Header';
 export * from './Icon';
 export * from './Input';
 export * from './ListRow';
-export * from './PinPad';
 export * from './ProgressBar';
 export * from './Screen';
 export * from './SearchBar';

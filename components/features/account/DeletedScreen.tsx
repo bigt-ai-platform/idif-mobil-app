@@ -50,7 +50,7 @@ export function DeletedScreen({ referenceId }: DeletedScreenProps) {
         <Text className="text-amber-200/90 text-xs flex-1 leading-4">
           {t(
             'account.walletNote',
-            'Keep your recovery phrase if you want to use this wallet ID again.'
+            'Keep the wallet key on this device if you want to use this wallet ID again.'
           )}
         </Text>
       </View>

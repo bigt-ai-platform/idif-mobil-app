@@ -2,81 +2,72 @@ import React, { useState } from "react";
 import {
   View,
   Text,
-  TextInput,
   Pressable,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import { useRouter } from "expo-router";
 import {
   SafeAreaView,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as Clipboard from "expo-clipboard";
 import {
   ArrowLeft,
   ShieldCheck,
   Check,
-  Eye,
-  EyeOff,
   Copy,
-  CheckCircle2,
-  Lock,
-  Key,
   KeyRound,
-  ShieldAlert,
-  TriangleAlert,
-  RotateCcw,
-  Sparkles,
-  ArrowRight,
   Fingerprint,
+  ArrowRight,
 } from "lucide-react-native";
 
 import {
   RegisterStepIdentity,
-  RegisterStepConfirm,
-  type RegisterIdentityData,
-  type RegisterSecurityData,
+  type RegisterProfileData,
 } from "@/components/features/auth";
-import { registerIdentitySchema, registerSecuritySchema } from "@/schemas/auth";
+import { registerProfileSchema } from "@/schemas/auth";
 import { authService } from "@/services/authService";
 import { useAuthStore } from "@/store/authStore";
-import { generateMnemonic } from "@/utils/crypto";
 import { useToast } from "@/hooks";
 import { LEGAL_VERSION } from "@/constants/config";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
 import { useT } from "@/hooks/useT";
 
-// Design Palette matching 6._create_account_link_pschentrix_id.html
 const palette = {
   background: "#16130E",
-  surface: "#16130E",
   surfaceContainer: "#231F1A",
-  surfaceContainerLow: "#1E1B16",
   surfaceContainerLowest: "#110E09",
   surfaceContainerHigh: "#2D2924",
-  surfaceContainerHighest: "#38342E",
-  surfaceBright: "#3D3932",
   surfaceVariant: "#38342E",
   text: "#E9E1D8",
   onSurfaceVariant: "#D5C4AE",
   outline: "#9D8F7A",
-  outlineVariant: "#504534",
   primary: "#FFBB39",
-  primaryContainer: "#E0A01B",
   onPrimary: "#432C00",
   tertiary: "#61DE97",
   onTertiary: "#00391E",
-  secondary: "#FFB59E",
-  secondaryContainer: "#FE581B",
   error: "#FFB4AB",
 };
 
-type Step = "IDENTITY" | "SECURITY" | "CONFIRM";
+type Step = "PROFILE" | "WALLET_KEY" | "CONFIRM";
+
+const STEPS: { id: Step; label: string }[] = [
+  { id: "PROFILE", label: "Profile" },
+  { id: "WALLET_KEY", label: "Wallet key" },
+  { id: "CONFIRM", label: "Confirm" },
+];
+
+/** Shorten a did:key for display: did:key:z6Mk…Dsv8Y. */
+function shortDid(did: string): string {
+  if (did.length <= 24) return did;
+  return `${did.slice(0, 12)}…${did.slice(-6)}`;
+}
 
 export default function RegisterScreen(): React.JSX.Element {
   const router = useRouter();
@@ -85,104 +76,80 @@ export default function RegisterScreen(): React.JSX.Element {
   const { setAuth } = useAuthStore();
   const toast = useToast();
 
-  const [step, setStep] = useState<Step>("IDENTITY");
-  const [mnemonicWords, setMnemonicWords] = useState<string[]>(() =>
-    generateMnemonic(),
-  );
-  const [isPhraseHidden, setIsPhraseHidden] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
-  const [pinVisible, setPinVisible] = useState(false);
-  const [hasBackedUp, setHasBackedUp] = useState(true);
+  const [step, setStep] = useState<Step>("PROFILE");
+  const [did, setDid] = useState<string | null>(null);
+  const [creatingKey, setCreatingKey] = useState(false);
+  const [copying, setCopying] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  // Identity Form
-  const identityForm = useForm<RegisterIdentityData>({
-    resolver: zodResolver(registerIdentitySchema),
+  const profileForm = useForm<RegisterProfileData>({
+    resolver: zodResolver(registerProfileSchema),
     defaultValues: {
       name: "Aurora Solitude",
-      email: "aurora@pschentrix.id",
-      pschentrixId: "aurora.solitude",
+      email: "aurora@example.com",
+      username: "aurora.solitude",
     },
     mode: "onChange",
   });
-
-  // Security Form
-  const securityForm = useForm<RegisterSecurityData>({
-    resolver: zodResolver(registerSecuritySchema),
-    defaultValues: {
-      password: "Password@123",
-      confirmPassword: "Password@123",
-      pin: "938201",
-    },
-    mode: "onChange",
-  });
-
-  const {
-    control: securityControl,
-    handleSubmit: handleSecuritySubmit,
-    watch: watchSecurity,
-    formState: { errors: securityErrors },
-  } = securityForm;
-
-  const pschentrixHandle =
-    identityForm.watch("pschentrixId") || "aurora.solitude";
 
   function handleBack() {
-    if (step === "CONFIRM") {
-      setStep("SECURITY");
-    } else if (step === "SECURITY") {
-      setStep("IDENTITY");
-    } else {
-      router.back();
-    }
+    if (step === "CONFIRM") setStep("WALLET_KEY");
+    else if (step === "WALLET_KEY") setStep("PROFILE");
+    else router.back();
   }
 
-  function handleNextIdentity() {
-    setStep("SECURITY");
-  }
-
-  function handleNextSecurity() {
-    if (!hasBackedUp) {
+  async function createWalletKey() {
+    if (creatingKey || did) return;
+    setCreatingKey(true);
+    try {
+      const data = profileForm.getValues();
+      const key = await authService.walletKey({
+        name: data.name,
+        email: data.email,
+        handle: data.username,
+      });
+      setDid(key.did);
+    } catch (err) {
       Alert.alert(
-        "Backup Required",
-        "Please confirm you have saved and securely backed up your 12-word recovery phrase.",
+        t("auth.walletKeyFailed", "Could not create the wallet key"),
+        err instanceof Error ? err.message : t("common.unknownError", "Unknown error"),
       );
-      return;
+    } finally {
+      setCreatingKey(false);
     }
-    setStep("CONFIRM");
   }
 
-  async function handleFinalSubmit() {
-    const idData = identityForm.getValues();
-    const secData = securityForm.getValues();
+  async function copyDid() {
+    if (!did) return;
+    await Clipboard.setStringAsync(did);
+    setCopying(true);
+    toast.show(t("auth.walletKeyCopied", "Wallet key copied"), "success");
+    setTimeout(() => setCopying(false), 2000);
+  }
 
+  async function finish() {
+    const data = profileForm.getValues();
     setLoading(true);
     try {
       const { user, session } = await authService.register({
-        name: idData.name || "Sovereign User",
-        email: idData.email || `${idData.pschentrixId}@pschentrix.id`,
-        pschentrixId: idData.pschentrixId,
-        password: secData.password,
+        name: data.name,
+        email: data.email,
+        username: data.username,
       });
       useAuthStore.getState().setConsent(LEGAL_VERSION);
       setAuth(user, session);
       router.replace("/(tabs)");
     } catch (err) {
       Alert.alert(
-        "Registration Failed",
-        err instanceof Error ? err.message : "Unknown error",
+        t("auth.registrationFailed", "Registration failed"),
+        err instanceof Error ? err.message : t("common.unknownError", "Unknown error"),
       );
     } finally {
       setLoading(false);
     }
   }
 
-  async function handleCopyPhrase() {
-    await Clipboard.setStringAsync(mnemonicWords.join(" "));
-    setIsCopied(true);
-    toast.show("Recovery phrase copied to clipboard!", "success");
-    setTimeout(() => setIsCopied(false), 2000);
-  }
+  const stepIndex = STEPS.findIndex((s) => s.id === step);
 
   return (
     <SafeAreaView
@@ -190,12 +157,10 @@ export default function RegisterScreen(): React.JSX.Element {
       edges={["top", "left", "right"]}
       style={{ backgroundColor: palette.background }}
     >
-      {/* Top App Header */}
       <View
         className="flex-row items-center justify-between px-5"
         style={{
           height: 64,
-          backgroundColor: "rgba(22, 19, 14, 0.95)",
           borderBottomWidth: 1,
           borderBottomColor: "rgba(56, 52, 46, 0.4)",
         }}
@@ -203,15 +168,13 @@ export default function RegisterScreen(): React.JSX.Element {
         <View className="flex-row items-center" style={{ gap: 10 }}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t("common.back", "Go back")}
             onPress={handleBack}
             hitSlop={10}
             className="w-10 h-10 -ml-1 rounded-lg items-center justify-center"
-            style={{ backgroundColor: "transparent" }}
           >
             <ArrowLeft size={22} color={palette.text} />
           </Pressable>
-
           <View className="flex-row items-center" style={{ gap: 8 }}>
             <View
               className="items-center justify-center"
@@ -264,808 +227,386 @@ export default function RegisterScreen(): React.JSX.Element {
             paddingBottom: Math.max(insets.bottom + 24, 36),
           }}
         >
-          {/* Sub-Nav & Screen Intent Header */}
           <View className="flex-row items-center justify-between mb-4">
-            <View className="flex-row items-center" style={{ gap: 8 }}>
-              <Text
-                style={{
-                  color: palette.text,
-                  fontFamily: "PlusJakartaSans_600SemiBold",
-                  fontSize: 20,
-                }}
-              >
-                Create IDIF Vault
-              </Text>
-            </View>
+            <Text
+              style={{
+                color: palette.text,
+                fontFamily: "PlusJakartaSans_600SemiBold",
+                fontSize: 20,
+              }}
+            >
+              {t("auth.createVault", "Create your IDIF wallet")}
+            </Text>
           </View>
 
-          {/* Stepper Navigation Module */}
+          {/* Stepper */}
           <View
             className="p-4 rounded-xl mb-5"
             style={{ backgroundColor: palette.surfaceContainer }}
           >
             <View className="flex-row items-start justify-between mb-3">
-              {/* Step 1: Identity */}
-              <Pressable
-                onPress={() => setStep("IDENTITY")}
-                className="items-start"
-                style={{ gap: 4 }}
-              >
-                <View className="flex-row items-center" style={{ gap: 6 }}>
-                  <View
-                    className="w-5 h-5 rounded-full items-center justify-center"
-                    style={{
-                      backgroundColor:
-                        step === "SECURITY" || step === "CONFIRM"
-                          ? palette.tertiary
-                          : palette.primary,
-                    }}
-                  >
-                    {step === "SECURITY" || step === "CONFIRM" ? (
-                      <Check
-                        size={12}
-                        color={palette.onTertiary}
-                        strokeWidth={3}
-                      />
-                    ) : (
-                      <Text
+              {STEPS.map((s, index) => {
+                const done = index < stepIndex;
+                const active = index === stepIndex;
+                return (
+                  <React.Fragment key={s.id}>
+                    {index > 0 ? (
+                      <View
+                        className="flex-1 h-0.5 mx-2 self-start mt-2.5 rounded-full"
                         style={{
-                          fontSize: 10,
-                          fontWeight: "700",
-                          color: palette.onPrimary,
+                          backgroundColor: index <= stepIndex ? palette.primary : palette.surfaceVariant,
                         }}
-                      >
-                        1
-                      </Text>
-                    )}
-                  </View>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontFamily: "Inter_600SemiBold",
-                      color:
-                        step === "IDENTITY" ? palette.primary : palette.text,
-                    }}
-                  >
-                    1. Identity
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 10,
-                    color:
-                      step === "SECURITY" || step === "CONFIRM"
-                        ? palette.tertiary
-                        : palette.primary,
-                  }}
-                >
-                  {step === "IDENTITY" ? "In Progress" : "Verified"}
-                </Text>
-              </Pressable>
-
-              {/* Divider Line 1 */}
-              <View
-                className="flex-1 h-0.5 mx-2 self-start mt-2.5 rounded-full"
-                style={{
-                  backgroundColor:
-                    step === "SECURITY" || step === "CONFIRM"
-                      ? palette.primary
-                      : palette.surfaceVariant,
-                }}
-              />
-
-              {/* Step 2: Security */}
-              <Pressable
-                onPress={() => setStep("SECURITY")}
-                className="items-center"
-                style={{ gap: 4 }}
-              >
-                <View className="flex-row items-center" style={{ gap: 6 }}>
-                  <View
-                    className="w-5 h-5 rounded-full items-center justify-center"
-                    style={{
-                      backgroundColor:
-                        step === "SECURITY"
-                          ? palette.primary
-                          : step === "CONFIRM"
-                            ? palette.tertiary
-                            : palette.surfaceVariant,
-                    }}
-                  >
-                    {step === "CONFIRM" ? (
-                      <Check
-                        size={12}
-                        color={palette.onTertiary}
-                        strokeWidth={3}
                       />
-                    ) : (
-                      <Text
-                        style={{
-                          fontSize: 10,
-                          fontWeight: "700",
-                          color:
-                            step === "SECURITY"
-                              ? palette.onPrimary
-                              : palette.onSurfaceVariant,
-                        }}
-                      >
-                        2
-                      </Text>
-                    )}
-                  </View>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontFamily: "Inter_600SemiBold",
-                      color:
-                        step === "SECURITY"
-                          ? palette.primary
-                          : step === "CONFIRM"
-                            ? palette.text
-                            : palette.onSurfaceVariant,
-                    }}
-                  >
-                    Security
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 10,
-                    fontWeight: step === "SECURITY" ? "600" : "400",
-                    color:
-                      step === "SECURITY"
-                        ? palette.primary
-                        : step === "CONFIRM"
-                          ? palette.tertiary
-                          : palette.outline,
-                  }}
-                >
-                  {step === "SECURITY"
-                    ? "In Progress"
-                    : step === "CONFIRM"
-                      ? "Configured"
-                      : "Upcoming"}
-                </Text>
-              </Pressable>
-
-              {/* Divider Line 2 */}
-              <View
-                className="flex-1 h-0.5 mx-2 self-start mt-2.5 rounded-full"
-                style={{
-                  backgroundColor:
-                    step === "CONFIRM"
-                      ? palette.primary
-                      : palette.surfaceVariant,
-                }}
-              />
-
-              {/* Step 3: Confirm */}
-              <Pressable
-                onPress={() => setStep("CONFIRM")}
-                className="items-end"
-                style={{ gap: 4 }}
-              >
-                <View className="flex-row items-center" style={{ gap: 6 }}>
-                  <View
-                    className="w-5 h-5 rounded-full items-center justify-center"
-                    style={{
-                      backgroundColor:
-                        step === "CONFIRM"
-                          ? palette.primary
-                          : palette.surfaceVariant,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 10,
-                        fontWeight: "700",
-                        color:
-                          step === "CONFIRM"
-                            ? palette.onPrimary
-                            : palette.onSurfaceVariant,
-                      }}
+                    ) : null}
+                    <Pressable
+                      onPress={() => (index < stepIndex ? setStep(s.id) : undefined)}
+                      className="items-center"
+                      style={{ gap: 4 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${index + 1}. ${s.label}`}
                     >
-                      3
-                    </Text>
-                  </View>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontFamily: "Inter_600SemiBold",
-                      color:
-                        step === "CONFIRM"
-                          ? palette.primary
-                          : palette.onSurfaceVariant,
-                    }}
-                  >
-                    Confirm
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 10,
-                    color:
-                      step === "CONFIRM" ? palette.primary : palette.outline,
-                  }}
-                >
-                  {step === "CONFIRM" ? "In Progress" : "Upcoming"}
-                </Text>
-              </Pressable>
+                      <View className="flex-row items-center" style={{ gap: 6 }}>
+                        <View
+                          className="w-5 h-5 rounded-full items-center justify-center"
+                          style={{
+                            backgroundColor: done
+                              ? palette.tertiary
+                              : active
+                                ? palette.primary
+                                : palette.surfaceVariant,
+                          }}
+                        >
+                          {done ? (
+                            <Check size={12} color={palette.onTertiary} strokeWidth={3} />
+                          ) : (
+                            <Text
+                              style={{
+                                fontSize: 10,
+                                fontWeight: "700",
+                                color: active ? palette.onPrimary : palette.onSurfaceVariant,
+                              }}
+                            >
+                              {index + 1}
+                            </Text>
+                          )}
+                        </View>
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontFamily: "Inter_600SemiBold",
+                            color: active ? palette.primary : palette.text,
+                          }}
+                        >
+                          {index + 1}. {t(`auth.step.${s.id}`, s.label)}
+                        </Text>
+                      </View>
+                      <Text
+                        style={{
+                          fontSize: 10,
+                          color: done ? palette.tertiary : active ? palette.primary : palette.outline,
+                        }}
+                      >
+                        {done
+                          ? t("auth.stepDone", "Ready")
+                          : active
+                            ? t("auth.stepActive", "In progress")
+                            : t("auth.stepPending", "Upcoming")}
+                      </Text>
+                    </Pressable>
+                  </React.Fragment>
+                );
+              })}
             </View>
-
-            {/* Segmented Bar Meter */}
             <View
-              className="w-full h-1.5 rounded-full overflow-hidden"
-              style={{ backgroundColor: palette.surfaceContainerLowest }}
+              className="w-full rounded-full overflow-hidden"
+              style={{ height: 4, backgroundColor: palette.surfaceVariant }}
             >
               <View
                 className="h-full rounded-full"
                 style={{
-                  width:
-                    step === "IDENTITY"
-                      ? "33.3%"
-                      : step === "SECURITY"
-                        ? "66.6%"
-                        : "100%",
+                  width: `${((stepIndex + 1) / STEPS.length) * 100}%`,
                   backgroundColor: palette.primary,
                 }}
               />
             </View>
           </View>
 
-          {/* STEP 1: IDENTITY VIEW */}
-          {step === "IDENTITY" && (
-            <View style={{ gap: 16 }}>
-              <View
-                className="rounded-xl p-4"
-                style={{ backgroundColor: palette.surfaceContainer }}
-              >
-                <RegisterStepIdentity
-                  form={identityForm}
-                  onNext={handleNextIdentity}
-                />
-              </View>
+          {/* STEP 1 — public profile */}
+          {step === "PROFILE" && (
+            <View
+              className="rounded-xl p-4"
+              style={{ backgroundColor: palette.surfaceContainer }}
+            >
+              <RegisterStepIdentity
+                form={profileForm}
+                onNext={() => setStep("WALLET_KEY")}
+              />
             </View>
           )}
 
-          {/* STEP 2: SECURITY VIEW (Direct exact match to 6._create_account_link_pschentrix_id.html) */}
-          {step === "SECURITY" && (
+          {/* STEP 2 — wallet key */}
+          {step === "WALLET_KEY" && (
             <View style={{ gap: 16 }}>
-              {/* Section 1: Linked Sovereign Identity */}
               <View
                 className="rounded-xl p-4"
-                style={{ backgroundColor: palette.surfaceContainer, gap: 16 }}
+                style={{ backgroundColor: palette.surfaceContainer, gap: 14 }}
               >
-                <View className="flex-row items-center justify-between">
-                  <View className="flex-row items-center" style={{ gap: 12 }}>
-                    <View>
-                      <Text
-                        style={{
-                          color: palette.text,
-                          fontFamily: "PlusJakartaSans_600SemiBold",
-                          fontSize: 16,
-                        }}
-                      >
-                        Pschentrix Sovereign ID
-                      </Text>
-                      <Text
-                        style={{
-                          color: palette.onSurfaceVariant,
-                          fontSize: 11,
-                          fontFamily: "Inter_400Regular",
-                        }}
-                      >
-                        Bound to decentralized ledger protocol
-                      </Text>
-                    </View>
+                <View className="flex-row items-center" style={{ gap: 12 }}>
+                  <View
+                    className="items-center justify-center rounded-xl"
+                    style={{
+                      width: 44,
+                      height: 44,
+                      backgroundColor: palette.surfaceContainerHigh,
+                    }}
+                  >
+                    <KeyRound size={22} color={palette.primary} />
                   </View>
-                </View>
-
-                {/* Form Inputs Grid */}
-                <View style={{ gap: 14 }}>
-                  {/* Universal Pschentrix Handle */}
-                  <View>
-                    <Text
-                      style={{
-                        color: palette.onSurfaceVariant,
-                        fontSize: 12,
-                        fontFamily: "Inter_600SemiBold",
-                        marginBottom: 6,
-                      }}
-                    >
-                      Universal Pschentrix Handle
-                    </Text>
-                    <Controller
-                      control={identityForm.control}
-                      name="pschentrixId"
-                      render={({ field: { value, onChange } }) => (
-                        <View className="relative flex-row items-center">
-                          <Text
-                            style={{
-                              position: "absolute",
-                              left: 14,
-                              zIndex: 1,
-                              color: palette.onSurfaceVariant,
-                              fontSize: 14,
-                              fontFamily: "Inter_600SemiBold",
-                            }}
-                          >
-                            @
-                          </Text>
-                          <TextInput
-                            value={value}
-                            onChangeText={onChange}
-                            placeholder="yourname.id"
-                            placeholderTextColor={palette.outline}
-                            className="w-full text-base rounded-xl"
-                            style={{
-                              height: 48,
-                              backgroundColor: palette.surfaceContainerLowest,
-                              color: palette.text,
-                              paddingLeft: 32,
-                              paddingRight: 40,
-                              fontFamily: "Inter_400Regular",
-                            }}
-                            autoCapitalize="none"
-                          />
-                          <View
-                            style={{
-                              position: "absolute",
-                              right: 14,
-                              zIndex: 1,
-                            }}
-                          >
-                            <CheckCircle2 size={18} color={palette.tertiary} />
-                          </View>
-                        </View>
-                      )}
-                    />
-                  </View>
-
-                  {/* Secure Enclave Master PIN */}
-                  <View>
-                    <View className="flex-row items-center justify-between mb-1.5">
-                      <Text
-                        style={{
-                          color: palette.onSurfaceVariant,
-                          fontSize: 12,
-                          fontFamily: "Inter_600SemiBold",
-                        }}
-                      >
-                        Secure Enclave Master PIN
-                      </Text>
-                      <Text
-                        style={{
-                          color: palette.outline,
-                          fontSize: 10,
-                          fontFamily: "Inter_400Regular",
-                        }}
-                      >
-                        6-digit alphanumeric
-                      </Text>
-                    </View>
-
-                    <Controller
-                      control={securityControl}
-                      name="pin"
-                      render={({ field: { value, onChange } }) => (
-                        <View className="relative flex-row items-center">
-                          <View
-                            style={{
-                              position: "absolute",
-                              left: 14,
-                              zIndex: 1,
-                            }}
-                          >
-                            <KeyRound
-                              size={18}
-                              color={palette.onSurfaceVariant}
-                            />
-                          </View>
-                          <TextInput
-                            value={value}
-                            onChangeText={onChange}
-                            placeholder="••••••"
-                            placeholderTextColor={palette.outline}
-                            secureTextEntry={!pinVisible}
-                            keyboardType="number-pad"
-                            maxLength={6}
-                            className="w-full text-base rounded-xl"
-                            style={{
-                              height: 48,
-                              backgroundColor: palette.surfaceContainerLowest,
-                              color: palette.text,
-                              paddingLeft: 42,
-                              paddingRight: 42,
-                              letterSpacing: 6,
-                              fontFamily: "Inter_400Regular",
-                            }}
-                          />
-                          <Pressable
-                            onPress={() => setPinVisible(!pinVisible)}
-                            hitSlop={10}
-                            style={{
-                              position: "absolute",
-                              right: 14,
-                              zIndex: 1,
-                            }}
-                          >
-                            {pinVisible ? (
-                              <EyeOff
-                                size={18}
-                                color={palette.onSurfaceVariant}
-                              />
-                            ) : (
-                              <Eye size={18} color={palette.onSurfaceVariant} />
-                            )}
-                          </Pressable>
-                        </View>
-                      )}
-                    />
-                    {securityErrors.pin && (
-                      <Text
-                        style={{
-                          color: palette.error,
-                          fontSize: 11,
-                          marginTop: 4,
-                          marginLeft: 4,
-                        }}
-                      >
-                        {securityErrors.pin.message}
-                      </Text>
-                    )}
-                  </View>
-
-                  {/* Master Password Input */}
-                  <View>
-                    <View className="flex-row items-center justify-between mb-1.5">
-                      <Text
-                        style={{
-                          color: palette.onSurfaceVariant,
-                          fontSize: 12,
-                          fontFamily: "Inter_600SemiBold",
-                        }}
-                      >
-                        Master Vault Password
-                      </Text>
-                      <Text
-                        style={{
-                          color: palette.outline,
-                          fontSize: 10,
-                          fontFamily: "Inter_400Regular",
-                        }}
-                      >
-                        Min. 8 characters
-                      </Text>
-                    </View>
-                    <Controller
-                      control={securityControl}
-                      name="password"
-                      render={({ field: { value, onChange } }) => (
-                        <View className="relative flex-row items-center">
-                          <View
-                            style={{
-                              position: "absolute",
-                              left: 14,
-                              zIndex: 1,
-                            }}
-                          >
-                            <Lock size={18} color={palette.onSurfaceVariant} />
-                          </View>
-                          <TextInput
-                            value={value}
-                            onChangeText={onChange}
-                            placeholder="••••••••"
-                            placeholderTextColor={palette.outline}
-                            secureTextEntry={!pinVisible}
-                            className="w-full text-base rounded-xl"
-                            style={{
-                              height: 48,
-                              backgroundColor: palette.surfaceContainerLowest,
-                              color: palette.text,
-                              paddingLeft: 42,
-                              paddingRight: 42,
-                              fontFamily: "Inter_400Regular",
-                            }}
-                          />
-                        </View>
-                      )}
-                    />
-                  </View>
-                </View>
-              </View>
-
-              {/* Section 2: Vault Seed Recovery Phrase */}
-              <View
-                className="rounded-xl p-4"
-                style={{ backgroundColor: palette.surfaceContainer, gap: 16 }}
-              >
-                {/* Warning Alert Banner */}
-                <View
-                  className="rounded-lg p-3 flex-row items-start"
-                  style={{
-                    backgroundColor: "rgba(254, 88, 27, 0.12)",
-                    gap: 12,
-                  }}
-                >
-                  <TriangleAlert
-                    size={20}
-                    color={palette.secondary}
-                    style={{ marginTop: 2 }}
-                  />
-                  <View className="flex-1" style={{ gap: 2 }}>
-                    <Text
-                      style={{
-                        color: palette.secondary,
-                        fontSize: 12,
-                        fontFamily: "Inter_600SemiBold",
-                      }}
-                    >
-                      Sovereign 12-Word Recovery Key
-                    </Text>
-                    <Text
-                      style={{
-                        color: palette.onSurfaceVariant,
-                        fontSize: 12,
-                        lineHeight: 18,
-                        fontFamily: "Inter_400Regular",
-                      }}
-                    >
-                      Write down these words in order. IDIF never stores your
-                      private keys or seed phrase on central servers.
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Controls Row: Copy & Reveal */}
-                <View className="flex-row items-center justify-between">
-                  <View className="flex-row items-center" style={{ gap: 6 }}>
-                    <RotateCcw size={18} color={palette.primary} />
+                  <View className="flex-1">
                     <Text
                       style={{
                         color: palette.text,
                         fontFamily: "PlusJakartaSans_600SemiBold",
-                        fontSize: 12,
+                        fontSize: 16,
                       }}
                     >
-                      Enclave Mnemonic Seed
+                      {t("auth.walletKeyTitle", "Your wallet key")}
+                    </Text>
+                    <Text
+                      style={{
+                        color: palette.onSurfaceVariant,
+                        fontSize: 11,
+                        fontFamily: "Inter_400Regular",
+                      }}
+                    >
+                      {t("auth.walletKeySubtitle", "Created on this device, never uploaded")}
                     </Text>
                   </View>
-
-                  <View className="flex-row items-center" style={{ gap: 8 }}>
-                    {/* Mask/Unmask Toggle */}
-                    <Pressable
-                      onPress={() => setIsPhraseHidden(!isPhraseHidden)}
-                      className="flex-row items-center px-2.5 rounded-lg"
-                      style={{
-                        height: 32,
-                        backgroundColor: palette.surfaceContainerHigh,
-                        gap: 6,
-                      }}
-                    >
-                      {isPhraseHidden ? (
-                        <Eye size={15} color={palette.onSurfaceVariant} />
-                      ) : (
-                        <EyeOff size={15} color={palette.onSurfaceVariant} />
-                      )}
-                      <Text
-                        style={{
-                          color: palette.onSurfaceVariant,
-                          fontSize: 12,
-                          fontFamily: "Inter_600SemiBold",
-                        }}
-                      >
-                        {isPhraseHidden ? "Show" : "Hide"}
-                      </Text>
-                    </Pressable>
-
-                    {/* Copy Phrase */}
-                    <Pressable
-                      onPress={handleCopyPhrase}
-                      className="flex-row items-center px-2.5 rounded-lg"
-                      style={{
-                        height: 32,
-                        backgroundColor: palette.surfaceContainerHigh,
-                        gap: 6,
-                      }}
-                    >
-                      {isCopied ? (
-                        <Check size={15} color={palette.tertiary} />
-                      ) : (
-                        <Copy size={15} color={palette.onSurfaceVariant} />
-                      )}
-                      <Text
-                        style={{
-                          color: isCopied
-                            ? palette.tertiary
-                            : palette.onSurfaceVariant,
-                          fontSize: 12,
-                          fontFamily: "Inter_600SemiBold",
-                        }}
-                      >
-                        {isCopied ? "Copied" : "Copy"}
-                      </Text>
-                    </Pressable>
-                  </View>
                 </View>
 
-                {/* 12-Word Seed Grid (3 Columns) */}
-                <View
-                  className="rounded-xl p-2.5"
+                <Text
                   style={{
-                    backgroundColor: palette.surfaceContainerLowest,
-                    flexDirection: "row",
-                    flexWrap: "wrap",
-                    justifyContent: "space-between",
-                    rowGap: 8,
+                    color: palette.onSurfaceVariant,
+                    fontSize: 12,
+                    lineHeight: 18,
+                    fontFamily: "Inter_400Regular",
                   }}
                 >
-                  {mnemonicWords.map((word, idx) => (
-                    <View
-                      key={idx}
-                      className="flex-row items-center rounded-lg px-2"
-                      style={{
-                        width: "31.5%",
-                        height: 38,
-                        backgroundColor: palette.surfaceContainerHigh,
-                        gap: 6,
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 10,
-                          color: palette.outline,
-                          fontFamily: "Inter_600SemiBold",
-                          width: 16,
-                        }}
-                      >
-                        {String(idx + 1).padStart(2, "0")}
-                      </Text>
-                      <Text
-                        numberOfLines={1}
-                        style={{
-                          flex: 1,
-                          fontSize: 13,
-                          color: palette.text,
-                          fontFamily: "Inter_600SemiBold",
-                        }}
-                      >
-                        {isPhraseHidden ? "••••••" : word}
-                      </Text>
-                    </View>
-                  ))}
-                </View>
+                  {t(
+                    "auth.walletKeyBody",
+                    "IDIF signs with a wallet key instead of an account password. The key is generated here, kept in this device's secure hardware, and unlocked with your fingerprint, face or device PIN when you publish or sign.",
+                  )}
+                </Text>
 
-                {/* Verification Micro-hash strip */}
                 <View
-                  className="flex-row items-center justify-between px-3 py-2 rounded-lg"
-                  style={{ backgroundColor: palette.surfaceContainerLowest }}
+                  className="rounded-xl p-3"
+                  style={{ backgroundColor: palette.surfaceContainerLowest, gap: 6 }}
                 >
                   <Text
                     style={{
                       color: palette.outline,
                       fontSize: 10,
+                      letterSpacing: 0.6,
                       fontFamily: "Inter_600SemiBold",
-                      letterSpacing: 0.5,
                     }}
                   >
-                    ED25519 FINGERPRINT
+                    {t("auth.walletKeyAddress", "WALLET KEY (DID)")}
                   </Text>
-                  <Text
-                    style={{
-                      color: palette.primary,
-                      fontSize: 11,
-                      fontFamily:
-                        Platform.OS === "ios" ? "Courier" : "monospace",
-                      letterSpacing: 0.2,
-                    }}
-                  >
-                    8f2c •••• 440e •••• e321
-                  </Text>
+                  <View className="flex-row items-center justify-between" style={{ gap: 10 }}>
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        flex: 1,
+                        color: did ? palette.text : palette.outline,
+                        fontSize: 12,
+                        fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
+                      }}
+                    >
+                      {did ? shortDid(did) : t("auth.walletKeyNotCreated", "Not created yet")}
+                    </Text>
+                    <Pressable
+                      onPress={copyDid}
+                      disabled={!did}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("auth.walletKeyCopy", "Copy wallet key")}
+                      hitSlop={8}
+                      style={{ opacity: did ? 1 : 0.4 }}
+                    >
+                      {copying ? (
+                        <Check size={16} color={palette.tertiary} />
+                      ) : (
+                        <Copy size={16} color={palette.onSurfaceVariant} />
+                      )}
+                    </Pressable>
+                  </View>
                 </View>
 
-                {/* Confirmation Checkbox */}
-                <Pressable
-                  onPress={() => setHasBackedUp(!hasBackedUp)}
-                  className="flex-row items-start pt-1"
-                  style={{ gap: 10 }}
-                >
-                  <View
-                    className="w-5 h-5 rounded items-center justify-center mt-0.5"
+                {!did ? (
+                  <Pressable
+                    onPress={createWalletKey}
+                    disabled={creatingKey}
+                    className="w-full h-12 rounded-xl flex-row items-center justify-center"
                     style={{
-                      backgroundColor: hasBackedUp
-                        ? palette.primary
-                        : palette.surfaceContainerHigh,
+                      backgroundColor: palette.primary,
+                      gap: 8,
+                      opacity: creatingKey ? 0.7 : 1,
                     }}
                   >
-                    {hasBackedUp && (
-                      <Check
-                        size={14}
-                        color={palette.onPrimary}
-                        strokeWidth={3}
-                      />
+                    {creatingKey ? (
+                      <ActivityIndicator color={palette.onPrimary} />
+                    ) : (
+                      <KeyRound size={18} color={palette.onPrimary} />
                     )}
-                  </View>
-                  <Text
+                    <Text
+                      style={{
+                        color: palette.onPrimary,
+                        fontSize: 15,
+                        fontFamily: "PlusJakartaSans_600SemiBold",
+                      }}
+                    >
+                      {t("auth.walletKeyCreate", "Create wallet key")}
+                    </Text>
+                  </Pressable>
+                ) : (
+                  <View
+                    className="flex-row items-center rounded-xl px-3 py-2.5"
                     style={{
-                      flex: 1,
-                      color: palette.text,
-                      fontSize: 13,
-                      lineHeight: 18,
-                      fontFamily: "Inter_400Regular",
+                      backgroundColor: "rgba(97, 222, 151, 0.10)",
+                      gap: 8,
                     }}
                   >
-                    I have saved and securely backed up my 12-word recovery
-                    phrase in an offline location.
-                  </Text>
-                </Pressable>
+                    <Fingerprint size={16} color={palette.tertiary} />
+                    <Text
+                      style={{
+                        flex: 1,
+                        color: palette.tertiary,
+                        fontSize: 11,
+                        lineHeight: 16,
+                        fontFamily: "Inter_600SemiBold",
+                      }}
+                    >
+                      {t(
+                        "auth.walletKeyReady",
+                        "Key created. Publishing and signing unlock with your device credential.",
+                      )}
+                    </Text>
+                  </View>
+                )}
               </View>
 
-              {/* Actions & Cryptographic Assurance */}
-              <View style={{ gap: 10, paddingTop: 4 }}>
-                <Pressable
-                  onPress={handleSecuritySubmit(handleNextSecurity)}
-                  disabled={!hasBackedUp}
-                  className="w-full h-12 rounded-xl flex-row items-center justify-center"
+              <Pressable
+                onPress={() => setStep("CONFIRM")}
+                disabled={!did}
+                className="w-full h-12 rounded-xl flex-row items-center justify-center"
+                style={{
+                  backgroundColor: did ? palette.primary : palette.surfaceContainerHigh,
+                  opacity: did ? 1 : 0.5,
+                  gap: 8,
+                }}
+              >
+                <Text
                   style={{
-                    backgroundColor: hasBackedUp
-                      ? palette.primary
-                      : palette.surfaceContainerHigh,
-                    opacity: hasBackedUp ? 1 : 0.5,
-                    gap: 8,
-                    shadowColor: palette.primary,
-                    shadowOpacity: 0.25,
-                    shadowRadius: 10,
-                    shadowOffset: { width: 0, height: 4 },
-                    elevation: 4,
+                    color: palette.onPrimary,
+                    fontSize: 15,
+                    fontFamily: "PlusJakartaSans_600SemiBold",
                   }}
                 >
-                  <Text
-                    style={{
-                      color: palette.onPrimary,
-                      fontSize: 15,
-                      fontFamily: "PlusJakartaSans_600SemiBold",
-                    }}
-                  >
-                    Continue to Step 3: Confirmation
-                  </Text>
-                  <ArrowRight size={18} color={palette.onPrimary} />
-                </Pressable>
-
-                <View
-                  className="flex-row items-center justify-center py-1"
-                  style={{ gap: 6 }}
-                >
-                  <ShieldCheck size={14} color={palette.onSurfaceVariant} />
-                  <Text
-                    style={{
-                      color: palette.onSurfaceVariant,
-                      fontSize: 11,
-                      fontFamily: "Inter_400Regular",
-                    }}
-                  >
-                    Protected by client-side zk-SNARK key derivation
-                  </Text>
-                </View>
-              </View>
+                  {t("auth.walletKeyNext", "Continue to confirmation")}
+                </Text>
+                <ArrowRight size={18} color={palette.onPrimary} />
+              </Pressable>
             </View>
           )}
 
-          {/* STEP 3: CONFIRM VIEW */}
+          {/* STEP 3 — confirm */}
           {step === "CONFIRM" && (
             <View style={{ gap: 16 }}>
               <View
                 className="rounded-xl p-4"
-                style={{ backgroundColor: palette.surfaceContainer }}
+                style={{ backgroundColor: palette.surfaceContainer, gap: 12 }}
               >
-                <RegisterStepConfirm
-                  phrase={mnemonicWords}
-                  onSubmit={handleFinalSubmit}
-                  onBack={() => setStep("SECURITY")}
-                  loading={loading}
-                  submitLabel="Complete & Initialize Vault"
+                {[
+                  {
+                    label: t("auth.summaryName", "Name"),
+                    value: profileForm.getValues("name"),
+                  },
+                  {
+                    label: t("auth.summaryUsername", "Username"),
+                    value: `@${profileForm.getValues("username")}`,
+                  },
+                  {
+                    label: t("auth.summaryWalletKey", "Wallet key"),
+                    value: did ? shortDid(did) : "—",
+                  },
+                ].map((row) => (
+                  <View
+                    key={row.label}
+                    className="flex-row items-center justify-between"
+                    style={{ gap: 12 }}
+                  >
+                    <Text style={{ color: palette.outline, fontSize: 12 }}>{row.label}</Text>
+                    <Text
+                      numberOfLines={1}
+                      style={{
+                        flex: 1,
+                        textAlign: "right",
+                        color: palette.text,
+                        fontSize: 13,
+                        fontFamily: "Inter_600SemiBold",
+                      }}
+                    >
+                      {row.value}
+                    </Text>
+                  </View>
+                ))}
+                <View
+                  style={{ height: 1, backgroundColor: palette.surfaceVariant }}
                 />
+                <Text
+                  style={{
+                    color: palette.onSurfaceVariant,
+                    fontSize: 11,
+                    lineHeight: 16,
+                  }}
+                >
+                  {t(
+                    "auth.summaryNote",
+                    "Nothing is uploaded: the profile is written to the ledger with this key, and every later signature is approved on this device.",
+                  )}
+                </Text>
               </View>
+
+              <Pressable
+                onPress={finish}
+                disabled={loading}
+                className="w-full h-12 rounded-xl flex-row items-center justify-center"
+                style={{
+                  backgroundColor: palette.primary,
+                  opacity: loading ? 0.7 : 1,
+                  gap: 8,
+                }}
+              >
+                {loading ? (
+                  <ActivityIndicator color={palette.onPrimary} />
+                ) : (
+                  <ShieldCheck size={18} color={palette.onPrimary} />
+                )}
+                <Text
+                  style={{
+                    color: palette.onPrimary,
+                    fontSize: 15,
+                    fontFamily: "PlusJakartaSans_600SemiBold",
+                  }}
+                >
+                  {t("auth.finishVault", "Complete & open IDIF")}
+                </Text>
+              </Pressable>
+
+              <Pressable onPress={() => setStep("WALLET_KEY")} className="items-center py-1">
+                <Text style={{ color: palette.onSurfaceVariant, fontSize: 12 }}>
+                  {t("common.back", "Back")}
+                </Text>
+              </Pressable>
             </View>
           )}
         </ScrollView>

@@ -1904,7 +1904,7 @@ export function InviteScreen() {
                         : colors.muted,
                   }}
                 >
-                  Pschentrix / DID
+                  Username / DID
                 </Text>
               </TouchableOpacity>
 
@@ -1946,7 +1946,7 @@ export function InviteScreen() {
             >
               {idType === "email"
                 ? "Collaborator Email"
-                : "Pschentrix Identifier or DID"}
+                : "Username or DID"}
             </Text>
             <TextInput
               value={identifier}
@@ -3362,13 +3362,13 @@ export function WalletLockedScreen() {
             lineHeight: 20,
           }}
         >
-          Unlock with your device Smart ID or secure PIN before signing
+          Unlock your wallet key with your device credential before signing
           cryptographic ledger records.
         </Text>
 
         <View style={{ width: "100%", gap: 10, marginTop: 8 }}>
           <Button
-            label="Unlock with Smart ID"
+            label="Unlock with device"
             onPress={() => {
               toast.show("Biometric authentication verified.", "success");
             }}
