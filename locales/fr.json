@@ -448,7 +448,14 @@
     "logout": "Se déconnecter",
     "logoutConfirmTitle": "Se déconnecter ?",
     "logoutConfirmMsg": "Vous aurez besoin de votre PIN ou de vos identifiants pour vous reconnecter.",
-    "privacySection": "Confidentialité"
+    "privacySection": "Confidentialité",
+    "networkSection": "Réseau",
+    "walletNetwork": "Réseau du portefeuille",
+    "mainnet": "Mainnet",
+    "testnet": "Testnet",
+    "paymentRail": "Canal de paiement par défaut",
+    "paymentRailDesc": "Chaîne d'appariement d'ordres L1 · sans frais",
+    "l1OrderChain": "Chaîne d'ordres L1"
   },
   "help": {
     "title": "Aide et support",

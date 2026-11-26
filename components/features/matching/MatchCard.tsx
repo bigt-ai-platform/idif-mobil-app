@@ -144,6 +144,7 @@ export function MatchCard({ item }: MatchCardProps) {
         <Pressable
           onPress={handleOverflow}
           hitSlop={8}
+          testID="overflow-menu-button"
           className="w-7 h-7 items-center justify-center"
           accessibilityRole="button"
           accessibilityLabel={t('matching.moreOptions', 'More options')}

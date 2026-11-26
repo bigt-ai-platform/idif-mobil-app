@@ -448,7 +448,14 @@
     "logout": "Sair",
     "logoutConfirmTitle": "Sair?",
     "logoutConfirmMsg": "Você precisará do seu PIN ou das suas credenciais para entrar novamente.",
-    "privacySection": "Privacidade"
+    "privacySection": "Privacidade",
+    "networkSection": "Rede",
+    "walletNetwork": "Rede da carteira",
+    "mainnet": "Mainnet",
+    "testnet": "Testnet",
+    "paymentRail": "Trilho de pagamento padrão",
+    "paymentRailDesc": "Chain de correspondência de ordens L1 · sem taxas",
+    "l1OrderChain": "Chain de ordens L1"
   },
   "help": {
     "title": "Ajuda e suporte",

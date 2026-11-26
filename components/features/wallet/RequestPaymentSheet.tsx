@@ -9,6 +9,7 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { chainService } from "@/services/chainService";
+import { buildPaymentRequestJson } from "@/lib/paymentRequest";
 import { useAuthStore } from "@/store/authStore";
 import { useToast } from "@/hooks/useToast";
 import { QRCard } from "@/components/ui/QRCard";
@@ -64,7 +65,12 @@ export function RequestPaymentSheet({
         { to: requestId },
       );
 
-      const qrPayload = `idifwallet://pay?address=${encodeURIComponent(activeDid)}&token=${encodeURIComponent(token)}&amount=${amountNum}&memo=${encodeURIComponent(memo.trim())}`;
+      const qrPayload = buildPaymentRequestJson({
+        address: activeDid ?? "",
+        amount: amountNum,
+        token,
+        memo: memo.trim(),
+      });
       setCreatedRequest({
         requestId,
         qrPayload,

@@ -448,7 +448,14 @@
     "logout": "サインアウト",
     "logoutConfirmTitle": "サインアウトしますか？",
     "logoutConfirmMsg": "再度サインインするには PIN または認証情報が必要です。",
-    "privacySection": "プライバシー"
+    "privacySection": "プライバシー",
+    "networkSection": "ネットワーク",
+    "walletNetwork": "ウォレットネットワーク",
+    "mainnet": "メインネット",
+    "testnet": "テストネット",
+    "paymentRail": "既定の支払いレール",
+    "paymentRailDesc": "L1 オーダーマッチチェーン・手数料無料",
+    "l1OrderChain": "L1 オーダーチェーン"
   },
   "help": {
     "title": "ヘルプとサポート",

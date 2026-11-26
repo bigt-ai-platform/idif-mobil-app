@@ -7,9 +7,7 @@ export const Routes = {
 
   // Auth
   signIn: '/(auth)/sign-in',
-  smartId: '/(auth)/smart-id',
   register: '/(auth)/register',
-  forgotPassword: '/(auth)/forgot-password',
 
   // Tabs
   home: '/(tabs)',

@@ -19,6 +19,7 @@ export interface ButtonProps {
   disabled?: boolean;
   fullWidth?: boolean;
   accessibilityLabel?: string;
+  testID?: string;
   className?: string;
 }
 
@@ -61,6 +62,7 @@ export function Button({
   disabled = false,
   fullWidth = false,
   accessibilityLabel,
+  testID,
   className,
 }: ButtonProps): React.JSX.Element {
   const scale = useSharedValue(1);
@@ -90,6 +92,7 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: isDisabled, busy: loading }}
+      testID={testID}
       className={[
         'flex-row items-center justify-center',
         variantClasses[variant],

@@ -16,6 +16,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/store/authStore';
+import { useWalletStore } from '@/store/walletStore';
 import { Toast } from '@/components/ui';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { OfflineBanner } from '@/components/features/offline/OfflineBanner';
@@ -40,6 +41,8 @@ export default function RootLayout() {
   const { isAuthenticated, hasSeenOnboarding, hasHydrated, consentVersion, signOut } = useAuthStore();
   const markBackgrounded = useAuthStore((s) => s.markBackgrounded);
   const resumeFromBackground = useAuthStore((s) => s.resumeFromBackground);
+  const hydrateWallet = useWalletStore((s) => s.hydrate);
+  const lockWalletFile = useWalletStore((s) => s.lock);
   const segments = useSegments();
   const pathname = usePathname();
   const router = useRouter();
@@ -47,8 +50,15 @@ export default function RootLayout() {
   useAutoUpdatePrompt(isReady && hasHydrated && isAuthenticated);
 
   useEffect(() => {
+    void hydrateWallet();
+  }, [hydrateWallet]);
+
+  useEffect(() => {
     if (hasHydrated) resumeFromBackground();
     const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'background') {
+        lockWalletFile();
+      }
       if (state === 'background' || state === 'inactive') markBackgrounded();
       if (state === 'active') {
         resumeFromBackground();
@@ -56,7 +66,7 @@ export default function RootLayout() {
       }
     });
     return () => subscription.remove();
-  }, [markBackgrounded, resumeFromBackground, hasHydrated, isAuthenticated]);
+  }, [markBackgrounded, resumeFromBackground, hasHydrated, isAuthenticated, lockWalletFile]);
 
   // Live mode: hydrate the projection cache from the backend on cold start.
   useEffect(() => {

@@ -448,7 +448,14 @@
     "logout": "Sign Out",
     "logoutConfirmTitle": "Sign Out?",
     "logoutConfirmMsg": "You will need your PIN or credentials to sign back in.",
-    "privacySection": "Privacy"
+    "privacySection": "Privacy",
+    "networkSection": "Network",
+    "walletNetwork": "Wallet network",
+    "mainnet": "Mainnet",
+    "testnet": "Testnet",
+    "paymentRail": "Default payment rail",
+    "paymentRailDesc": "L1 order-match chain · fee-free",
+    "l1OrderChain": "L1 order chain"
   },
   "help": {
     "title": "Help & Support",

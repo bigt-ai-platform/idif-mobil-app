@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import * as LocalAuthentication from "expo-local-authentication";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ShieldCheck, ChevronLeft } from "lucide-react-native";
 import { Screen, Button, Card } from "@/components/ui";
-import { useAuthStore } from "@/store/authStore";
+import { useWalletStore } from "@/store/walletStore";
 import { useToast } from "@/hooks";
 
 const colors = {
@@ -88,7 +87,8 @@ export default function WalletLockedRoute() {
   const toast = useToast();
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const [unlocking, setUnlocking] = useState(false);
-  const unlockWallet = useAuthStore((s) => s.unlockWallet);
+  const unlockWallet = useWalletStore((s) => s.unlock);
+  const hasWallet = useWalletStore((s) => s.hasWallet);
 
   function goBack() {
     if (router.canGoBack()) {
@@ -102,20 +102,9 @@ export default function WalletLockedRoute() {
     if (unlocking) return;
     setUnlocking(true);
     try {
-      const [hasHardware, enrolled] = await Promise.all([
-        LocalAuthentication.hasHardwareAsync(),
-        LocalAuthentication.isEnrolledAsync(),
-      ]);
-      if (hasHardware && enrolled) {
-        const result = await LocalAuthentication.authenticateAsync({
-          promptMessage: "Unlock your IDIF wallet key",
-          cancelLabel: "Cancel",
-          disableDeviceFallback: false,
-        });
-        if (!result.success) return;
-      }
+      const ok = await unlockWallet("Unlock your IDIF wallet key");
+      if (!ok) return;
 
-      unlockWallet();
       toast.show("Wallet key unlocked");
       if (returnTo === "publish") {
         router.replace("/(tabs)/publish/review");
@@ -184,15 +173,23 @@ export default function WalletLockedRoute() {
               }}
             >
               Your wallet key stays locked until this device approves the
-              signature. Nothing can be signed while it is locked.
+              signature. Unlock with your PIN, fingerprint or face. Nothing can
+              be signed while it is locked.
             </Text>
 
             <View style={{ marginTop: 24 }}>
-              <Button
-                label={unlocking ? "Unlocking…" : "Unlock with device"}
-                onPress={unlock}
-                disabled={unlocking}
-              />
+              {hasWallet ? (
+                <Button
+                  label={unlocking ? "Unlocking…" : "Unlock with device"}
+                  onPress={unlock}
+                  disabled={unlocking}
+                />
+              ) : (
+                <Button
+                  label="Create or import wallet"
+                  onPress={() => router.replace("/wallet-keys" as never)}
+                />
+              )}
             </View>
 
             <View style={{ marginTop: 12 }}>

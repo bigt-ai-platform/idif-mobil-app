@@ -7,7 +7,7 @@ export type UserTier = 'FREE' | 'PRO' | 'ENTERPRISE';
 export interface User {
   id: string;
   name: string;
-  username: string; // Pschentrix ID
+  username: string; // Public handle
   email: string;
   avatarUrl: string;
   bio: string;

@@ -22,6 +22,7 @@ import {
   KeyRound,
   FileCode,
   Layers,
+  Globe,
   Download,
   RefreshCw,
   Trash2,
@@ -29,6 +30,11 @@ import {
 } from "lucide-react-native";
 import { AiActivityList } from "@/components/features/search/AiActivityList";
 import { LegalLinksGroup } from "@/components/features/legal/LegalLinksGroup";
+import {
+  DEFAULT_PAYMENT_CHAIN_ID,
+  defaultL1OrderUrl,
+  isTestnetWallet,
+} from "@/constants/chains";
 
 const TAB_BAR_HEIGHT = 80;
 
@@ -114,6 +120,38 @@ export default function SettingsScreen() {
             )}
             value={showTechDetails}
             onValueChange={setShowTechDetails}
+          />
+        </SettingsGroup>
+
+        {/* Network — deployment-controlled, read-only (same config as ../wallet) */}
+        <SettingsGroup title={t("settings.networkSection", "Network")}>
+          <SettingsRow
+            icon={Globe}
+            label={t("settings.walletNetwork", "Wallet network")}
+            value={
+              isTestnetWallet()
+                ? t("settings.testnet", "Testnet")
+                : t("settings.mainnet", "Mainnet")
+            }
+            subtitle={isTestnetWallet() ? "test" : "org.bigt-ai.production"}
+            showChevron={false}
+          />
+          <SettingsRow
+            icon={Layers}
+            label={t("settings.paymentRail", "Default payment rail")}
+            value={DEFAULT_PAYMENT_CHAIN_ID}
+            subtitle={t(
+              "settings.paymentRailDesc",
+              "L1 order-match chain · fee-free",
+            )}
+            showChevron={false}
+          />
+          <SettingsRow
+            icon={Layers}
+            label={t("settings.l1OrderChain", "L1 order chain")}
+            value={DEFAULT_PAYMENT_CHAIN_ID}
+            subtitle={defaultL1OrderUrl()}
+            showChevron={false}
           />
         </SettingsGroup>
 

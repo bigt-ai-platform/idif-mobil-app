@@ -448,7 +448,14 @@
     "logout": "साइन आउट",
     "logoutConfirmTitle": "साइन आउट करें?",
     "logoutConfirmMsg": "वापस साइन इन करने के लिए आपको अपना पिन या क्रेडेंशियल चाहिए होगा।",
-    "privacySection": "गोपनीयता"
+    "privacySection": "गोपनीयता",
+    "networkSection": "नेटवर्क",
+    "walletNetwork": "वॉलेट नेटवर्क",
+    "mainnet": "मेननेट",
+    "testnet": "टेस्टनेट",
+    "paymentRail": "डिफ़ॉल्ट भुगतान रेल",
+    "paymentRailDesc": "L1 ऑर्डर-मैच चेन · शुल्क-मुक्त",
+    "l1OrderChain": "L1 ऑर्डर चेन"
   },
   "help": {
     "title": "सहायता और समर्थन",

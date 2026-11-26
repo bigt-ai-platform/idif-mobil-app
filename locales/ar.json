@@ -448,7 +448,14 @@
     "logout": "تسجيل الخروج",
     "logoutConfirmTitle": "تسجيل الخروج؟",
     "logoutConfirmMsg": "ستحتاج إلى رمز PIN أو بيانات الاعتماد لتسجيل الدخول مجدداً.",
-    "privacySection": "الخصوصية"
+    "privacySection": "الخصوصية",
+    "networkSection": "الشبكة",
+    "walletNetwork": "شبكة المحفظة",
+    "mainnet": "الشبكة الرئيسية",
+    "testnet": "شبكة الاختبار",
+    "paymentRail": "مسار الدفع الافتراضي",
+    "paymentRailDesc": "سلسلة مطابقة الأوامر L1 · بدون رسوم",
+    "l1OrderChain": "سلسلة أوامر L1"
   },
   "help": {
     "title": "المساعدة والدعم",

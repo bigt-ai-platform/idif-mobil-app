@@ -67,7 +67,7 @@ export default function HelpScreen() {
             {t("guide.title", "IDIF demo guide")}
           </Text>
           <Text className="text-amber-500 text-xs font-semibold">
-            {t("guide.shortcut", "7 live steps")} →
+            {t("guide.shortcut", "2 demos · 11 steps")} →
           </Text>
         </TouchableOpacity>
 

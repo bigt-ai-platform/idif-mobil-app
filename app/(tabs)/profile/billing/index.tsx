@@ -29,6 +29,7 @@ import { getEntitlements } from "../../../../utils/entitlements";
 import { useT } from "@/hooks/useT";
 import { walletService } from "../../../../services/walletService";
 import { chainService } from "../../../../services/chainService";
+import { buildPaymentRequestJson } from "@/lib/paymentRequest";
 import { ProjectedPaymentRequest } from "../../../../domain/projectors";
 import { Icon } from "../../../../components/ui/Icon";
 import { Plus, X } from "lucide-react-native";
@@ -262,7 +263,12 @@ export default function BillingScreen() {
             {selectedQrRequest && (
               <QRCard
                 title={`${selectedQrRequest.amount} ${selectedQrRequest.token}`}
-                value={`idifwallet://pay?address=${encodeURIComponent(selectedQrRequest.fromDid)}&token=${encodeURIComponent(selectedQrRequest.token)}&amount=${selectedQrRequest.amount}&memo=${encodeURIComponent(selectedQrRequest.memo)}`}
+                value={buildPaymentRequestJson({
+                  address: selectedQrRequest.fromDid,
+                  amount: selectedQrRequest.amount,
+                  token: selectedQrRequest.token,
+                  memo: selectedQrRequest.memo,
+                })}
                 subtitle={selectedQrRequest.memo || selectedQrRequest.id}
               />
             )}

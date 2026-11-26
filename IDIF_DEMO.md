@@ -1,4 +1,4 @@
-# IDIF demo guide — AQUA-1 “AquaLoop”
+# IDIF demo guide — AQUA-1 “AquaLoop” + full-wallet demo
 
 IDIF is the on-chain layer for **ideas, projects, crowdfunding and licensing**.
 This guide walks the reference demo — **AQUA-1 “AquaLoop”**, a solid-desiccant
@@ -6,6 +6,11 @@ atmospheric water harvester — from a registered idea to a funded, licensed
 product, using the Android client against the **live** backend. Every step is a
 signed `social.*` record on the chain; the pages you see are rebuildable
 projections, never the source of truth. There is no mock mode in a demo build.
+
+It also includes a second, **wallet-first demo** for the full wallet file
+(post-quantum + Ethereum keys), network fees and payments — the flow adapted
+from the companion wallet app (`../wallet`). See
+[Full-wallet demo](#full-wallet-demo--wallet-file-fees-and-payments).
 
 The screenshots come from a live run on a physical Android phone as the demo
 identity **Aurora Solitude** (`aurora.solitude`).
@@ -21,21 +26,25 @@ identity **Aurora Solitude** (`aurora.solitude`).
 
 ## Who does what
 
-One install holds one wallet key, so a full demo uses one device per actor (or a
-reset between roles). Each role only touches the screens it needs:
+One install holds one sign-in identity **and** one full wallet file (a
+post-quantum Bigtangle key plus an Ethereum EC key). A full demo uses one device
+per actor (or a reset between roles). Each role only touches the screens it
+needs:
 
 | Role | What they do in the app |
 | --- | --- |
-| **Inventor / owner** — Dr. Ada Okoye | Creates the wallet key, publishes the idea, signs the anchor, grants licences, opens the project and the campaign, reviews logged hours and approves the payout. |
+| **Inventor / owner** — Dr. Ada Okoye | Creates the sign-in key and the full wallet file, publishes the idea, signs the anchor, grants licences, opens the project and the campaign, reviews logged hours and approves the payout. |
 | **Engineer / collaborator** — Ben Iro | Accepts the project invitation, opens the shared workspace, adds the specification and CAD files, and logs hours against the project. |
-| **Investor / backer** — Talia Osei | Discovers the campaign under **Funding**, opens the pitch, pledges a transfer and follows the milestone progress. |
+| **Investor / backer** — Talia Osei | Discovers the campaign under **Funding**, opens the pitch, pledges a transfer and follows the milestone progress. Pays with BIG from the wallet file or with ETH/ERC-20 on Ethereum. |
 | **Manufacturer / licensee** — NimbusWorks GmbH | Receives the licence on the claim, sees it under **My licences** and reads the sealed files it covers. |
 
-**Inventor / owner.** Profile → **Publish** (payload, details, protection,
-review) → sign with the device credential → **View proof certificate**. Then
-**Projects → New Project** for the prototype, **Funding → My campaigns** for the
-raise, and **Profile → My Intellectual Property** to grant a licence
-(`social.ip-license`) or transfer ownership (`social.ip-transfer`).
+**Inventor / owner.** Create the sign-in key and the full wallet file
+(**Profile → Wallet → Manage Keys**). Then **Profile → Publish** (payload,
+details, protection, review) → sign with the device credential → **View proof
+certificate**. Then **Projects → New Project** for the prototype, **Funding →
+My campaigns** for the raise, and **Profile → My Intellectual Property** to
+grant a licence (`social.ip-license`) or transfer ownership
+(`social.ip-transfer`).
 
 **Engineer / collaborator.** Open the invitation, accept it, then use the
 project workspace: **Projects → AquaLoop → Files** to add the spec, and **Team →
@@ -44,8 +53,9 @@ payout; the worklog is marked settled only after the indexer verifies the
 transfer.
 
 **Investor / backer.** **Funding** → filter/search → open the AquaLoop campaign →
-**Pledge**. Enter the amount and confirm the wallet transfer; the pledge is
-shown as pending until the transfer is verified, then counts toward the goal
+**Pledge**. Enter the amount and confirm the wallet transfer; pay from the
+full wallet file in BIG, or use the Ethereum (EC) rail for ETH/USDT. The pledge
+is shown as pending until the transfer is verified, then counts toward the goal
 and the milestone bar.
 
 **Manufacturer / licensee.** Nothing to create: open the claim from the shared
@@ -86,6 +96,11 @@ key is an Ed25519 seed generated on the phone, kept in the Android Keystore, and
 identified by its `did:key`. The app never uploads it; only the public key ever
 leaves the device.
 
+This sign-in key is separate from the **full wallet file** used for fees and
+payments. AQUA-1 only needs the sign-in key; the
+[full-wallet demo](#full-wallet-demo--wallet-file-fees-and-payments) creates the
+PQ + EC wallet file and pays with BIG or Ethereum.
+
 ## Step 2 — The dashboard
 
 ![Confirm the wallet key](assets/demo/06-confirm.jpg) ![Live dashboard](assets/demo/07-dashboard.jpg)
@@ -111,16 +126,18 @@ Step 3 picks the protection framework — the demo uses **Patent Prior Art**
 (WIPO / Paris Convention) — and step 4 reviews the record: framework,
 visibility, payload, licence, jurisdictions and co-authors, above the Merkle
 root and the SHA-256 digest. The fee estimate (network gas, IPFS pinning,
-enclave proof) is listed here.
+enclave proof) is listed here. The L0 network fee is 0.001 BIG and is paid from
+the full wallet file; the EVM rail and its gas model are covered in the
+[full-wallet demo](#full-wallet-demo--wallet-file-fees-and-payments).
 
 ## Step 4 — Sign and anchor
 
 ![Confirm notarization](assets/demo/12-publish-confirm.jpg) ![Wallet unlock](assets/demo/13-wallet-unlock.jpg)
 
 Tick the ownership declaration and confirm: the device asks for its credential
-(fingerprint, face or device PIN) to unlock the wallet key, and only an unlocked
-key can sign. The record is then written to the ledger; nothing is anchored
-before that signature.
+(fingerprint, face or device PIN) to unlock the wallet file, and only an
+unlocked key can sign. The record is then written to the ledger; nothing is
+anchored before that signature.
 
 ## Step 5 — Confirmation and the certificate
 
@@ -150,22 +167,146 @@ PII-free on-chain attestation (tier, issuer, expiry, hash), with the personal
 data encrypted off-chain. Publishing campaigns, collecting royalties and
 executing payouts require the matching tier.
 
+## Full-wallet demo — wallet file, fees and payments
+
+This second demo starts from a **fresh full wallet file** instead of the app's
+sign-in identity. It covers the three things the wallet port adds: the wallet
+file itself, the network fee, and paying from the two rails of the companion
+wallet (`../wallet`) — BIG on Bigt-Ai L0 and ETH/ERC-20 on Ethereum.
+
+Start clean: **Profile → Wallet → Manage Keys → Remove wallet** (or load a
+backup), then **Create wallet** so the whole flow is visible. Removing a wallet
+deletes the local file; export it first if it holds funds.
+
+The **exported** full wallet file is plain JSON with one or more keys (the app
+stores it encrypted at rest):
+
+```json
+{
+  "keys": [
+    { "address": "1…",  "pubkey": "…", "privateKey": "…", "keyType": "PQ", "role": "bigtangle" },
+    { "address": "0x…", "pubkey": "…", "privateKey": "…", "keyType": "EC", "network": "Main", "role": "ethereum" }
+  ]
+}
+```
+
+New wallets are dual-key. A PQ-only wallet can add an Ethereum key later; an
+EC-only wallet can add a PQ key. The file is stored encrypted at rest and is
+only decrypted into memory after the device credential succeeds.
+
+### 1. Create the full wallet file
+
+**Profile → Wallet → Manage Keys → Create wallet.**
+
+![Wallet file](assets/demo/23-wallet-file.png) ![Wallet keys](assets/demo/24-wallet-keys.png)
+
+The screen shows the primary **Bigtangle (PQ)** address and the **Ethereum
+(EC)** address, plus the key count. From here:
+
+- **Export wallet file** writes `idif-wallet_<address>_<timestamp>.json` and
+  opens the share sheet. This is the only backup: it contains every private key.
+- **Load wallet file** imports a plain wallet JSON (password-protected files
+  from the legacy wallet are rejected — this build has no master vault
+  password).
+- **Import PQ private key** / **Import Ethereum private key** adds a key to the
+  current file and replaces the key with the same role.
+- **Lock wallet** clears the decrypted keys from memory. **Unlock with device**
+  asks for the OS PIN, fingerprint or face before loading them again.
+
+![Wallet created](assets/demo/25-wallet-created.png)
+
+A wallet file created here is **not** the same object as the Ed25519 sign-in
+identity. The sign-in identity still proves “this device is this IDIF account”;
+the wallet file holds the keys that pay fees and sign wallet transfers.
+
+### 2. Review the fee before signing
+
+The publish review and payment confirmation always show the fee first. The
+models come straight from the wallet app:
+
+| Spend | Fee | Source |
+| --- | --- | --- |
+| L1 order-match chain (`ordermatch`, IDIF default) | fee-free | `../wallet/expo-app/sources/constants/app.ts` |
+| BIG on Bigt-Ai L0 (explicit settlement) | **0.001 BIG** per spend (`TX_FEE_RAW = 1000` raw) | `../wallet/expo-app/sources/lib/txFee.ts` |
+| Another token on L0 | transfer is fee-free, but a separate **BIG** fee transaction burns 0.001 BIG | same |
+| ETH / EVM native | **gas × maxFee**, paid in ETH | `eth_estimateGas × 1.2` + `eth_feeHistory` |
+| ERC-20 (USDT/USDC) | transfer is in the token; gas is still paid in **ETH** | same |
+
+IDIF requests and wallet handoffs default to the **L1 order-match chain**
+`ordermatch` (`https://92.5.34.128/l1/`, same config as the wallet app); pick
+L0 settlement only when you explicitly need it. For a native ETH send the total
+debit is **amount + max fee**; for an ERC-20 send the token amount and the ETH
+gas are separate balances. Keep a little BIG for L0 fees and a little ETH for
+EVM gas.
+
+### 3. Pay with the wallet (BIG)
+
+Use the wallet file for a pledge, a subscription or a payment request:
+
+1. **Funding → campaign → Pledge** (or **Plans & Billing → subscribe**, or a
+   payment request row).
+2. Confirm the amount, token and recipient. The fee line shows the 0.001 BIG
+   L0 fee.
+3. **Unlock with device** — the wallet file is decrypted only after the OS
+   credential succeeds.
+4. The wallet selects UTXOs, signs `SIGHASH_ALL`, adds the fee and a change
+   output, writes the memo, broadcasts and tracks the transfer.
+5. The row moves **pending → confirmed** with a transaction reference and
+   explorer link. IDIF never holds the funds; a pledge only counts after the
+   transfer is verified.
+
+### 4. Pay with Ethereum (EC key)
+
+The Ethereum key is the **same EC secret** already in the wallet file. The
+address is `0x` + the last 20 bytes of `keccak256(uncompressed public key)`,
+shown with an EIP-55 checksum. The companion wallet provides the EVM rails:
+
+- **Ethereum** screen: ETH + ERC-20 balances (built-in USDT, add-by-contract),
+  EIP-681 receive QR (`ethereum:0x…@1`), deposit history.
+- **Withdraw**: choose asset → network (Ethereum or Sepolia) → recipient
+  (EIP-55 checked) → amount → gas preset (Slow/Standard/Fast) → review sheet
+  with full address and fee → sign on device → broadcast → receipt/explorer.
+- **Fees**: EIP-1559 with an explicit chain id; no cross-chain replay. Native
+  total debit is amount + max fee; token transfers pay gas in ETH.
+- **Safety**: the full address is shown on the confirm sheet; list rows are
+  truncated; sending to the wallet's own address is rejected.
+
+The two addresses are linkable because they share one EC public key: whoever
+holds the wallet file controls both the Bigtangle and Ethereum funds. Treat the
+exported file as the recovery secret.
+
+In the current IDIF Android build, the Ethereum rail is handed to the companion
+wallet (or a linked EVM rail); the wallet file supplies the EC key and address,
+and the resulting transfer reference is attached to the IDIF payment record.
+The BIG rail is the in-app wallet file.
+
+### What to verify
+
+- The wallet file contains **both** roles and exports/imports as one JSON file.
+- Lock/unlock clears and reloads the keys; no password prompt appears.
+- An L0 payment shows the 0.001 BIG fee and a change output.
+- An ETH payment shows the gas fee in ETH and a receipt/explorer link.
+- Re-importing the exported file restores the same two addresses.
+
+
+
 ## Help and the in-app guide
 
 ![Help & support](assets/demo/20-help.jpg) ![In-app demo guide](assets/demo/21-guide.jpg)
 
 **Profile → Help** carries the FAQ, the support contact, the PDF download and
-the **IDIF demo guide**: the same seven live steps as this PDF, each row
-deep-linking to the screen it describes and ending with the current live-status
-note.
+the **IDIF demo guide**: the AQUA-1 walkthrough plus the full-wallet demo, each
+row deep-linking to the screen it describes and ending with the current
+live-status note. The PDF is regenerated from this markdown after a guide
+change.
 
 ## Live status of this demo
 
 The validated live path is onboarding → device-key sign-in → publish/protect →
 `social.ip-register` + group/project → projection → dashboard/projects/
-certificate. Campaign discovery, detail and pledges read live. Three steps of
-the original web demo still need work before the mobile app covers them
-end-to-end:
+certificate. Wallet-file creation, export/import and device-credential unlock
+are live. Campaign discovery, detail and pledges read live. Three steps of the
+original web demo still need work before the mobile app covers them end-to-end:
 
 - **Space ACL / encrypted item** — the `Space` screen is still a workspace mock;
   the real `space/access` + encrypted envelope flow is not wired.
@@ -174,3 +315,7 @@ end-to-end:
   path is not wired.
 - **Campaign creation** — plan-gated in live mode; a fresh identity is `FREE`,
   so seed or subscribe a plan (or demo with a subscribed key).
+- **BIG / ETH payment handoff** — the wallet file (PQ + EC) and its unlock are
+  live; the pledge/subscription screens still hand the transfer to the companion
+  wallet, and the Ethereum rail lives there. Attaching the returned transaction
+  reference to the IDIF record is the remaining wiring step.

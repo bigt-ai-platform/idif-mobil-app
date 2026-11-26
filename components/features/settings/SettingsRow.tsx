@@ -6,6 +6,7 @@ import { ChevronRight } from 'lucide-react-native';
 interface SettingsRowProps {
   icon?: any;
   label: string;
+  subtitle?: string;
   value?: string;
   onPress?: () => void;
   destructive?: boolean;
@@ -16,6 +17,7 @@ interface SettingsRowProps {
 export function SettingsRow({
   icon: IconComponent,
   label,
+  subtitle,
   value,
   onPress,
   destructive = false,
@@ -36,14 +38,21 @@ export function SettingsRow({
             color={destructive ? '#F43F5E' : '#E0A01B'}
           />
         )}
-        <Text
-          className={`text-sm font-medium ${
-            destructive ? 'text-rose-400' : 'text-white'
-          }`}
-          numberOfLines={1}
-        >
-          {label}
-        </Text>
+        <View className="flex-1">
+          <Text
+            className={`text-sm font-medium ${
+              destructive ? 'text-rose-400' : 'text-white'
+            }`}
+            numberOfLines={1}
+          >
+            {label}
+          </Text>
+          {subtitle ? (
+            <Text className="text-[11px] leading-4 text-[#A39B8F] mt-0.5" numberOfLines={2}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
       </View>
 
       <View className="flex-row items-center gap-2">

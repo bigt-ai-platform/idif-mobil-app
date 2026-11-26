@@ -1,25 +1,23 @@
-import React, { useState } from 'react';
-import { View, ScrollView, StatusBar, Alert } from 'react-native';
+import React from 'react';
+import { ScrollView, StatusBar } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as Clipboard from 'expo-clipboard';
+import { useRouter } from 'expo-router';
 import { Header } from '../../../../components/ui/Header';
 import {
   SettingsGroup,
   SettingsRow,
   SwitchRow,
-  PinChangeSheet,
-  RecoveryPhraseViewer,
   AutoLockPicker,
 } from '../../../../components/features/settings';
 import { useSettingsStore } from '../../../../store/settingsStore';
-import { useAuthStore } from '../../../../store/authStore';
 import { useT } from '@/hooks/useT';
-import { Fingerprint, KeyRound, Download, ShieldCheck } from 'lucide-react-native';
+import { Fingerprint, KeyRound, ShieldCheck } from 'lucide-react-native';
 
 const TAB_BAR_HEIGHT = 80;
 
 export default function SecuritySettingsScreen() {
   const { t } = useT();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const {
     smartIdEnabled,
@@ -27,24 +25,6 @@ export default function SecuritySettingsScreen() {
     autoLockMinutes,
     setAutoLockMinutes,
   } = useSettingsStore();
-  const activeDid = useAuthStore((s) => s.activeDid);
-
-  const [pinSheetVisible, setPinSheetVisible] = useState(false);
-
-  const handleExportBackup = async () => {
-    const backupData = {
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      activeDid,
-      smartIdEnabled,
-      note: 'IDIF Encrypted Identity Backup',
-    };
-    await Clipboard.setStringAsync(JSON.stringify(backupData, null, 2));
-    Alert.alert(
-      t('settings.backupExportedTitle', 'Backup Exported'),
-      t('settings.backupExportedMsg', 'Your identity configuration backup has been copied to clipboard.')
-    );
-  };
 
   return (
     <SafeAreaView className="flex-1 bg-[#14110C]">
@@ -61,15 +41,9 @@ export default function SecuritySettingsScreen() {
           <SwitchRow
             icon={Fingerprint}
             label={t('settings.smartId', 'Device unlock / Biometrics')}
-            subtitle={t('settings.smartIdDesc', 'Use Face ID or fingerprint to unlock wallet and sign transactions')}
+            subtitle={t('settings.smartIdDesc', 'Use the device PIN, face or fingerprint to unlock the wallet')}
             value={smartIdEnabled}
             onValueChange={setSmartIdEnabled}
-          />
-
-          <SettingsRow
-            icon={KeyRound}
-            label={t('settings.changePin', 'Change Security PIN')}
-            onPress={() => setPinSheetVisible(true)}
           />
 
           <AutoLockPicker
@@ -78,23 +52,23 @@ export default function SecuritySettingsScreen() {
           />
         </SettingsGroup>
 
-        {/* Recovery Phrase */}
-        <RecoveryPhraseViewer />
-
-        {/* Data & Backup */}
-        <SettingsGroup title={t('settings.backupSection', 'Backup & Export')}>
+        {/* Wallet keys */}
+        <SettingsGroup title={t('settings.walletSection', 'Wallet & Keys')}>
           <SettingsRow
-            icon={Download}
-            label={t('settings.exportBackup', 'Export Identity Backup')}
-            onPress={handleExportBackup}
+            icon={KeyRound}
+            label={t('settings.manageWalletKeys', 'Manage wallet keys')}
+            subtitle={t('settings.manageWalletKeysDesc', 'Create, import, export or load a full wallet file')}
+            onPress={() => router.push('/wallet-keys' as never)}
+          />
+          <SettingsRow
+            icon={ShieldCheck}
+            label={t('settings.walletSecurity', 'Wallet security')}
+            subtitle={t('settings.walletSecurityDesc', 'Keys are stored on this device and unlocked by the OS credential')}
+            showChevron={false}
           />
         </SettingsGroup>
-      </ScrollView>
 
-      <PinChangeSheet
-        visible={pinSheetVisible}
-        onClose={() => setPinSheetVisible(false)}
-      />
+      </ScrollView>
     </SafeAreaView>
   );
 }

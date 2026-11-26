@@ -107,6 +107,34 @@ written by this script, so every channel deploy updates the docs link in place.
 The page is served at `https://eu.bigt.ai/docs` after the dai web front is
 deployed.
 
+## Demo guide PDF
+
+`IDIF_DEMO.md` is the source; regenerate the phone-sized PDF with the dai
+renderer:
+
+```sh
+cd ../dai
+npx tsx scripts/docs-pdf.mts --md ../idif-mobile-app/IDIF_DEMO.md \
+  --out /tmp/idif.pdf --lang en --mobile
+cp /tmp/idif.pdf ../idif-mobile-app/out/idif-demo-guide.pdf
+```
+
+`./deploy.sh` publishes that PDF to
+`https://s3.bigt.ai/apps/idif/docs/demo/idif.pdf` (Cache-Control: no-cache) and
+then runs `./deploy.apk.sh`. Useful flags:
+
+```sh
+./deploy.sh --pdf-only          # upload the guide only
+./deploy.sh --apk-only          # APK only (delegates to deploy.apk.sh)
+./deploy.sh --demo              # mock/demo APK (ALLOW_MOCK_RELEASE=1)
+./deploy.sh --dry-run           # show both targets without uploading
+```
+
+By default the APK is a **live** release: the wrapper loads the public
+`NEXT_PUBLIC_*` endpoints from `../dai/deploy/env/.env.<region>` and exports
+them as `EXPO_PUBLIC_*`, then sets `EXPO_PUBLIC_BACKEND_MODE=live`. Use
+`--demo` for the seeded mock ledger.
+
 ## Version policy
 
 - Bump `package.json` version or tag `vX.Y.Z` before a release.

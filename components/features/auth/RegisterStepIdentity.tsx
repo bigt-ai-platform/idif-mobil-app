@@ -111,6 +111,7 @@ export function RegisterStepIdentity({
         disabled={!canProceed}
         fullWidth
         className="mt-2"
+        testID="register-next-btn"
       />
     </View>
   );

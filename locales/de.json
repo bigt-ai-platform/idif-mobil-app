@@ -448,7 +448,14 @@
     "logout": "Abmelden",
     "logoutConfirmTitle": "Abmelden?",
     "logoutConfirmMsg": "Sie benötigen Ihre PIN oder Anmeldedaten, um sich erneut anzumelden.",
-    "privacySection": "Datenschutz"
+    "privacySection": "Datenschutz",
+    "networkSection": "Netzwerk",
+    "walletNetwork": "Wallet-Netzwerk",
+    "mainnet": "Mainnet",
+    "testnet": "Testnet",
+    "paymentRail": "Standard-Zahlungsweg",
+    "paymentRailDesc": "L1-Order-Match-Kette · gebührenfrei",
+    "l1OrderChain": "L1-Order-Kette"
   },
   "help": {
     "title": "Hilfe & Support",

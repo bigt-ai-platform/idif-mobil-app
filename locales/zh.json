@@ -448,7 +448,14 @@
     "logout": "退出登录",
     "logoutConfirmTitle": "退出登录？",
     "logoutConfirmMsg": "重新登录需要你的 PIN 或凭据。",
-    "privacySection": "隐私"
+    "privacySection": "隐私",
+    "networkSection": "网络",
+    "walletNetwork": "钱包网络",
+    "mainnet": "主网",
+    "testnet": "测试网",
+    "paymentRail": "默认支付通道",
+    "paymentRailDesc": "L1 订单匹配链 · 免手续费",
+    "l1OrderChain": "L1 订单链"
   },
   "help": {
     "title": "帮助与支持",

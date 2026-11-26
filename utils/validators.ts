@@ -3,10 +3,10 @@ import { z } from 'zod';
 /** Zod validation schemas for forms */
 
 export const signInSchema = z.object({
-  pschentrixId: z
+  username: z
     .string()
-    .min(3, 'Pschentrix ID must be at least 3 characters')
-    .max(50, 'Pschentrix ID is too long'),
+    .min(3, 'Username must be at least 3 characters')
+    .max(50, 'Username is too long'),
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters'),
@@ -15,9 +15,9 @@ export const signInSchema = z.object({
 export const registerSchema = z
   .object({
     name: z.string().min(2, 'Name must be at least 2 characters').max(60),
-    pschentrixId: z
+    username: z
       .string()
-      .min(3, 'Pschentrix ID must be at least 3 characters')
+      .min(3, 'Username must be at least 3 characters')
       .max(50)
       .regex(/^[a-zA-Z0-9_]+$/, 'Only letters, numbers, and underscores'),
     email: z.string().email('Enter a valid email address'),

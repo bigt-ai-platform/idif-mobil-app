@@ -27,6 +27,7 @@ export function TypedConfirmField({ value, onChange }: TypedConfirmFieldProps) {
         placeholderTextColor="#6B6359"
         autoCapitalize="characters"
         autoCorrect={false}
+        testID="delete-confirm-input"
         className="bg-stone-900 border border-stone-800 rounded-xl px-4 py-3 text-stone-200 text-sm font-mono"
       />
     </View>

@@ -448,7 +448,14 @@
     "logout": "Выйти",
     "logoutConfirmTitle": "Выйти?",
     "logoutConfirmMsg": "Для повторного входа потребуется PIN или учётные данные.",
-    "privacySection": "Конфиденциальность"
+    "privacySection": "Конфиденциальность",
+    "networkSection": "Сеть",
+    "walletNetwork": "Сеть кошелька",
+    "mainnet": "Mainnet",
+    "testnet": "Testnet",
+    "paymentRail": "Способ оплаты по умолчанию",
+    "paymentRailDesc": "L1-сеть сопоставления ордеров · без комиссии",
+    "l1OrderChain": "L1-сеть ордеров"
   },
   "help": {
     "title": "Помощь и поддержка",

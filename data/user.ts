@@ -4,7 +4,7 @@ import type { User } from '@/types';
 export const currentUser: User = {
   id: 'usr_001',
   name: 'Neelesh Chaudhary',
-  username: 'neelesh.pschentrix',
+  username: 'neelesh',
   email: 'neelesh@idif.io',
   avatarUrl: 'https://i.pravatar.cc/150?u=neelesh',
   bio: 'UI/UX Designer crafting digital experiences. Protecting my ideas on IDIF.',

@@ -24,7 +24,6 @@ interface SettingsState {
   locale: AppLocale;
   smartIdEnabled: boolean;
   autoLockMinutes: number;
-  userPin: string;
   pseudoGermanEnabled: boolean;
   /** Whether the user has acknowledged the risk disclosure at least once */
   riskAcknowledged: boolean;
@@ -33,7 +32,6 @@ interface SettingsState {
   setLocale: (locale: AppLocale) => void;
   setSmartIdEnabled: (v: boolean) => void;
   setAutoLockMinutes: (v: number) => void;
-  setUserPin: (pin: string) => void;
   setSimulateFailure: (value: boolean) => void;
   setSettlementFailureReason: (reason: SettlementFailureReason) => void;
   setPreviewEscrow: (value: boolean) => void;
@@ -57,7 +55,6 @@ export const useSettingsStore = create<SettingsState>()(
       locale: deviceLocale,
       smartIdEnabled: true,
       autoLockMinutes: 5,
-      userPin: '1234',
       setPseudoGermanEnabled: (pseudoGermanEnabled) => set({ pseudoGermanEnabled }),
       resetLocalData: async () => {
         const keys = await AsyncStorage.getAllKeys();
@@ -77,7 +74,6 @@ export const useSettingsStore = create<SettingsState>()(
       },
       setSmartIdEnabled: (smartIdEnabled) => set({ smartIdEnabled }),
       setAutoLockMinutes: (autoLockMinutes) => set({ autoLockMinutes }),
-      setUserPin: (userPin) => set({ userPin }),
       setSimulateFailure: (value) => set({ simulateFailure: value }),
       setSettlementFailureReason: (settlementFailureReason) => set({ settlementFailureReason }),
       setPreviewEscrow: (previewEscrow) => set({ previewEscrow }),
@@ -88,8 +84,15 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: 'idif-settings',
-      version: 2,
-      migrate: (persisted: any) => persisted,
+      version: 3,
+      migrate: (persisted: any) => {
+        if (persisted && typeof persisted === 'object') {
+          const rest = { ...persisted };
+          delete rest.userPin;
+          return rest;
+        }
+        return persisted;
+      },
       storage: createJSONStorage(() => AsyncStorage),
       onRehydrateStorage: () => (state) => {
         if (state?.locale) {

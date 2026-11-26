@@ -1,39 +1,39 @@
 appId: com.idif.app
 ---
-# Flow: Android Predictive Back & Navigation Integrity
+# Flow: Android predictive back & navigation integrity
 - launchApp
 
-# 1. Verify Home Screen is Visible
+# 1. Home is visible
 - assertVisible: "Dashboard"
 
-# 2. Navigate into Legal Hub
+# 2. Settings → Terms of Service
 - tapOn: "Profile"
-- assertVisible: "Legal & Compliance"
-- tapOn: "Legal & Compliance"
-- assertVisible: "Terms of Service"
-
-# 3. Open a Document and Trigger Back Navigation
+- assertVisible: "Settings"
+- tapOn: "Settings"
+- assertVisible: "Account & Security"
+- scrollUntilVisible:
+    element:
+      text: "Terms of Service"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Terms of Service"
-- assertVisible: "DRAFT"
-- back
-- assertVisible: "Legal & Compliance"
+- assertVisible: "Terms of Service"
+- assertVisible: "Last updated.*"
 
-# 4. Open Risk Disclosure & Test Predictive Back to Hub
+# Back returns to the live root
+- back
+- assertVisible: "Dashboard"
+
+# 3. Settings → Risk Disclosure
+- tapOn: "Profile"
+- tapOn: "Settings"
+- assertVisible: "Account & Security"
+- scrollUntilVisible:
+    element:
+      text: "Risk Disclosure"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Risk Disclosure"
-- assertVisible: "Decentralized Financial Risks"
+- assertVisible: "Risk Disclosure"
 - back
-- assertVisible: "Legal & Compliance"
-
-# 5. Back Out from Legal Hub to Profile
-- back
-- assertVisible: "Profile"
-
-# 6. Test Bottom Sheet Dismissal on Back Press
-- tapOn:
-    id: "overflow-menu-button"
-    optional: true
-- back
-
-# 7. Return to Dashboard Tab
-- tapOn: "Dashboard"
 - assertVisible: "Dashboard"

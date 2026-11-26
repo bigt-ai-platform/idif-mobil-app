@@ -97,6 +97,7 @@ export default function DeleteAccountScreen() {
           onPress={handleDelete}
           variant="danger"
           disabled={!isDeleteReady}
+          testID="delete-account-btn"
           className="mt-4 w-full"
         />
       </ScrollView>

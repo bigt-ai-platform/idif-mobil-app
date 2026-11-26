@@ -5,7 +5,7 @@ appId: com.idif.app
 - tapOn:
     id: "tab-projects"
 - tapOn:
-    text: "Pschentrix Core"
+    text: "Project Aether"
 - tapOn:
     text: "Roles"
 - tapOn:

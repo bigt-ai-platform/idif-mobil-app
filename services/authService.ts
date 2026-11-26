@@ -28,7 +28,7 @@ const SESSION_KEY = 'idif_session_token';
 
 /** Legacy demo credentials (mock mode only). */
 const MOCK_CREDENTIALS = {
-  pschentrixId: 'neelesh',
+  username: 'neelesh',
   password: 'Idif@2026',
 };
 
@@ -74,21 +74,21 @@ async function liveSession(profilePatch?: Partial<IdentityProfile>): Promise<{ u
 
 export const authService = {
   async signIn(
-    pschentrixId: string,
+    username: string,
     _password: string
   ): Promise<{ user: User; session: AuthSession }> {
     if (isBackendLive) {
       // The device key is the account; the handle only labels the profile.
       return liveSession({
-        handle: pschentrixId.trim().toLowerCase() || 'idif',
-        name: pschentrixId.trim() || 'IDIF User',
+        handle: username.trim().toLowerCase() || 'idif',
+        name: username.trim() || 'IDIF User',
       });
     }
 
     await mockDelay(null, 600, 1000);
 
     // Check registered users first
-    const registered = mockUserRegistry[pschentrixId.toLowerCase()];
+    const registered = mockUserRegistry[username.toLowerCase()];
     if (registered && registered.password === _password) {
       const session = makeSession(registered.user.id);
       await SecureStore.setItemAsync(SESSION_KEY, session.token);
@@ -97,7 +97,7 @@ export const authService = {
 
     // Check built-in credentials
     if (
-      pschentrixId.toLowerCase() !== MOCK_CREDENTIALS.pschentrixId ||
+      username.toLowerCase() !== MOCK_CREDENTIALS.username ||
       _password !== MOCK_CREDENTIALS.password
     ) {
       throw new Error('Wrong ID or password.');
@@ -201,7 +201,7 @@ export const authService = {
     }
     await mockDelay(null, 600, 1000);
     if (!identifier.trim()) {
-      throw new Error('Please enter your Pschentrix ID or email.');
+      throw new Error('Please enter your username or email.');
     }
   },
 

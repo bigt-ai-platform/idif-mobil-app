@@ -448,7 +448,14 @@
     "logout": "Keluar",
     "logoutConfirmTitle": "Keluar?",
     "logoutConfirmMsg": "Anda akan memerlukan PIN atau kredensial untuk masuk kembali.",
-    "privacySection": "Privasi"
+    "privacySection": "Privasi",
+    "networkSection": "Jaringan",
+    "walletNetwork": "Jaringan dompet",
+    "mainnet": "Mainnet",
+    "testnet": "Testnet",
+    "paymentRail": "Jalur pembayaran default",
+    "paymentRailDesc": "Chain pencocokan order L1 · tanpa biaya",
+    "l1OrderChain": "Chain order L1"
   },
   "help": {
     "title": "Bantuan & Dukungan",

@@ -33,7 +33,7 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
   const params = useLocalSearchParams<{ returnTo?: string; projectId?: string }>();
   const activeDid = useAuthStore((s) => s.activeDid);
 
-  const [idType, setIdType] = useState<'pschentrix' | 'email'>('pschentrix');
+  const [idType, setIdType] = useState<'username' | 'email'>('username');
   const [identifier, setIdentifier] = useState('');
   const [selectedRole, setSelectedRole] = useState<TeamRole>('Contributor');
   const [taskDesc, setTaskDesc] = useState('');
@@ -189,7 +189,7 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
                 gap: 4,
               }}
             >
-              {(['pschentrix', 'email'] as const).map((type) => {
+              {(['username', 'email'] as const).map((type) => {
                 const isActive = idType === type;
                 return (
                   <TouchableOpacity
@@ -214,7 +214,7 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
                         color: isActive ? '#14110C' : '#A39B8F',
                       }}
                     >
-                      {type === 'pschentrix' ? 'Username' : 'Email'}
+                      {type === 'username' ? 'Username' : 'Email'}
                     </Text>
                   </TouchableOpacity>
                 );
@@ -233,7 +233,7 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
                 letterSpacing: 1,
               }}
             >
-              {idType === 'pschentrix' ? 'Username or DID' : 'Email address'}
+              {idType === 'username' ? 'Username or DID' : 'Email address'}
             </Text>
 
             <View
@@ -249,7 +249,7 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
                 value={identifier}
                 onChangeText={setIdentifier}
                 placeholder={
-                  idType === 'pschentrix'
+                  idType === 'username'
                     ? '@username   or   did:idif:...'
                     : 'colleague@company.com'
                 }

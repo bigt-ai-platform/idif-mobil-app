@@ -104,7 +104,6 @@ const accountService = {
     delete (safeProfile as any).recoveryPhrase;
 
     const safeSettings = { ...settings };
-    delete (safeSettings as any).userPin;
 
     return {
       exportedAt: new Date().toISOString(),

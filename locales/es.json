@@ -448,7 +448,14 @@
     "logout": "Cerrar sesión",
     "logoutConfirmTitle": "¿Cerrar sesión?",
     "logoutConfirmMsg": "Necesitarás tu PIN o tus credenciales para volver a iniciar sesión.",
-    "privacySection": "Privacidad"
+    "privacySection": "Privacidad",
+    "networkSection": "Red",
+    "walletNetwork": "Red de la cartera",
+    "mainnet": "Mainnet",
+    "testnet": "Testnet",
+    "paymentRail": "Vía de pago predeterminada",
+    "paymentRailDesc": "Cadena de coincidencia de órdenes L1 · sin comisiones",
+    "l1OrderChain": "Cadena de órdenes L1"
   },
   "help": {
     "title": "Ayuda y soporte",

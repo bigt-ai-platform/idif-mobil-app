@@ -6,34 +6,35 @@ appId: com.idif.app
 # Navigate to Settings
 - tapOn: "Profile"
 - tapOn: "Settings"
-- assertVisible: "Account"
+- assertVisible: "Account & Security"
 
 # --- Data Export ---
 - tapOn: "Export my data"
-- assertVisible: "Export my data"
 - assertVisible: "Create export"
 - tapOn: "Create export"
-# Native share sheet should appear; dismiss it
+# Native share sheet may appear; dismiss it, then leave the export screen.
+- back
 - back
 
-# Navigate to Account Deletion
+# Navigate back to Account Deletion
 - tapOn: "Profile"
 - tapOn: "Settings"
 - tapOn: "Delete account"
 
 # Verify explainer content is shown
 - assertVisible: "What we delete"
-- assertVisible: "DELETE"
+- assertVisible: "Type DELETE to confirm"
 
-# Button must be disabled without confirmation text
-- assertNotVisible:
+# Deletion button must be disabled without the confirmation text
+- assertVisible:
     id: "delete-account-btn"
-    enabled: true
+    enabled: false
 
 # Type the confirmation word
 - tapOn:
     id: "delete-confirm-input"
 - inputText: "DELETE"
+- hideKeyboard
 
 # Deletion button should now be enabled
 - assertVisible:

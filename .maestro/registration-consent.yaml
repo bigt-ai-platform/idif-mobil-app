@@ -1,32 +1,63 @@
 appId: com.idif.app
 ---
-# Flow: Registration consent gate and age verification
-- launchApp
-- tapOn: "Create account"
+# Flow: Registration consent gate, age verification and wallet-key onboarding
+- launchApp:
+    clearState: true
+
+# Fresh installs open the onboarding carousel first.
+- tapOn:
+    text: "Skip"
+    optional: true
+
+# The app follows the device language; force English for the selectors below.
+- tapOn:
+    text: "DE|EN"
+    optional: true
+- tapOn:
+    text: "English"
+    optional: true
+- tapOn: "Create Account"
 
 # Step 1 – Identity fields visible
 - assertVisible: "Full Name"
-- assertVisible: "Pschentrix ID"
+- assertVisible: "Username"
 
 # Consent block must be present
 - assertVisible: "I am 18 years of age or older"
 - assertVisible: "Terms of Service"
 - assertVisible: "Privacy Policy"
 
-# Next button must be disabled before both boxes are checked
-- assertNotVisible:
+# Next is disabled until both boxes are checked; tapping it must not navigate.
+- assertVisible:
     id: "register-next-btn"
-    enabled: true
+    enabled: false
+- tapOn:
+    id: "register-next-btn"
+- assertVisible: "Full Name"
 
 # Check age box – button still disabled
 - tapOn: "I am 18 years of age or older"
-- assertNotVisible:
+- assertVisible:
     id: "register-next-btn"
-    enabled: true
+    enabled: false
 
 # Check terms box – button now enabled
 - tapOn:
-    text: "I agree to the"
+    text: "I agree to the.*"
+    point: "0%,50%"
 - assertVisible:
     id: "register-next-btn"
     enabled: true
+- tapOn:
+    id: "register-next-btn"
+
+# Step 2 – wallet key, then finish onboarding so later flows have a session.
+- assertVisible: "Your wallet key"
+- tapOn: "Create wallet key"
+- extendedWaitUntil:
+    visible: "Key created.*"
+    timeout: 30000
+- tapOn: "Continue to confirmation"
+- assertVisible: "Complete & open IDIF"
+- tapOn: "Complete & open IDIF"
+- assertVisible: "Dashboard"

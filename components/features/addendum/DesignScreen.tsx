@@ -1712,7 +1712,7 @@ export function SearchScreen() {
 /*                               Invite Screen                                */
 /* -------------------------------------------------------------------------- */
 export function InviteScreen() {
-  const [idType, setIdType] = useState<"pschentrix" | "email">("pschentrix");
+  const [idType, setIdType] = useState<"username" | "email">("username");
   const [identifier, setIdentifier] = useState("");
   const [selectedRole, setSelectedRole] = useState<TeamRole>("Contributor");
   const [taskDesc, setTaskDesc] = useState("");
@@ -1884,13 +1884,13 @@ export function InviteScreen() {
             >
               <TouchableOpacity
                 activeOpacity={0.8}
-                onPress={() => setIdType("pschentrix")}
+                onPress={() => setIdType("username")}
                 style={{
                   flex: 1,
                   paddingVertical: 10,
                   borderRadius: 10,
                   backgroundColor:
-                    idType === "pschentrix" ? colors.primary : "transparent",
+                    idType === "username" ? colors.primary : "transparent",
                   alignItems: "center",
                 }}
               >
@@ -1899,7 +1899,7 @@ export function InviteScreen() {
                     fontFamily: "Inter_600SemiBold",
                     fontSize: 13,
                     color:
-                      idType === "pschentrix"
+                      idType === "username"
                         ? colors.background
                         : colors.muted,
                   }}

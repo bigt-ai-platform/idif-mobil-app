@@ -19,6 +19,7 @@ import {
 } from '@/services/walletReadService';
 import { useIdifState } from '@/hooks/useIdifState';
 import { useAuthStore } from '@/store/authStore';
+import { useWalletStore } from '@/store/walletStore';
 
 const PAGE_SIZE = 20;
 
@@ -26,6 +27,9 @@ export default function WalletScreen() {
   const router = useRouter();
   const state = useIdifState();
   const activeDid = useAuthStore((s) => s.activeDid);
+  const walletAddress = useWalletStore((s) => s.address);
+  const hasWalletFile = useWalletStore((s) => s.hasWallet);
+  const keyCount = useWalletStore((s) => s.keyCount);
 
   const [balances, setBalances] = useState<WalletBalances>({
     availableBig: 12450,
@@ -78,11 +82,34 @@ export default function WalletScreen() {
         />
 
         <Text className="text-center text-stone-500 text-xs mb-3">
-          IDIF doesn't hold your funds.
+          IDIF does not hold your funds.
         </Text>
 
         {/* Minimal Security Status */}
         <WalletLockStatus />
+
+        {/* Wallet file */}
+        <Pressable
+          onPress={() => router.push('/wallet-keys' as never)}
+          className="mb-5 p-4 rounded-2xl bg-surface/60 border border-border/60 active:opacity-85"
+        >
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs font-semibold text-muted uppercase tracking-wider">
+              Wallet File
+            </Text>
+            <Text className="text-xs text-primary font-semibold">Manage</Text>
+          </View>
+          <Text className="mt-2 text-sm text-text font-mono" numberOfLines={1}>
+            {hasWalletFile && walletAddress
+              ? walletAddress
+              : 'No wallet file on this device yet'}
+          </Text>
+          <Text className="mt-1 text-[11px] text-stone-500">
+            {hasWalletFile
+              ? `${keyCount} key${keyCount === 1 ? '' : 's'} · secured by your device PIN / biometrics`
+              : 'Create or import a full wallet file'}
+          </Text>
+        </Pressable>
 
         {/* Quick Action Buttons */}
         <WalletActions onRequestPayment={() => setRequestSheetVisible(true)} />
