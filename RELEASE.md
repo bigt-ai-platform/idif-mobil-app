@@ -43,6 +43,7 @@ export EXPO_PUBLIC_AUTH_URL=https://auth.<host>
 export EXPO_PUBLIC_GATEWAY_URL=https://gateway.<host>
 export EXPO_PUBLIC_INDEXER_URL=https://indexer.<host>
 export EXPO_PUBLIC_FEED_URL=https://feed.<host>
+export EXPO_PUBLIC_IDIF_URL=https://idif.<host>
 export EXPO_PUBLIC_KYC_URL=https://kyc.<host>
 
 ./deploy.apk.sh --no-upload        # build + sign + verify + manifest in ./out
@@ -52,7 +53,8 @@ export EXPO_PUBLIC_KYC_URL=https://kyc.<host>
 Options: `--env=preview|production`, `--aab`, `--arch=arm64-v8a`, `--skip-build`,
 `--no-latest`, `--no-prune`, `--no-upload`, `--region=asia`.
 
-- Version: highest `vX.Y.Z` git tag, else `package.json`; override with
+- Version: highest `vX.Y.Z` git tag, else `package.json` (currently 1.0.4 /
+  versionCode 1000004); override with
   `APP_VERSION` / `APP_VERSION_CODE`. `app.config.js` injects both into the
   Android manifest. The default code is semver → `major*1e6+minor*1e3+patch`.
 - Output: `out/idif-<env>-release-<version>[-<abi>].apk`, a `-latest` alias,

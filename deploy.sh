@@ -60,17 +60,20 @@ load_live_env() {
   [ -f "$file" ] || file="deploy/env/.env.$REGION"
   [ -f "$file" ] || { echo "live env: missing deploy env for $REGION" >&2; return 1; }
 
-  local auth gateway indexer feed kyc dai
+  local auth gateway indexer feed kyc dai idif
   auth="$(sed -n 's/^NEXT_PUBLIC_AUTH_URL=//p' "$file" | head -1)"
   gateway="$(sed -n 's/^NEXT_PUBLIC_GATEWAY_URL=//p' "$file" | head -1)"
   indexer="$(sed -n 's/^NEXT_PUBLIC_INDEXER_URL=//p' "$file" | head -1)"
   feed="$(sed -n 's/^NEXT_PUBLIC_FEED_URL=//p' "$file" | head -1)"
   dai="$(sed -n 's/^NEXT_PUBLIC_DAI_URL=//p' "$file" | head -1)"
+  idif="$(sed -n 's/^NEXT_PUBLIC_IDIF_URL=//p' "$file" | head -1)"
   kyc="$(sed -n 's/^NEXT_PUBLIC_KYC_URL=//p' "$file" | head -1)"
-  [ -n "$kyc" ] || kyc="${auth%/auth}/kyc"
+  [ -n "$idif" ] || idif="${EXPO_PUBLIC_IDIF_URL:-}"
+  [ -n "$kyc" ] || kyc="${EXPO_PUBLIC_KYC_URL:-$idif}"
 
-  [ -n "$auth" ] && [ -n "$gateway" ] && [ -n "$indexer" ] && [ -n "$feed" ] || {
-    echo "live env: $file is missing NEXT_PUBLIC_{AUTH,GATEWAY,INDEXER,FEED}_URL" >&2
+  [ -n "$auth" ] && [ -n "$gateway" ] && [ -n "$indexer" ] && [ -n "$feed" ] && [ -n "$idif" ] || {
+    echo "live env: $file is missing NEXT_PUBLIC_{AUTH,GATEWAY,INDEXER,FEED,IDIF}_URL" >&2
+    echo "    EXPO_PUBLIC_IDIF_URL must point at the production IDIF backend (:8110)." >&2
     return 1
   }
 
@@ -79,9 +82,10 @@ load_live_env() {
   export EXPO_PUBLIC_GATEWAY_URL="$gateway"
   export EXPO_PUBLIC_INDEXER_URL="$indexer"
   export EXPO_PUBLIC_FEED_URL="$feed"
+  export EXPO_PUBLIC_IDIF_URL="$idif"
   export EXPO_PUBLIC_KYC_URL="$kyc"
   [ -n "$dai" ] && export EXPO_PUBLIC_DAI_URL="$dai"
-  echo "live env: $file"
+  echo "live env: $file (idif: $idif)"
 }
 
 # ── S3 credentials (same precedence as deploy.apk.sh) ───────────────────────
@@ -164,8 +168,9 @@ publish_pdf() {
 
 publish_apk() {
   if [ "$DEPLOY_MODE" = "demo" ]; then
-    echo "apk: demo/mock build — exporting ALLOW_MOCK_RELEASE=1"
+    echo "apk: demo/mock build — exporting ALLOW_MOCK_RELEASE=1 on the demo channel"
     export ALLOW_MOCK_RELEASE=1
+    export APP_ENV=demo
   elif ! load_live_env; then
     echo "apk: refusing to build without a live backend (use --demo for a mock build)" >&2
     exit 1

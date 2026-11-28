@@ -1,0 +1,10 @@
+appId: com.idif.app
+---
+# Run only after e2e/android-native.sh enables airplane mode.
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "offline-banner-view"
+    timeout: 60000
+- assertVisible:
+    id: "offline-banner-view"

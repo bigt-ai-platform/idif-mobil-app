@@ -7,18 +7,22 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { WifiOff } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { useT } from '@/hooks/useT';
 
 export function OfflineBanner(): React.JSX.Element | null {
   const { isOffline } = useNetworkStatus();
   const { t } = useT();
+  const insets = useSafeAreaInsets();
 
   if (!isOffline) return null;
 
   return (
     <View
-      className="bg-amber-950/90 border-b border-amber-500/40 px-4 py-2 flex-row items-center justify-center gap-x-2"
+      testID="offline-banner-view"
+      className="bg-amber-950/90 border-b border-amber-500/40 px-4 flex-row items-center justify-center gap-x-2"
+      style={{ paddingTop: insets.top + 8, paddingBottom: 8 }}
       accessibilityRole="alert"
       accessibilityLabel={t('offline.bannerMsg', "You are offline. Ledger anchoring is disabled.")}
     >

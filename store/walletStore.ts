@@ -12,6 +12,7 @@ import { useAuthStore } from '@/store/authStore';
 import { authenticateDevice } from '@/services/deviceAuth';
 import {
   deleteWalletContent,
+  hasWalletContent,
   readWalletContent,
   readWalletPublicInfo,
   writeWalletContent,
@@ -106,14 +107,19 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
     if (get().busy) return get().isUnlocked;
     set({ busy: true, error: null });
     try {
-      const content = await readWalletContent();
-      if (!content) {
+      // Authenticate before decrypting the wallet bytes into memory.
+      if (!(await hasWalletContent())) {
         set({ hasWallet: false, address: null, keyCount: 0, busy: false });
         return false;
       }
       const approved = await authenticateDevice(reason);
       if (!approved) {
         set({ busy: false });
+        return false;
+      }
+      const content = await readWalletContent();
+      if (!content) {
+        set({ hasWallet: false, address: null, keyCount: 0, busy: false });
         return false;
       }
       const file = loadPlainWalletSync(content);

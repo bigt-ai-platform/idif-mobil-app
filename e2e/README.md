@@ -204,22 +204,29 @@ adb install -r android/app/build/outputs/apk/release/app-release.apk
 adb devices
 ```
 
-Then run the whole suite (each journey starts with `native_setup.yaml`, which
-registers a device wallet key in English):
+Then run the whole suite, including a real airplane-mode/reconnect check
+(each journey starts with `native_setup.yaml`, which registers a device wallet
+key in English):
+
+```sh
+./e2e/android-native.sh
+```
+
+Or run only the Maestro journeys:
 
 ```sh
 ./e2e/maestro.sh e2e/maestro
-```
-
-Or run one flow:
-
-```sh
 ./e2e/maestro.sh e2e/maestro/smoke.yaml
 ```
 
 `EXPO_PUBLIC_E2E=1` also unlocks the wallet after registration so signing
 journeys do not need an OS biometric prompt. Do not ship that flag in
 production builds.
+
+Native coverage note: `publish_idea`, `grant_license` and `apply_and_log_hours`
+verify that their current screens and seeded records open. They are navigation
+smokes, not full create/license/worklog mutations; use the web live suite or a
+manual release check for those operations.
 
 `e2e/maestro/smoke.yaml` is a fresh-install onboarding smoke. The existing
 flows under `.maestro/` and `e2e/maestro/` predate some screen changes; update

@@ -51,6 +51,30 @@ check('ESCROW_ENABLED is false', !isEscrow, isEscrow ? 'ESCROW_ENABLED is true' 
 check("PLAN_PURCHASE_MODE is 'none'", planMode === 'none', `PLAN_PURCHASE_MODE is '${planMode}'`);
 check('E2E test hooks are disabled', !e2eEnabled, e2eEnabled ? 'EXPO_PUBLIC_E2E=1' : 'OK');
 
+if (isLiveMode) {
+  const required = [
+    'EXPO_PUBLIC_AUTH_URL',
+    'EXPO_PUBLIC_GATEWAY_URL',
+    'EXPO_PUBLIC_INDEXER_URL',
+    'EXPO_PUBLIC_FEED_URL',
+    'EXPO_PUBLIC_IDIF_URL',
+    'EXPO_PUBLIC_KYC_URL',
+  ];
+  const bad = required.filter((name) => {
+    const value = (process.env[name] ?? '').trim();
+    return (
+      !value ||
+      !value.startsWith('https://') ||
+      /localhost|127\.0\.0\.1|10\.0\.2\.2|example\.com/i.test(value)
+    );
+  });
+  check(
+    'Live EXPO_PUBLIC_* URLs are production HTTPS',
+    bad.length === 0,
+    bad.length === 0 ? 'OK' : `Invalid/unset: ${bad.join(', ')}`,
+  );
+}
+
 // 2. Legal URLs Audit
 const legalUrlsMatch = configFile.match(/export const LEGAL_URLS\s*=\s*({[\s\S]*?})\s*as const/);
 if (legalUrlsMatch) {

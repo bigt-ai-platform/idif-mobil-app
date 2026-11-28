@@ -89,16 +89,44 @@ fi
 [ "$APP_VERSION_CODE" -gt 0 ] 2>/dev/null || { echo "APP_VERSION_CODE must be a positive integer" >&2; exit 1; }
 
 if [ "$BUILD_TYPE" = "release" ] || [ "$BUILD_TYPE" = "aab" ]; then
+  if [ "${EXPO_PUBLIC_E2E:-0}" = "1" ]; then
+    echo "refusing to publish a release with EXPO_PUBLIC_E2E=1 (test hooks enabled)." >&2
+    exit 1
+  fi
   if [ "${EXPO_PUBLIC_BACKEND_MODE:-}" != "live" ] && [ "${ALLOW_MOCK_RELEASE:-0}" != "1" ]; then
     echo "refusing to build a release in mock mode." >&2
-    echo "    export EXPO_PUBLIC_BACKEND_MODE=live and the five EXPO_PUBLIC_*_URL values," >&2
-    echo "    or set ALLOW_MOCK_RELEASE=1 for a demo build." >&2
+    echo "    export EXPO_PUBLIC_BACKEND_MODE=live and the EXPO_PUBLIC_*_URL values," >&2
+    echo "    or use ./deploy.sh --demo for the separate demo channel." >&2
+    exit 1
+  fi
+  if [ "${ALLOW_MOCK_RELEASE:-0}" = "1" ] && [ "$APP_ENV" = "production" ]; then
+    echo "refusing to publish a mock/demo build on the production channel." >&2
+    echo "    use --env=demo (or ./deploy.sh --demo)." >&2
     exit 1
   fi
   if [ "${EXPO_PUBLIC_BACKEND_MODE:-}" = "live" ]; then
-    for var in EXPO_PUBLIC_AUTH_URL EXPO_PUBLIC_GATEWAY_URL EXPO_PUBLIC_INDEXER_URL EXPO_PUBLIC_FEED_URL; do
-      [ -n "${!var:-}" ] || echo "warning: $var is unset — the APK will fall back to a loopback URL" >&2
+    [ -n "${EXPO_PUBLIC_KYC_URL:-}" ] || export EXPO_PUBLIC_KYC_URL="${EXPO_PUBLIC_IDIF_URL:-}"
+    for var in EXPO_PUBLIC_AUTH_URL EXPO_PUBLIC_GATEWAY_URL EXPO_PUBLIC_INDEXER_URL EXPO_PUBLIC_FEED_URL EXPO_PUBLIC_IDIF_URL EXPO_PUBLIC_KYC_URL; do
+      value="${!var:-}"
+      if [ -z "$value" ]; then
+        echo "refusing to publish: $var is unset (the APK would fall back to a loopback URL)." >&2
+        exit 1
+      fi
+      case "$value" in
+        https://*) ;;
+        *) echo "refusing to publish: $var must be https:// (got $value)." >&2; exit 1 ;;
+      esac
+      case "$value" in
+        *localhost*|*127.0.0.1*|*10.0.2.2*|*example.com*)
+          echo "refusing to publish: $var points at a local/placeholder host ($value)." >&2
+          exit 1
+          ;;
+      esac
     done
+    EXPO_PUBLIC_BACKEND_MODE=live node --experimental-strip-types scripts/release-check.ts || {
+      echo "release audit failed; fix the highlighted issues before publishing." >&2
+      exit 1
+    }
   fi
 fi
 

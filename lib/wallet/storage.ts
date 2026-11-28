@@ -55,6 +55,11 @@ async function getDeviceKey(): Promise<Uint8Array> {
   return key;
 }
 
+/** True when encrypted wallet bytes exist; does not decrypt or prompt. */
+export async function hasWalletContent(): Promise<boolean> {
+  return (await AsyncStorage.getItem(WALLET_CIPHERTEXT_KEY)) !== null;
+}
+
 export async function readWalletContent(): Promise<string | null> {
   const raw = await AsyncStorage.getItem(WALLET_CIPHERTEXT_KEY);
   if (!raw) return null;

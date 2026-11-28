@@ -10,12 +10,10 @@ import { useSettingsStore } from '@/store/settingsStore';
 export async function authenticateDevice(reason: string): Promise<boolean> {
   if (!useSettingsStore.getState().smartIdEnabled) return true;
 
-  const [hasHardware, enrolled] = await Promise.all([
-    LocalAuthentication.hasHardwareAsync(),
-    LocalAuthentication.isEnrolledAsync(),
-  ]);
-  // No credential configured on this device: do not lock the user out.
-  if (!hasHardware || !enrolled) return true;
+  // Fall back to the device PIN/pattern when biometrics are absent. Only a
+  // device with no secure lock screen may skip the prompt.
+  const level = await LocalAuthentication.getEnrolledLevelAsync();
+  if (level === LocalAuthentication.SecurityLevel.NONE) return true;
 
   const result = await LocalAuthentication.authenticateAsync({
     promptMessage: reason,

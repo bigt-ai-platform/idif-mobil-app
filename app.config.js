@@ -26,10 +26,23 @@ module.exports = ({ config } = {}) => {
   // allowed for internal distribution and local development only.
   const backendMode = (process.env.EXPO_PUBLIC_BACKEND_MODE ?? 'mock').toLowerCase();
   const isLive = ['live', 'backend', 'real'].includes(backendMode);
-  if (process.env.EAS_BUILD_PROFILE === 'production' && !isLive) {
+  const productionChannel =
+    process.env.EAS_BUILD_PROFILE === 'production' ||
+    process.env.EXPO_PUBLIC_APP_ENV === 'production';
+  if (productionChannel && !isLive) {
     throw new Error(
       `Production builds require EXPO_PUBLIC_BACKEND_MODE=live (got '${backendMode}').`,
     );
+  }
+  if (productionChannel && process.env.EXPO_PUBLIC_E2E === '1') {
+    throw new Error('Production builds must not set EXPO_PUBLIC_E2E=1.');
+  }
+  if (
+    productionChannel &&
+    process.env.EXPO_PUBLIC_BACKEND_MODE !== 'live' &&
+    process.env.ALLOW_MOCK_RELEASE === '1'
+  ) {
+    throw new Error('Mock/demo builds must use a non-production channel.');
   }
 
   return {
