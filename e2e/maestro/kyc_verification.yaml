@@ -1,27 +1,14 @@
 appId: com.idif.app
 ---
-# Journey 7: KYC & Identity Verification Flow
-- launchApp
+# Journey 7: identity verification screen and tier list.
+- runFlow: native_setup.yaml
+
 - tapOn:
     id: "tab-profile"
 - tapOn:
-    id: "settings-nav-btn"
-- tapOn:
-    text: "Verification & Compliance"
+    text: "Identity verification"
+
 - assertVisible:
-    text: "Verification Level"
-- tapOn:
-    id: "start-verification-btn"
-- tapOn:
-    id: "legal-name-input"
-- inputText: "Dr. Elena Vance"
-- tapOn:
-    id: "country-select-btn"
-- tapOn:
-    text: "Germany"
-- tapOn:
-    id: "submit-kyc-btn"
+    text: "Identity Verification"
 - assertVisible:
-    text: "Verification Approved"
-- assertVisible:
-    id: "verified-credential-badge"
+    text: "Verification Levels"

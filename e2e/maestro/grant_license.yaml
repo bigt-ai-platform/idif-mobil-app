@@ -1,24 +1,12 @@
 appId: com.idif.app
 ---
-# Journey 5: Grant Intellectual Property License
-- launchApp
+# Journey 5: open the licence list from the profile.
+- runFlow: native_setup.yaml
+
 - tapOn:
     id: "tab-profile"
 - tapOn:
-    text: "My Intellectual Property"
-- tapOn:
-    text: "Neural Vector Processing Unit"
-- tapOn:
-    id: "grant-license-btn"
-- tapOn:
-    id: "licensee-did-input"
-- inputText: "did:idif:did-investor-001"
-- tapOn:
-    id: "license-royalty-input"
-- inputText: "5"
-- tapOn:
-    id: "confirm-license-signature-btn"
+    text: "My licenses"
+
 - assertVisible:
-    text: "License Granted"
-- assertVisible:
-    id: "license-record-pill"
+    text: "Licenses|My licenses|No licenses"

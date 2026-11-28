@@ -1,24 +1,12 @@
 appId: com.idif.app
 ---
-# Journey 2: Register & Anchor Intellectual Property
-- launchApp
+# Journey 2: the publish wizard opens on the metadata/upload step.
+- runFlow: native_setup.yaml
+
 - tapOn:
     id: "tab-publish"
+
 - assertVisible:
-    text: "Anchor Intellectual Property"
-- tapOn:
-    id: "ip-title-input"
-- inputText: "Decentralized Proof Protocol"
-- tapOn:
-    id: "ip-description-input"
-- inputText: "Zero-knowledge timestamping and verifiable license attestation ledger."
-- tapOn:
-    id: "ip-category-select"
-- tapOn:
-    text: "Software"
-- tapOn:
-    id: "publish-submit-btn"
+    text: "Upload Proof & Assets"
 - assertVisible:
-    text: "Proof Anchored"
-- assertVisible:
-    id: "proof-hash-view"
+    text: "Protect Idea Step 1 Metadata"

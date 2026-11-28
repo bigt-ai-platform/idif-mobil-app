@@ -30,6 +30,7 @@ import { useT } from "@/hooks/useT";
 import { walletService } from "../../../../services/walletService";
 import { chainService } from "../../../../services/chainService";
 import { verifyPlanPayment } from "../../../../services/backend/api";
+import { isBackendLive } from "../../../../services/backend/config";
 import { buildPaymentRequestJson } from "@/lib/paymentRequest";
 import { ProjectedPaymentRequest } from "../../../../domain/projectors";
 import { Icon } from "../../../../components/ui/Icon";
@@ -134,7 +135,13 @@ export default function BillingScreen() {
     if (process.env.EXPO_PUBLIC_E2E !== '1') return;
     try {
       const txRef = `DEMO-${Date.now().toString(36)}`;
-      await verifyPlanPayment({ txRef, planId: 'Freelancer', amount: Math.round(PLANS.Freelancer.priceMonthly / USD_PER_BIG) });
+      if (isBackendLive) {
+        await verifyPlanPayment({
+          txRef,
+          planId: 'Freelancer',
+          amount: Math.round(PLANS.Freelancer.priceMonthly / USD_PER_BIG),
+        });
+      }
       await chainService.anchor('subscription', {
         subscriber: activeDid,
         tier: 'Freelancer',

@@ -1,18 +1,17 @@
 appId: com.idif.app
 ---
-# Journey 1: Sign in and land on Home dashboard
-- launchApp
-- assertVisible:
-    text: "IDIF"
-- tapOn:
-    id: "auth-id-input"
-- inputText: "neelesh"
-- tapOn:
-    id: "auth-password-input"
-- inputText: "Idif@2026"
-- tapOn:
-    id: "auth-submit-btn"
+# Journey 1: register a wallet key, land on Home and switch tabs.
+- runFlow: native_setup.yaml
+
 - assertVisible:
     text: "Dashboard"
+
+- tapOn:
+    id: "tab-projects"
 - assertVisible:
-    text: "Active Proofs"
+    text: "Projects"
+
+- tapOn:
+    id: "tab-index"
+- assertVisible:
+    text: "Dashboard"

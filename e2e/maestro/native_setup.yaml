@@ -1,0 +1,67 @@
+appId: com.idif.app
+---
+# Shared native setup: fresh install → English → wallet-key registration → tabs.
+# Every journey flow starts with this so the suite is independent of device state.
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 30000
+
+- tapOn:
+    text: "Skip"
+
+# The device may be German; switch the app to English before asserting labels.
+- tapOn:
+    text: "Switch language.*"
+
+- tapOn:
+    text: "English"
+
+- extendedWaitUntil:
+    visible: "Create Account|Konto erstellen"
+    timeout: 30000
+
+- tapOn:
+    text: "Create Account|Konto erstellen"
+
+- extendedWaitUntil:
+    visible: "Full Name"
+    timeout: 30000
+
+# The registration form already has valid defaults; only consent is required.
+- tapOn:
+    text: "I am 18 years of age or older"
+
+- tapOn:
+    text: "I agree to the Terms of Service and Privacy Policy"
+
+- tapOn:
+    id: "register-next-btn"
+
+- extendedWaitUntil:
+    visible: "Create wallet key"
+    timeout: 30000
+
+- tapOn:
+    text: "Create wallet key"
+
+- extendedWaitUntil:
+    visible: "Continue to confirmation"
+    timeout: 30000
+
+- tapOn:
+    text: "Continue to confirmation"
+
+- extendedWaitUntil:
+    visible: "Complete & open IDIF"
+    timeout: 30000
+
+- tapOn:
+    text: "Complete & open IDIF"
+
+- extendedWaitUntil:
+    visible:
+      id: "tab-index"
+    timeout: 60000

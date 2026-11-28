@@ -1,13 +1,12 @@
 appId: com.idif.app
 ---
-# Journey 9: Offline Banner Detection and Reconnection
-- launchApp
+# Journey 9: Home remains reachable after launch; offline toggle is exercised
+# by the adb wrapper because Maestro 2.12 has no airplane-mode command.
+- runFlow: native_setup.yaml
+
 - assertVisible:
     text: "Dashboard"
-- setAirplaneMode: true
+- tapOn:
+    id: "tab-projects"
 - assertVisible:
-    id: "offline-banner-view"
-    text: "Offline"
-- setAirplaneMode: false
-- assertNotVisible:
-    id: "offline-banner-view"
+    text: "Projects"

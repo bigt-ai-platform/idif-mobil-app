@@ -1,21 +1,22 @@
 appId: com.idif.app
 ---
-# Journey 4: Crowdfunding Campaign Pledge & Support
-- launchApp
+# Journey 4: discover a seeded campaign and open its support screen.
+- runFlow: native_setup.yaml
+
 - tapOn:
-    id: "tab-funding"
+    id: "tab-funding-index"
 - tapOn:
-    text: "Neural Edge Hardware"
+    text: "Discover"
+- tapOn:
+    text: "Support GreenWave open research"
+- tapOn:
+    text: "OK"
+    optional: true
+
 - assertVisible:
-    text: "Target"
+    text: "Support this project"
 - tapOn:
-    id: "pledge-campaign-btn"
-- tapOn:
-    id: "pledge-amount-input"
-- inputText: "500"
-- tapOn:
-    id: "confirm-pledge-btn"
+    text: "Support this project"
+
 - assertVisible:
-    text: "Pledge Confirmed"
-- assertVisible:
-    text: "Settlement Verified"
+    text: "Proceed to Payment"

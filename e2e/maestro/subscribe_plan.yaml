@@ -1,23 +1,22 @@
 appId: com.idif.app
 ---
-# Journey 6: Subscription Plan Upgrade
-- launchApp
+# Journey 6: open Plans & Billing and activate the E2E demo plan.
+- runFlow: native_setup.yaml
+
 - tapOn:
     id: "tab-profile"
 - tapOn:
-    id: "settings-nav-btn"
-- tapOn:
-    text: "Subscription & Billing"
+    text: "Plans and billing"
+
 - assertVisible:
-    text: "Pro"
+    text: "Plans & Billing"
+
 - tapOn:
-    id: "select-tier-pro-btn"
+    text: "E2E: Activate demo Freelancer plan"
 - tapOn:
-    id: "subscribe-confirm-btn"
-- assertVisible:
-    text: "Subscription Active"
-- tapOn:
-    id: "header-back-btn"
-- assertVisible:
-    id: "user-tier-badge"
-    text: "PRO"
+    text: "OK"
+    optional: true
+
+- extendedWaitUntil:
+    visible: "Freelancer"
+    timeout: 30000

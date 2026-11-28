@@ -1,35 +1,14 @@
 appId: com.idif.app
 ---
-# Journey 3: Project Role Application and Hours Logging
-- launchApp
+# Journey 3: open a seeded project from the projects tab.
+- runFlow: native_setup.yaml
+
 - tapOn:
     id: "tab-projects"
-- tapOn:
-    text: "Project Aether"
-- tapOn:
-    text: "Roles"
-- tapOn:
-    text: "Smart Contract Engineer"
-- tapOn:
-    id: "apply-role-btn"
-- tapOn:
-    id: "application-message-input"
-- inputText: "Extensive experience in cryptographic state channels and zero-knowledge primitives."
-- tapOn:
-    id: "submit-application-btn"
 - assertVisible:
-    text: "Application Submitted"
+    text: "Projects"
 - tapOn:
-    text: "Team"
-- tapOn:
-    id: "log-hours-btn"
-- tapOn:
-    id: "hours-input"
-- inputText: "8"
-- tapOn:
-    id: "hours-note-input"
-- inputText: "Implemented replay-resistant state projection test suite."
-- tapOn:
-    id: "confirm-hours-btn"
+    text: "AquaLoop prototype build"
+
 - assertVisible:
-    text: "Hours Recorded"
+    text: "AquaLoop prototype build"

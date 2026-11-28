@@ -60,6 +60,10 @@ export const useAuthStore = create<AuthState>()(
           // to it so every projection is scoped to the signed-in account.
           activeDid: user.id.startsWith('did:') ? user.id : state.activeDid,
           personaName: user.id.startsWith('did:') ? user.name : state.personaName,
+          // Native E2E builds skip the OS credential prompt so the suite can
+          // exercise signing flows without a device PIN.
+          walletLocked:
+            process.env.EXPO_PUBLIC_E2E === '1' ? false : state.walletLocked,
         })),
       clearAuth: () =>
         set({ user: null, session: null, isAuthenticated: false, walletLocked: true }),

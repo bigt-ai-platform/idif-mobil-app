@@ -190,13 +190,36 @@ BUILD_TYPE=release ABI_SPLIT=arm64-v8a ./e2e/docker-build-apk.sh
 
 Output: `e2e/out/idif-<debug|release>[-abi].apk`.
 
-## Native E2E (Maestro)
+## Native E2E (Maestro, adb)
+
+Native flows need a **mock/E2E build** so seeded projects, campaigns and the
+E2E billing hook are available. Build and install it on an attached device:
 
 ```sh
-# install the APK on an emulator/device first
-./e2e/maestro.sh
-./e2e/maestro.sh e2e/maestro/registration-consent.yaml
+ANDROID_HOME="$HOME/android-sdk" ANDROID_SDK_ROOT="$HOME/android-sdk" \
+EXPO_PUBLIC_BACKEND_MODE=mock EXPO_PUBLIC_E2E=1 \
+./android/gradlew -p android assembleRelease
+
+adb install -r android/app/build/outputs/apk/release/app-release.apk
+adb devices
 ```
+
+Then run the whole suite (each journey starts with `native_setup.yaml`, which
+registers a device wallet key in English):
+
+```sh
+./e2e/maestro.sh e2e/maestro
+```
+
+Or run one flow:
+
+```sh
+./e2e/maestro.sh e2e/maestro/smoke.yaml
+```
+
+`EXPO_PUBLIC_E2E=1` also unlocks the wallet after registration so signing
+journeys do not need an OS biometric prompt. Do not ship that flag in
+production builds.
 
 `e2e/maestro/smoke.yaml` is a fresh-install onboarding smoke. The existing
 flows under `.maestro/` and `e2e/maestro/` predate some screen changes; update

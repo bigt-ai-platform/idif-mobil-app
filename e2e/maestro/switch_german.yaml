@@ -1,30 +1,24 @@
 appId: com.idif.app
 ---
-# Journey 8: Language Switch to German and Translation Verification
-- launchApp
+# Journey 8: switch the auth screen to German and back to English.
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 30000
 - tapOn:
-    id: "tab-profile"
+    text: "Skip"
+
 - tapOn:
-    id: "settings-nav-btn"
+    text: "Switch language.*"
 - tapOn:
-    text: "Preferences"
-- tapOn:
-    id: "language-selector-de"
+    text: "Deutsch"
 - assertVisible:
-    text: "Sprache"
+    text: "Bei IDIF anmelden"
+
 - tapOn:
-    id: "tab-home"
-- assertVisible:
-    text: "Übersicht"
+    text: "Sprache wechseln.*|Switch language.*"
 - tapOn:
-    id: "tab-projects"
+    text: "English"
 - assertVisible:
-    text: "Projekte"
-- tapOn:
-    id: "tab-funding"
-- assertVisible:
-    text: "Finanzierung"
-- tapOn:
-    id: "tab-publish"
-- assertVisible:
-    text: "Veröffentlichen"
+    text: "Create Account"
