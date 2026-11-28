@@ -176,7 +176,10 @@ builds still require the live backend URLs to be complete.
 - `deploy/region.conf` holds the region VMs, SSH users/keys, hostnames and host
   ports (web `8085`, API `8110`, L1 proxy `8086`). Point DNS at the matching VM
   before deploying; the apex `idif.bigt.ai` is served by `APEX_REGION`
-  (europa by default).
+  (europa by default). `./deploy/dns.sh` creates the explicit Cloudflare A
+  records for `idif.bigt.ai`, `www.idif.bigt.ai` and `eu.idif.bigt.ai` from the
+  home `~/.cloudflared/token.sh` credentials; `--all-regions` also sets the
+  asia/usa records.
 - `deploy/compose.prod.yml` runs the nginx web container on
   `127.0.0.1:8085` and `idif-backend` on the host network at `:8110`. Caddy on
   the host terminates TLS and routes `/api/*`, `/l1/*` and the SPA. Nothing is
