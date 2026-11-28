@@ -13,8 +13,8 @@ appId: com.idif.app
     text: "Skip"
 
 - extendedWaitUntil:
-    visible: "Create Account"
+    visible: "Create Account|Konto erstellen"
     timeout: 30000
 
 - assertVisible:
-    text: "Create Account"
+    text: "Create Account|Konto erstellen"
