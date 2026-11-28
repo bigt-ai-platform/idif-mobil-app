@@ -17,6 +17,7 @@
 # PDF: out/idif-demo-guide.pdf -> s3://apps/idif/docs/demo/idif.pdf
 # APK: delegates to ./deploy.apk.sh (same flags and environment).
 # Web: ./deploy/web.sh (static Expo export → nginx image → region Caddy).
+# Both: ./deployall.sh (web release + signed APK from the same tag).
 #
 # The guide PDF is generated from IDIF_DEMO.md with:
 #   cd ../dai && npx tsx scripts/docs-pdf.mts \

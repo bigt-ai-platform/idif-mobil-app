@@ -122,6 +122,25 @@ Options: `--env=preview|production`, `--aab`, `--arch=arm64-v8a`, `--skip-build`
   the build instead of shipping a broken bundle.
 - The release APK embeds the JS bundle — no Metro server is needed.
 
+## Full release (web + APK)
+
+`./deployall.sh` is the one-command release train:
+
+```sh
+./deployall.sh                 # next patch tag → web+API images/tag → signed APK
+./deployall.sh --commit        # commit the working tree first
+./deployall.sh --tag=1.0.7     # explicit version
+./deployall.sh --web-only      # web release only
+./deployall.sh --apk-only      # APK only
+./deployall.sh --dry-run       # print the web plan; no build/upload
+```
+
+It creates the same `v<version>` tag used by both steps, pushes the web/API
+images and git tag, deploys europa, then builds and uploads the Android APK with
+`APP_VERSION` set to that tag. `EXPO_PUBLIC_IDIF_URL` and
+`EXPO_PUBLIC_L1_ORDER_URL` default to `https://idif.bigt.ai/api` and
+`https://idif.bigt.ai/l1` for the APK.
+
 ## Web deployment (wallet-style)
 
 The app is a normal Expo Router/React Native Web app: the same screens, wallet
