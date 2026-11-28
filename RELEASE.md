@@ -132,18 +132,22 @@ package an nginx image and an `idif-backend` image, then deploy both to a region
 VM behind Caddy.
 
 ```sh
-# Build locally, push :v<version> + :latest to GHCR, deploy europa.
-./deploy/web.sh
+# Commit, tag v<version>, build locally, push images + git tag, deploy europa.
+./deploy/web.sh --commit --tag=1.0.5
 
 # The same images are pushed to:
 #   ghcr.io/bigt-ai-platform/idif-web:v<version> + :latest
 #   ghcr.io/bigt-ai-platform/idif-api:v<version> + :latest
+# and the annotated git tag v<version> is pushed to origin.
 
 # Build locally without a registry, then deploy the saved image tars.
 ./deploy/web.sh --no-push
 
 # Push from an uncommitted tree (local/demo release).
 ./deploy/web.sh --allow-dirty
+
+# Create the tag but keep it local.
+./deploy/web.sh --no-git-push
 
 # Split the steps if needed.
 ./deploy/tag.sh --region=europa --no-push
