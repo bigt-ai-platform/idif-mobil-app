@@ -29,6 +29,7 @@ export default function WalletScreen() {
   const activeDid = useAuthStore((s) => s.activeDid);
   const walletAddress = useWalletStore((s) => s.address);
   const hasWalletFile = useWalletStore((s) => s.hasWallet);
+  const passwordProtected = useWalletStore((s) => s.passwordProtected);
   const keyCount = useWalletStore((s) => s.keyCount);
   const unlockedWallet = useWalletStore((s) => s.wallet);
 
@@ -108,7 +109,7 @@ export default function WalletScreen() {
           </Text>
           <Text className="mt-1 text-[11px] text-stone-500">
             {hasWalletFile
-              ? `${keyCount} key${keyCount === 1 ? '' : 's'} · secured by your device PIN / biometrics`
+              ? `${keyCount} key${keyCount === 1 ? '' : 's'} · ${passwordProtected ? 'password-protected' : 'secured by your device PIN / biometrics'}`
               : 'Create or import a full wallet file'}
           </Text>
         </Pressable>

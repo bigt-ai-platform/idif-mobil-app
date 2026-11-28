@@ -1,6 +1,10 @@
 import path from 'node:path';
 import { chromium, expect, type Page } from '@playwright/test';
 
+export const E2E_WALLET_PASSWORD =
+  process.env.E2E_WALLET_PASSWORD ?? 'idif-e2e-password';
+
+
 /** Base URL shared by global setup and tests. */
 export function appUrl(): string {
   return (
@@ -75,6 +79,8 @@ export async function registerAccount(page: Page): Promise<void> {
 /** Create the local dual-key wallet file used for signing. */
 export async function createWalletFile(page: Page): Promise<void> {
   await page.goto('/wallet-keys');
+  await page.getByPlaceholder('At least 6 characters').fill(E2E_WALLET_PASSWORD);
+  await page.getByPlaceholder('Confirm wallet password').fill(E2E_WALLET_PASSWORD);
   await page.getByText('Create wallet', { exact: true }).click();
   await expect(page.getByText('Wallet unlocked')).toBeVisible({
     timeout: 30_000,
@@ -83,12 +89,13 @@ export async function createWalletFile(page: Page): Promise<void> {
 
 /**
  * Hydration locks the wallet file on every new page load. Unlock it through
- * the real UI (web has no biometrics, so the device gate is a no-op).
+ * the real UI with the E2E wallet password.
  */
 export async function unlockWallet(page: Page, returnTo?: string): Promise<void> {
   const query = returnTo ? `?returnTo=${encodeURIComponent(returnTo)}` : '';
   await page.goto(`/wallet-locked${query}`);
-  await page.getByText('Unlock with device', { exact: true }).click();
+  await page.getByPlaceholder('Wallet password').fill(E2E_WALLET_PASSWORD);
+  await page.getByText('Unlock with password', { exact: true }).click();
   if (returnTo) {
     const target = new URL(returnTo, 'http://localhost');
     await page.waitForURL(

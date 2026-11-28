@@ -4,15 +4,22 @@
  * A wallet file is plain JSON with one or more keys:
  *   { "keys": [{ address, pubkey, privateKey, keyType, network, role }] }
  *
- * There is deliberately no wallet/master password in this app. The file is
- * persisted locally and only loaded into memory after the device credential
- * (PIN / fingerprint / face) succeeds. See store/walletStore.ts.
+ * A wallet can optionally be protected by a master password. The password
+ * derives a scrypt key and the file becomes the same encrypted layout as
+ * ../wallet ({ salt, iv, data, N, r, p }); this is what export/import use.
+ * The at-rest copy in app storage is additionally sealed with the device key
+ * (see lib/wallet/storage.ts). Without a password, access on native is gated
+ * by the device credential only; the web build requires a password.
  */
 import '@/lib/polyfills/crypto';
 
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
+
+import * as Crypto from 'expo-crypto';
+import { cbc } from '@noble/ciphers/aes.js';
+import { scryptAsync } from '@noble/hashes/scrypt.js';
 
 import { PQKey } from 'bigt-ai-ts/dist/net/bigt-ai/crypto/pq/PQKey';
 import { ECKey } from 'bigt-ai-ts/dist/net/bigt-ai/core/ECKey';
@@ -164,6 +171,109 @@ export function serializeWalletFile(walletFile: WalletFile): string {
   );
 }
 
+/** True for the scrypt password-protected file layout from ../wallet. */
+export function isPasswordProtectedWallet(content: string): boolean {
+  try {
+    const root = JSON.parse(content) as {
+      salt?: unknown;
+      iv?: unknown;
+      data?: unknown;
+      N?: unknown;
+      r?: unknown;
+      p?: unknown;
+    };
+    return (
+      typeof root.salt === 'string' &&
+      typeof root.iv === 'string' &&
+      typeof root.data === 'string' &&
+      typeof root.N === 'number' &&
+      typeof root.r === 'number' &&
+      typeof root.p === 'number'
+    );
+  } catch {
+    return false;
+  }
+}
+
+const SCRYPT_N = 16384;
+const SCRYPT_R = 8;
+const SCRYPT_P = 1;
+const SCRYPT_KEY_LEN = 32;
+const SCRYPT_SALT_LEN = 8;
+const AES_IV_LEN = 16;
+
+async function passwordKey(password: string, salt: Uint8Array): Promise<Uint8Array> {
+  return scryptAsync(new TextEncoder().encode(password), salt, {
+    N: SCRYPT_N,
+    r: SCRYPT_R,
+    p: SCRYPT_P,
+    dkLen: SCRYPT_KEY_LEN,
+  });
+}
+
+/** Encrypt a wallet file with a master password (scrypt + AES-CBC). */
+export async function encryptWalletFile(
+  walletFile: WalletFile,
+  password: string,
+): Promise<string> {
+  if (!password) throw new Error('Wallet password is required.');
+  const raw = serializeWalletFile(walletFile);
+  const salt = Crypto.getRandomBytes(SCRYPT_SALT_LEN);
+  const iv = Crypto.getRandomBytes(AES_IV_LEN);
+  const key = await passwordKey(password, salt);
+  const data = cbc(key, iv).encrypt(new TextEncoder().encode(raw));
+  return JSON.stringify(
+    {
+      salt: Utils.HEX.encode(salt),
+      iv: Utils.HEX.encode(iv),
+      data: Utils.HEX.encode(data),
+      N: SCRYPT_N,
+      r: SCRYPT_R,
+      p: SCRYPT_P,
+    },
+    null,
+    2,
+  );
+}
+
+/** Decrypt a password-protected wallet file. */
+export async function decryptWalletFile(
+  content: string,
+  password: string,
+): Promise<WalletFile> {
+  if (!password) throw new Error('Wallet password is required.');
+  const encrypted = JSON.parse(content) as {
+    salt: string;
+    iv: string;
+    data: string;
+    N: number;
+    r: number;
+    p: number;
+  };
+  const salt = Utils.HEX.decode(encrypted.salt);
+  const key = await scryptAsync(new TextEncoder().encode(password), salt, {
+    N: encrypted.N,
+    r: encrypted.r,
+    p: encrypted.p,
+    dkLen: SCRYPT_KEY_LEN,
+  });
+  const plain = cbc(key, Utils.HEX.decode(encrypted.iv)).decrypt(
+    Utils.HEX.decode(encrypted.data),
+  );
+  return loadPlainWalletSync(new TextDecoder().decode(plain));
+}
+
+/** Load either a plain or password-protected wallet file. */
+export async function loadWalletFile(
+  content: string,
+  password?: string,
+): Promise<WalletFile> {
+  if (isPasswordProtectedWallet(content)) {
+    return decryptWalletFile(content, password ?? '');
+  }
+  return loadPlainWalletSync(content);
+}
+
 /** Rebuild a stored key (EC or PQ) from its serialized form. */
 function keyFromData(keyData: {
   privateKey: string;
@@ -197,8 +307,8 @@ function keyFromData(keyData: {
 }
 
 /**
- * Load a plain wallet JSON. Password-protected files from the legacy wallet
- * app are rejected: this app has no master vault password.
+ * Load a plain wallet JSON. Password-protected files must go through
+ * `loadWalletFile`/`decryptWalletFile` with their password.
  */
 export function loadPlainWalletSync(content: string): WalletFile {
   const parsedRoot = JSON.parse(content) as SerializedWallet & {
@@ -206,9 +316,7 @@ export function loadPlainWalletSync(content: string): WalletFile {
     data?: unknown;
   };
   if (parsedRoot.salt !== undefined || parsedRoot.data !== undefined) {
-    throw new Error(
-      'This wallet file is password-protected. Export an unencrypted wallet file from the wallet app first.',
-    );
+    throw new Error('This wallet file is password-protected. Enter its password to load it.');
   }
   if (!parsedRoot.keys?.length) {
     throw new Error('This file does not contain any wallet keys.');

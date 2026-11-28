@@ -2,13 +2,15 @@
  * Full wallet-file key management.
  *
  * Create a dual-key wallet (PQ + EC), import a PQ/EC private key, load or
- * export a wallet file, and lock/unlock with the device credential. There is
- * no wallet password: the OS PIN / biometric is the gate.
+ * export a wallet file, and lock/unlock with a password or the device
+ * credential. The password scrypt-encrypts the wallet file and is required on
+ * web; on native it is optional.
  */
 import React, { useState } from 'react';
 import {
   Alert,
   ActivityIndicator,
+  Platform,
   ScrollView,
   StatusBar,
   Text,
@@ -32,6 +34,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/hooks/useToast';
 import { useWalletStore } from '@/store/walletStore';
 import {
+  isPasswordProtectedWallet,
   readWalletFile,
   saveWalletFileToDevice,
 } from '@/services/walletFileService';
@@ -47,6 +50,7 @@ export default function WalletKeysScreen(): React.JSX.Element {
     hasWallet,
     address,
     keyCount,
+    passwordProtected,
     isUnlocked,
     wallet,
     busy,
@@ -56,6 +60,7 @@ export default function WalletKeysScreen(): React.JSX.Element {
     importKey,
     loadFromContent,
     exportContent,
+    setPassword,
     addMissingKey,
     remove,
     clearError,
@@ -63,6 +68,15 @@ export default function WalletKeysScreen(): React.JSX.Element {
 
   const [importKind, setImportKind] = useState<ImportKind | null>(null);
   const [keyInput, setKeyInput] = useState('');
+  const [password, setCreatePassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [unlockPassword, setUnlockPassword] = useState('');
+  const [loadPassword, setLoadPassword] = useState('');
+  const [pendingLoad, setPendingLoad] = useState<string | null>(null);
+  const [showSetPassword, setShowSetPassword] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const web = Platform.OS === 'web';
 
   const keys = wallet ? allKeys(wallet) : [];
 
@@ -71,17 +85,40 @@ export default function WalletKeysScreen(): React.JSX.Element {
   }
 
   async function handleCreate() {
-    await createNew();
+    if (!password && web) {
+      Alert.alert('Wallet', 'A wallet password is required on web.');
+      return;
+    }
+    if (password) {
+      if (password.length < 6) {
+        Alert.alert('Wallet', 'Use a wallet password with at least 6 characters.');
+        return;
+      }
+      if (password !== confirmPassword) {
+        Alert.alert('Wallet', 'The wallet passwords do not match.');
+        return;
+      }
+    }
+    await createNew(password || undefined);
     if (useWalletStore.getState().error) {
       reportError(useWalletStore.getState().error);
     } else {
-      toast.show('Wallet created on this device.', 'success');
+      toast.show(
+        password ? 'Password-protected wallet created.' : 'Wallet created on this device.',
+        'success',
+      );
+      setCreatePassword('');
+      setConfirmPassword('');
     }
   }
 
   async function handleUnlock() {
-    const ok = await unlock('Unlock your IDIF wallet');
+    const ok = await unlock(
+      'Unlock your IDIF wallet',
+      passwordProtected ? unlockPassword : undefined,
+    );
     if (!ok) reportError(useWalletStore.getState().error);
+    else setUnlockPassword('');
   }
 
   async function handleSubmitImport() {
@@ -122,6 +159,11 @@ export default function WalletKeysScreen(): React.JSX.Element {
       });
       if (result.canceled) return;
       const content = await readWalletFile(result.assets[0].uri);
+      if (isPasswordProtectedWallet(content) || web) {
+        setPendingLoad(content);
+        setLoadPassword('');
+        return;
+      }
       await loadFromContent(content);
       if (useWalletStore.getState().error) {
         reportError(useWalletStore.getState().error);
@@ -130,6 +172,38 @@ export default function WalletKeysScreen(): React.JSX.Element {
       }
     } catch (e) {
       reportError(e instanceof Error ? e.message : 'Could not read that file.');
+    }
+  }
+
+  async function handleLoadWithPassword() {
+    if (!pendingLoad) return;
+    await loadFromContent(pendingLoad, loadPassword);
+    if (useWalletStore.getState().error) {
+      reportError(useWalletStore.getState().error);
+    } else {
+      toast.show('Wallet file loaded.', 'success');
+      setPendingLoad(null);
+      setLoadPassword('');
+    }
+  }
+
+  async function handleSetPassword() {
+    if (newPassword.length < 6) {
+      Alert.alert('Wallet', 'Use a wallet password with at least 6 characters.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      Alert.alert('Wallet', 'The wallet passwords do not match.');
+      return;
+    }
+    await setPassword(newPassword);
+    if (useWalletStore.getState().error) {
+      reportError(useWalletStore.getState().error);
+    } else {
+      toast.show('Wallet password set.', 'success');
+      setShowSetPassword(false);
+      setNewPassword('');
+      setConfirmNewPassword('');
     }
   }
 
@@ -202,8 +276,34 @@ export default function WalletKeysScreen(): React.JSX.Element {
             </View>
             <Text className="text-muted text-sm leading-5">
               Create a full wallet file with a post-quantum Bigtangle key and an Ethereum key.
-              The file stays on this device and is unlocked with your PIN, fingerprint or face.
+              The password protects the exported file and the stored wallet; on mobile it is
+              optional and the device credential can also unlock an unprotected wallet.
             </Text>
+            <View className="gap-2">
+              <Text className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Wallet password {web ? '(required on web)' : '(optional)'}
+              </Text>
+              <TextInput
+                value={password}
+                onChangeText={setCreatePassword}
+                placeholder={web ? 'At least 6 characters' : 'Optional, at least 6 characters'}
+                placeholderTextColor="#7A7265"
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                className="bg-[#1D1A16] border border-[#35302A] rounded-xl px-3 py-3 text-white text-sm"
+              />
+              <TextInput
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                placeholder="Confirm wallet password"
+                placeholderTextColor="#7A7265"
+                secureTextEntry
+                autoCapitalize="none"
+                autoCorrect={false}
+                className="bg-[#1D1A16] border border-[#35302A] rounded-xl px-3 py-3 text-white text-sm"
+              />
+            </View>
             <Button label="Create wallet" onPress={() => void handleCreate()} loading={busy} fullWidth />
           </Card>
         ) : (
@@ -238,16 +338,42 @@ export default function WalletKeysScreen(): React.JSX.Element {
 
             {!isUnlocked ? (
               <>
-                <Text className="text-muted text-xs leading-4">
-                  Unlock with the device credential to load the keys. Nothing can be signed while
-                  the wallet is locked.
-                </Text>
-                <Button
-                  label="Unlock with device"
-                  onPress={() => void handleUnlock()}
-                  loading={busy}
-                  fullWidth
-                />
+                {passwordProtected ? (
+                  <>
+                    <Text className="text-muted text-xs leading-4">
+                      This wallet is password-protected. Enter its password to load the keys.
+                    </Text>
+                    <TextInput
+                      value={unlockPassword}
+                      onChangeText={setUnlockPassword}
+                      placeholder="Wallet password"
+                      placeholderTextColor="#7A7265"
+                      secureTextEntry
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      className="bg-[#1D1A16] border border-[#35302A] rounded-xl px-3 py-3 text-white text-sm"
+                    />
+                    <Button
+                      label="Unlock with password"
+                      onPress={() => void handleUnlock()}
+                      loading={busy}
+                      fullWidth
+                    />
+                  </>
+                ) : (
+                  <>
+                    <Text className="text-muted text-xs leading-4">
+                      Unlock with the device credential to load the keys. Nothing can be signed while
+                      the wallet is locked.
+                    </Text>
+                    <Button
+                      label="Unlock with device"
+                      onPress={() => void handleUnlock()}
+                      loading={busy}
+                      fullWidth
+                    />
+                  </>
+                )}
               </>
             ) : (
               <View className="gap-1 pt-1">
@@ -276,6 +402,14 @@ export default function WalletKeysScreen(): React.JSX.Element {
         {hasWallet && isUnlocked ? (
           <View className="gap-2">
             <Button label="Export wallet file" onPress={() => void handleExport()} variant="secondary" fullWidth />
+            {!passwordProtected ? (
+              <Button
+                label="Set wallet password"
+                onPress={() => setShowSetPassword(true)}
+                variant="secondary"
+                fullWidth
+              />
+            ) : null}
             {wallet && needsEthereumKey(wallet) ? (
               <Button
                 label="Add Ethereum key"
@@ -298,6 +432,95 @@ export default function WalletKeysScreen(): React.JSX.Element {
 
         {hasWallet ? (
           <Button label="Remove wallet" onPress={handleRemove} variant="outline" fullWidth />
+        ) : null}
+
+        {showSetPassword && isUnlocked ? (
+          <Card className="p-5 gap-3">
+            <Text className="text-text text-sm font-semibold">Set a wallet password</Text>
+            <Text className="text-muted text-xs leading-4">
+              The password scrypt-encrypts the wallet file and is required to unlock it from now on.
+            </Text>
+            <TextInput
+              value={newPassword}
+              onChangeText={setNewPassword}
+              placeholder="At least 6 characters"
+              placeholderTextColor="#7A7265"
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              className="bg-[#1D1A16] border border-[#35302A] rounded-xl px-3 py-3 text-white text-sm"
+            />
+            <TextInput
+              value={confirmNewPassword}
+              onChangeText={setConfirmNewPassword}
+              placeholder="Confirm wallet password"
+              placeholderTextColor="#7A7265"
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              className="bg-[#1D1A16] border border-[#35302A] rounded-xl px-3 py-3 text-white text-sm"
+            />
+            <View className="flex-row gap-2">
+              <View className="flex-1">
+                <Button label="Save password" onPress={() => void handleSetPassword()} loading={busy} fullWidth />
+              </View>
+              <View className="flex-1">
+                <Button
+                  label="Cancel"
+                  variant="ghost"
+                  onPress={() => {
+                    setShowSetPassword(false);
+                    setNewPassword('');
+                    setConfirmNewPassword('');
+                    clearError();
+                  }}
+                  fullWidth
+                />
+              </View>
+            </View>
+          </Card>
+        ) : null}
+
+        {pendingLoad ? (
+          <Card className="p-5 gap-3">
+            <Text className="text-text text-sm font-semibold">Load password-protected wallet</Text>
+            <Text className="text-muted text-xs leading-4">
+              Enter the password for this wallet file. On web a password is also required for
+              unencrypted files so the stored copy is protected.
+            </Text>
+            <TextInput
+              value={loadPassword}
+              onChangeText={setLoadPassword}
+              placeholder="Wallet file password"
+              placeholderTextColor="#7A7265"
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              className="bg-[#1D1A16] border border-[#35302A] rounded-xl px-3 py-3 text-white text-sm"
+            />
+            <View className="flex-row gap-2">
+              <View className="flex-1">
+                <Button
+                  label="Load wallet"
+                  onPress={() => void handleLoadWithPassword()}
+                  loading={busy}
+                  fullWidth
+                />
+              </View>
+              <View className="flex-1">
+                <Button
+                  label="Cancel"
+                  variant="ghost"
+                  onPress={() => {
+                    setPendingLoad(null);
+                    setLoadPassword('');
+                    clearError();
+                  }}
+                  fullWidth
+                />
+              </View>
+            </View>
+          </Card>
         ) : null}
 
         {importKind ? (

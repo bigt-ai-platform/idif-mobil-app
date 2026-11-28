@@ -7,8 +7,10 @@
  *  - the wallet JSON is sealed with XChaCha20-Poly1305 and stored in
  *    AsyncStorage.
  *
- * The file is still gated by the device credential before it is decrypted into
- * memory (see store/walletStore.ts).
+ * If the user sets a wallet password, the wallet JSON is first scrypt-encrypted
+ * (see services/walletFileService.ts) and this device-key layer is applied on
+ * top. The password is never stored; web requires it because there is no
+ * native keystore/credential gate.
  */
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
@@ -32,6 +34,8 @@ interface SealedWallet {
 export interface WalletPublicInfo {
   address: string;
   keyCount: number;
+  /** True when the stored wallet JSON is scrypt password-protected. */
+  passwordProtected?: boolean;
 }
 
 async function readDeviceKeyHex(): Promise<string | null> {
@@ -81,6 +85,7 @@ export async function readWalletPublicInfo(): Promise<WalletPublicInfo | null> {
     return {
       address: parsed.address,
       keyCount: typeof parsed.keyCount === 'number' ? parsed.keyCount : 1,
+      passwordProtected: parsed.passwordProtected === true,
     };
   } catch {
     return null;

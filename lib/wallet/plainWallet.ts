@@ -1,10 +1,10 @@
 /**
  * Plain (unencrypted) wallet JSON.
  *
- * This app intentionally has no master vault password. A wallet file is stored
- * as a `SerializedWallet` object — `keys[]` with no `salt`/`data` — and access
- * to it is gated by the device credential (PIN / fingerprint / face) before the
- * keys are loaded into memory.
+ * A wallet file is stored as a `SerializedWallet` object — `keys[]` with no
+ * `salt`/`data` — or as the scrypt password-protected layout from ../wallet.
+ * Without a password, access on native is gated by the device credential
+ * (PIN / fingerprint / face); the web build requires a wallet password.
  */
 
 export interface PlainWalletKey {

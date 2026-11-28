@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ShieldCheck, ChevronLeft } from "lucide-react-native";
 import { Screen, Button, Card } from "@/components/ui";
@@ -87,8 +87,10 @@ export default function WalletLockedRoute() {
   const toast = useToast();
   const { returnTo } = useLocalSearchParams<{ returnTo?: string }>();
   const [unlocking, setUnlocking] = useState(false);
+  const [password, setPassword] = useState("");
   const unlockWallet = useWalletStore((s) => s.unlock);
   const hasWallet = useWalletStore((s) => s.hasWallet);
+  const passwordProtected = useWalletStore((s) => s.passwordProtected);
 
   function goBack() {
     if (router.canGoBack()) {
@@ -102,7 +104,10 @@ export default function WalletLockedRoute() {
     if (unlocking) return;
     setUnlocking(true);
     try {
-      const ok = await unlockWallet("Unlock your IDIF wallet key");
+      const ok = await unlockWallet(
+        "Unlock your IDIF wallet key",
+        passwordProtected ? password : undefined,
+      );
       if (!ok) return;
 
       toast.show("Wallet key unlocked");
@@ -172,18 +177,45 @@ export default function WalletLockedRoute() {
                 paddingHorizontal: 8,
               }}
             >
-              Your wallet key stays locked until this device approves the
-              signature. Unlock with your PIN, fingerprint or face. Nothing can
-              be signed while it is locked.
+              {passwordProtected
+                ? "Your wallet file is password-protected. Enter the wallet password to load the keys. Nothing can be signed while it is locked."
+                : "Your wallet key stays locked until this device approves the signature. Unlock with your PIN, fingerprint or face. Nothing can be signed while it is locked."}
             </Text>
 
-            <View style={{ marginTop: 24 }}>
+            <View style={{ marginTop: 24, gap: 12 }}>
               {hasWallet ? (
-                <Button
-                  label={unlocking ? "Unlocking…" : "Unlock with device"}
-                  onPress={unlock}
-                  disabled={unlocking}
-                />
+                passwordProtected ? (
+                  <>
+                    <TextInput
+                      value={password}
+                      onChangeText={setPassword}
+                      placeholder="Wallet password"
+                      placeholderTextColor="#7A7265"
+                      secureTextEntry
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      style={{
+                        backgroundColor: colors.surface,
+                        borderRadius: 12,
+                        paddingHorizontal: 12,
+                        paddingVertical: 12,
+                        color: colors.text,
+                        fontSize: 14,
+                      }}
+                    />
+                    <Button
+                      label={unlocking ? "Unlocking…" : "Unlock with password"}
+                      onPress={unlock}
+                      disabled={unlocking}
+                    />
+                  </>
+                ) : (
+                  <Button
+                    label={unlocking ? "Unlocking…" : "Unlock with device"}
+                    onPress={unlock}
+                    disabled={unlocking}
+                  />
+                )
               ) : (
                 <Button
                   label="Create or import wallet"

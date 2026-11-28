@@ -94,7 +94,7 @@ const WALLET_STEPS: GuideStep[] = [
     titleKey: "guide.wallet1.title",
     title: "Create the full wallet file",
     bodyKey: "guide.wallet1.body",
-    body: "Profile → Wallet → Manage Keys → Create wallet. New wallets are dual-key: a post-quantum Bigtangle key and an Ethereum (EC) key. Export the JSON file — it is the only backup. The OS PIN, fingerprint or face unlocks it; there is no wallet password.",
+    body: "Profile → Wallet → Manage Keys → Create wallet. New wallets are dual-key: a post-quantum Bigtangle key and an Ethereum (EC) key. Export the JSON file — it is the only backup. Set a wallet password (required on web); on mobile the OS PIN, fingerprint or face can unlock a wallet without one.",
   },
   {
     id: "fee",
