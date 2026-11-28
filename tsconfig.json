@@ -23,5 +23,10 @@
     "expo-env.d.ts",
     "nativewind-env.d.ts",
     ".expo/types/**/*.ts"
+  ],
+  "exclude": [
+    "idif-backend",
+    "e2e/web-build",
+    "node_modules"
   ]
 }

@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { View, ScrollView, Pressable, StatusBar } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -16,28 +16,53 @@ import {
   AskPanel,
   type SearchTabKey,
 } from '@/components/features/search';
-import { useIdifState } from '@/hooks/useIdifState';
 import { useAuthStore } from '@/store/authStore';
-import { executeSearch, type SearchResults } from '@/utils/search';
+import { type SearchResults } from '@/utils/search';
+import { searchService } from '@/services/searchService';
 import { useProfileStore } from '@/store/profileStore';
 import { useDebounce } from '@/hooks/useDebounce';
 
+const EMPTY_RESULTS: SearchResults = {
+  ideas: [],
+  projects: [],
+  people: [],
+  campaigns: [],
+};
+
 export default function GlobalSearchScreen() {
   const router = useRouter();
-  const state = useIdifState();
   const activeDid = useAuthStore((s) => s.activeDid);
   const addRecentSearch = useProfileStore((s) => s.addRecentSearch);
 
   const [query, setQuery] = useState('');
   const [activeTab, setActiveTab] = useState<SearchTabKey>('all');
+  const [remote, setRemote] = useState<{
+    q: string;
+    results: SearchResults;
+  } | null>(null);
   const debouncedQuery = useDebounce(query, 300);
 
-  const results: SearchResults = useMemo(() => {
-    if (!debouncedQuery.trim()) {
-      return { ideas: [], projects: [], people: [], campaigns: [] };
-    }
-    return executeSearch(debouncedQuery, state, activeDid);
-  }, [debouncedQuery, state, activeDid]);
+  useEffect(() => {
+    const q = debouncedQuery.trim();
+    if (!q) return;
+    let cancelled = false;
+    searchService
+      .query(q)
+      .then((found) => {
+        if (!cancelled) setRemote({ q, results: found });
+      })
+      .catch(() => {
+        // Keep the derived empty state; the query can be retried.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedQuery, activeDid]);
+
+  const results: SearchResults =
+    debouncedQuery.trim() && remote?.q === debouncedQuery
+      ? remote.results
+      : EMPTY_RESULTS;
 
   useEffect(() => {
     if (debouncedQuery.trim().length >= 3) {

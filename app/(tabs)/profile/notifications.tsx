@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { View, ScrollView, StatusBar, Text, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -14,6 +14,8 @@ import { useAuthStore } from "@/store/authStore";
 import { useProfileStore } from "@/store/profileStore";
 import type { NotificationItem } from "@/domain/projectors";
 import { useT } from "@/hooks/useT";
+import { listNotifications, type NotificationDto } from "@/services/backend/api";
+import { isBackendLive } from "@/services/backend/config";
 
 export default function NotificationsScreen() {
   const router = useRouter();
@@ -28,14 +30,47 @@ export default function NotificationsScreen() {
   const dismiss = useProfileStore((s) => s.dismissNotification);
 
   const [filter, setFilter] = useState<NotificationFilterKey>("all");
+  const [serverNotifications, setServerNotifications] = useState<
+    NotificationItem[]
+  >([]);
+
+  useEffect(() => {
+    if (!isBackendLive || !activeDid) return;
+    let cancelled = false;
+    listNotifications(activeDid)
+      .then((rows: NotificationDto[]) => {
+        if (cancelled) return;
+        setServerNotifications(
+          rows.map((row) => ({
+            id: `server-${row.id}`,
+            title: row.title || row.body || "Notification",
+            body: row.body,
+            ts: new Date(row.ts ?? Date.now()).toISOString(),
+            forDid: activeDid,
+            type: row.type ?? "server",
+            read: row.read,
+          })),
+        );
+      })
+      .catch(() => {
+        // The projection-derived notifications still render if feed-api is down.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDid]);
 
   // Filter notifications for activeDid and not dismissed
   const activeNotifications = useMemo(() => {
-    return state.notifications.filter(
-      (n) =>
-        (!n.forDid || n.forDid === activeDid) && !dismissedIds.includes(n.id),
-    );
-  }, [state.notifications, activeDid, dismissedIds]);
+    const seen = new Set<string>();
+    return [...serverNotifications, ...state.notifications].filter((n) => {
+      if (n.forDid && n.forDid !== activeDid) return false;
+      if (dismissedIds.includes(n.id)) return false;
+      if (seen.has(n.id)) return false;
+      seen.add(n.id);
+      return true;
+    });
+  }, [state.notifications, serverNotifications, activeDid, dismissedIds]);
 
   // Apply tab filter
   const filteredNotifications = useMemo(() => {
@@ -79,6 +114,14 @@ export default function NotificationsScreen() {
     }
   });
 
+  const allReadIds = useMemo(
+    () => [
+      ...readIds,
+      ...serverNotifications.filter((item) => item.read).map((item) => item.id),
+    ],
+    [readIds, serverNotifications],
+  );
+
   const handleMarkAllRead = () => {
     markAllRead(activeNotifications.map((n) => n.id));
   };
@@ -113,14 +156,14 @@ export default function NotificationsScreen() {
             <NotificationGroup
               title={t("notifications.today", "Today")}
               items={todayItems}
-              readIds={readIds}
+              readIds={allReadIds}
               onMarkRead={markRead}
               onDismiss={dismiss}
             />
             <NotificationGroup
               title={t("notifications.earlier", "Earlier")}
               items={earlierItems}
-              readIds={readIds}
+              readIds={allReadIds}
               onMarkRead={markRead}
               onDismiss={dismiss}
             />

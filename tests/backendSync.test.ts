@@ -119,11 +119,11 @@ describe('syncBackendState', () => {
           .replace(/=+$/, '');
         return json({ success: true, did: DID, token: `${payload}.hmac` });
       }
-      if (url.endsWith(`/ip/${IP_ID}`)) {
+      if (url.includes(`/ip/${IP_ID}`)) {
         return json({ asset, licenses: [], transfer: null });
       }
       if (url.includes('/ip?')) return json({ items: [asset] });
-      if (url.endsWith(`/projects/${GROUP_ID}`)) {
+      if (url.includes(`/projects/${GROUP_ID}`)) {
         return json({
           project,
           worklogs: [
@@ -157,7 +157,7 @@ describe('syncBackendState', () => {
         });
       }
       if (url.includes('/projects?')) return json({ items: [project] });
-      if (url.endsWith(`/campaigns/${CAMPAIGN_ID}`)) {
+      if (url.includes(`/campaigns/${CAMPAIGN_ID}`)) {
         return json({ campaign, milestones: [], updates: [], pledges: [pledge] });
       }
       if (url.includes('/campaigns?')) return json({ items: [campaign] });
@@ -292,5 +292,30 @@ describe('syncBackendState', () => {
       to: DID,
       status: 'open',
     });
+  });
+
+  it('keeps the last good detail records when a detail read fails', async () => {
+    await syncBackendState();
+    const before = useLedgerStore.getState().records;
+    const worklogTxid = before.find((record) => record.type === 'worklog')?.txid;
+    expect(worklogTxid).toBeDefined();
+
+    const baseFetch = globalThis.fetch;
+    globalThis.fetch = jest.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes(`/projects/${GROUP_ID}`)) {
+        return json({ error: 'projection unavailable' }, 503);
+      }
+      return baseFetch(input, init);
+    }) as unknown as typeof fetch;
+
+    await syncBackendState();
+    const after = useLedgerStore.getState().records;
+    const byType = (type: string) => after.filter((record) => record.type === type);
+
+    // The project itself is refreshed; its previously known details survive.
+    expect(byType('project')).toHaveLength(1);
+    expect(byType('worklog').some((record) => record.txid === worklogTxid)).toBe(true);
+    expect(byType('payout')).toHaveLength(1);
   });
 });

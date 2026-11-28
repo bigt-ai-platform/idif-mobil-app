@@ -44,6 +44,16 @@ export function DeletePrechecks({ checks }: DeletePrechecksProps) {
             ? t('account.projectOwnershipBlock', 'Transfer or archive your projects first')
             : undefined,
         };
+      case 'verification':
+        return {
+          title: t('account.verification', 'Account data checks'),
+          detail: check.unavailable
+            ? t(
+                'account.verificationUnavailable',
+                "Couldn't verify your live data. Try again before deleting.",
+              )
+            : undefined,
+        };
     }
   };
 
@@ -59,7 +69,9 @@ export function DeletePrechecks({ checks }: DeletePrechecksProps) {
           return (
             <View key={c.key} className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2.5 flex-1 mr-2">
-                {c.hasIssue && c.blocking ? (
+                {c.unavailable ? (
+                  <AlertCircle size={16} color="#EF4444" />
+                ) : c.hasIssue && c.blocking ? (
                   <AlertCircle size={16} color="#EF4444" />
                 ) : c.hasIssue ? (
                   <AlertTriangle size={16} color="#F59E0B" />

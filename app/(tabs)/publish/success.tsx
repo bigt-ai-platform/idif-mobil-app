@@ -2,6 +2,7 @@ import React from "react";
 import { Pressable, Text, View, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Check } from "lucide-react-native";
+import * as Clipboard from "expo-clipboard";
 import { Screen, Button, ChainStatusBadge } from "@/components/ui";
 import { useRecordStatus } from "@/hooks/useRecordStatus";
 import { useToast } from "@/hooks";
@@ -23,14 +24,18 @@ function shortTxid(txid?: string) {
 }
 
 export default function PublishSuccessScreen() {
-  const { txid } = useLocalSearchParams<{ txid?: string }>();
+  const { txid, ipId, ipTxid } = useLocalSearchParams<{
+    txid?: string;
+    ipId?: string;
+    ipTxid?: string;
+  }>();
   const router = useRouter();
   const toast = useToast();
   const record = useRecordStatus(txid ?? null);
 
-  function copyTxid() {
+  async function copyTxid() {
     if (!txid) return;
-    // Swap for expo-clipboard if you want a real copy action
+    await Clipboard.setStringAsync(txid);
     toast.show("Transaction ID copied.", "success");
   }
 
@@ -129,7 +134,15 @@ export default function PublishSuccessScreen() {
             onPress={() => router.replace("/(tabs)")}
           />
           <Pressable
-            onPress={() => router.push("/certificate")}
+            onPress={() =>
+              router.push({
+                pathname: "/certificate",
+                params: {
+                  ...(ipId ? { ipId } : {}),
+                  ...(ipTxid ? { txid: ipTxid } : {}),
+                },
+              })
+            }
             accessibilityRole="button"
             accessibilityLabel="View proof certificate"
             hitSlop={10}

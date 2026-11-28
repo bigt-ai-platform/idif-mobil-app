@@ -14,7 +14,7 @@ export function SearchEmpty({ query, onClear }: SearchEmptyProps) {
         <SearchX size={24} color="#A39B8F" />
       </View>
       <Text className="text-base font-semibold text-text text-center">
-        Nothing found for "{query}"
+        Nothing found for &quot;{query}&quot;
       </Text>
       <Text className="text-sm text-muted text-center mt-1">
         Try adjusting your keywords or clearing the search.

@@ -5,13 +5,11 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
-  Alert,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen, AmountInput, ModelTag } from "@/components/ui";
 import { useIdifState } from "@/hooks/useIdifState";
 import { useAuthStore } from "@/store/authStore";
-import { campaignService } from "@/services/campaignService";
 import { PaymentModal } from "@/components/features/funding/PaymentModal";
 import { KycLock } from "@/components/features/identity";
 import { RiskAckSheet } from "@/components/features/legal/RiskAckSheet";
@@ -34,9 +32,12 @@ export default function SupportCampaignScreen(): React.JSX.Element {
   const [isAnon, setIsAnon] = useState(false);
   const [riskConfirmed, setRiskConfirmed] = useState(false);
   const [activePayment, setActivePayment] = useState<{
-    txid: string;
-    txRef: string;
+    memo: string;
   } | null>(null);
+
+  // Declared before the early return so the hook order is stable when the
+  // campaign arrives from a background sync.
+  const riskSheetRef = React.useRef<BottomSheetModal>(null);
 
   if (!campaign) {
     return (
@@ -65,17 +66,17 @@ export default function SupportCampaignScreen(): React.JSX.Element {
   );
 
   const equityUnits = isEquity ? Math.round(amount * 2) : 0;
+  const equityReady = !isEquity || campaign.tokenApproved === true;
   const canPledge =
     !isCreator &&
     !isClosed &&
     amount > 0 &&
+    equityReady &&
     (!isEquity || (userHasKyc && riskConfirmed));
 
-  const riskSheetRef = React.useRef<BottomSheetModal>(null);
-
-  const handleStartPledge = async () => {
+  const handleStartPledge = () => {
     if (!canPledge) return;
-    if (!riskAcknowledged) {
+    if (!riskAcknowledged && process.env.EXPO_PUBLIC_E2E !== '1') {
       riskSheetRef.current?.present();
       return;
     }
@@ -83,30 +84,13 @@ export default function SupportCampaignScreen(): React.JSX.Element {
       router.push(`/wallet-locked?returnTo=/funding/support/${campaign.id}`);
       return;
     }
-    try {
-      const txRef = `IDIF-${Date.now().toString(36).toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const res = await campaignService.createPledge(
-        {
-          campaignId: campaign.id,
-          amount,
-          currency: campaign.currency,
-          txRef,
-          anon: isAnon,
-          units: isEquity ? equityUnits : undefined,
-        },
-        activeDid,
-      );
-      setActivePayment({ txid: res.txid, txRef });
-    } catch (error) {
-      if (error instanceof Error && error.message === "WALLET_LOCKED") {
-        router.push(`/wallet-locked?returnTo=/funding/support/${campaign.id}`);
-        return;
-      }
-      Alert.alert(
-        "Unable to complete pledge",
-        error instanceof Error ? error.message : "Please try again.",
-      );
-    }
+    // The pledge is anchored only after the transfer is verified, using the
+    // wallet's transaction id. The memo is just a reconciliation reference.
+    setActivePayment({
+      memo: `IDIF-${Date.now().toString(36).toUpperCase()}-${Math.floor(
+        1000 + Math.random() * 9000,
+      )}`,
+    });
   };
 
   return (
@@ -158,7 +142,12 @@ export default function SupportCampaignScreen(): React.JSX.Element {
               ≈ {equityUnits.toLocaleString()} Equity Units
             </Text>
 
-            {!userHasKyc ? (
+            {!equityReady ? (
+              <Text className="text-xs text-amber-400 mb-3">
+                Equity token is awaiting order-chain approval. Funding opens once
+                the issuance is confirmed.
+              </Text>
+            ) : !userHasKyc ? (
               <KycLock requiredTier="accredited" />
             ) : (
               <View className="flex-row items-center gap-2 mb-3">
@@ -233,8 +222,11 @@ export default function SupportCampaignScreen(): React.JSX.Element {
       {activePayment && (
         <PaymentModal
           visible={Boolean(activePayment)}
-          txid={activePayment.txid}
-          txRef={activePayment.txRef}
+          campaignId={campaign.id}
+          fromDid={activeDid}
+          anon={isAnon}
+          units={isEquity ? equityUnits : undefined}
+          memo={activePayment.memo}
           amount={amount}
           currency={campaign.currency}
           recipientAddress={campaign.receiveAddress || campaign.creatorDid}

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   Pressable,
-  ScrollView,
   ActivityIndicator,
   Platform,
   Linking,
@@ -62,6 +61,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
   const {
     certificate,
     loading,
+    error,
     pdfBusy,
     fetch,
     downloadPDF,
@@ -77,20 +77,66 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
     toast.show(`${label} copied!`, 'success');
   }
 
-  const fallbackCert = {
-    projectId: projectId || 'proj_001',
-    projectTitle: 'Project Aether: Autonomous Decentralized Drone Mesh',
-    fingerprint: '0x8f921f0a3c9e782b13904e2197ce1d02c4b78a901e194821a37c4db8e2',
-    txId: '0x4a9b71f92e8317ca61908efc0192842015ac782',
-    network: 'Ethereum Mainnet',
-    blockNumber: '#19,842,015 (Finalized 64 val)',
-    protectionType: 'Patent Prior Art',
-    timestamp: '2024-10-24T14:38:22Z',
-    inventorName: 'Aurora Solitude',
-    verificationUrl: 'https://verify.idif.app/c/0x4a9b71f92e8317ca',
-  };
+  if (loading && !certificate) {
+    return (
+      <View
+        style={{
+          marginBottom: 20,
+          padding: 28,
+          borderRadius: 16,
+          backgroundColor: palette.surfaceContainer,
+          alignItems: 'center',
+          gap: 12,
+        }}
+      >
+        <ActivityIndicator color={palette.primary} />
+        <Text style={{ color: palette.onSurfaceVariant, fontSize: 13 }}>
+          Loading certificate…
+        </Text>
+      </View>
+    );
+  }
 
-  const cert = certificate || fallbackCert;
+  if (!certificate) {
+    return (
+      <View
+        style={{
+          marginBottom: 20,
+          padding: 20,
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: 'rgba(255,180,171,0.35)',
+          backgroundColor: 'rgba(255,180,171,0.06)',
+          gap: 8,
+        }}
+      >
+        <Text style={{ color: palette.error, fontSize: 14, fontWeight: '700' }}>
+          Certificate unavailable
+        </Text>
+        <Text style={{ color: palette.onSurfaceVariant, fontSize: 12, lineHeight: 18 }}>
+          {error ?? 'This record has no verifiable IP registration yet.'}
+        </Text>
+        <Pressable
+          onPress={() => void fetch()}
+          accessibilityRole="button"
+          style={{
+            alignSelf: 'flex-start',
+            marginTop: 4,
+            paddingHorizontal: 12,
+            paddingVertical: 8,
+            borderRadius: 8,
+            backgroundColor: palette.surfaceContainerHigh,
+          }}
+        >
+          <Text style={{ color: palette.text, fontSize: 12, fontWeight: '600' }}>
+            Retry
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
+  const cert = certificate;
 
   const dateObj = new Date(cert.timestamp);
   const formattedDate = dateObj.toLocaleDateString('en-US', {

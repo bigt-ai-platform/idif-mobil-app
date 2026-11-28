@@ -1,24 +1,44 @@
 /**
  * services/accountService.ts
- * Mock account management service for Phase 9.
- * Simulated delay + optional failure as per project conventions.
+ * Account deletion and data export.
+ *
+ * In live mode the checks read the backend projections so an owner cannot
+ * delete the only signing key for a live project or campaign. Deletion reports
+ * incomplete cleanup instead of claiming success.
  */
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import { mockDelay } from './mockDelay';
-import { forgetIdentity } from './backend/identity';
+import { forgetIdentity, getIdentity } from './backend/identity';
+import { isBackendLive } from './backend/config';
+import {
+  getProject,
+  listCampaigns,
+  listProjects,
+  listSubscriptions,
+} from './backend/api';
+import { deleteWalletContent } from '@/lib/wallet/storage';
 
 export interface DeletePrecheck {
-  key: 'activeCampaigns' | 'pendingPayouts' | 'activeSubscription' | 'projectOwnership';
+  key:
+    | 'activeCampaigns'
+    | 'pendingPayouts'
+    | 'activeSubscription'
+    | 'projectOwnership'
+    | 'verification';
   blocking: boolean;
   hasIssue: boolean;
+  /** True when the check could not be completed (treat as blocking). */
+  unavailable?: boolean;
   detail?: string;
 }
 
 export interface DeleteResult {
   success: boolean;
   referenceId: string;
+  /** Human-readable cleanup steps that failed; empty on success. */
+  failures: string[];
 }
 
 export interface ExportPayload {
@@ -30,17 +50,105 @@ export interface ExportPayload {
   note: string;
 }
 
-const SECURE_KEYS_TO_CLEAR = [
-  'idif-wallet-mnemonic',
-  'idif-pin',
-  'idif-session-token',
-  'idif-identity-seed',
-  'idif-identity-profile',
-];
+// Legacy keys from earlier builds. The signing seed, profile and session are
+// removed by `forgetIdentity()` (tracked separately below).
+const SECURE_KEYS_TO_CLEAR = ['idif-wallet-mnemonic', 'idif-pin'];
 
 const accountService = {
   /** Runs pre-deletion checks. Returns list of checks with blocking flags. */
   async prechecks(): Promise<DeletePrecheck[]> {
+    if (isBackendLive) {
+      try {
+        // Never create a new identity just to run deletion checks.
+        const identity = await getIdentity();
+        if (!identity) {
+          return [
+            {
+              key: 'verification',
+              blocking: true,
+              hasIssue: true,
+              unavailable: true,
+            },
+          ];
+        }
+        const identityDid = identity.did;
+        const [campaigns, projects, subscriptions] = await Promise.all([
+          listCampaigns({ did: identityDid, limit: 200 }),
+          listProjects({ did: identityDid, limit: 200 }),
+          listSubscriptions(identityDid),
+        ]);
+
+        const openCampaigns = campaigns.filter(
+          (campaign) =>
+            campaign.owner === identityDid && campaign.status !== 'closed',
+        );
+        const ownedProjects = projects.filter(
+          (project) => project.owner === identityDid,
+        );
+        const details = ownedProjects.length <= 25
+          ? await Promise.allSettled(
+              ownedProjects.map((project) => getProject(project.projectId)),
+            )
+          : [];
+        const detailFailed = details.some((result) => result.status === 'rejected');
+        const pendingPayouts = details.some(
+          (result) =>
+            result.status === 'fulfilled' &&
+            result.value.payouts.some(
+              (payout) =>
+                payout.payer === identityDid && payout.status !== 'settled',
+            ),
+        );
+        const activeSubscription = subscriptions.some(
+          (subscription) =>
+            subscription.active && subscription.status !== 'expired',
+        );
+
+        const checks: DeletePrecheck[] = [
+          {
+            key: 'activeCampaigns',
+            blocking: true,
+            hasIssue: openCampaigns.length > 0,
+          },
+          {
+            key: 'pendingPayouts',
+            blocking: false,
+            hasIssue: pendingPayouts,
+          },
+          {
+            key: 'activeSubscription',
+            blocking: false,
+            hasIssue: activeSubscription,
+          },
+          {
+            key: 'projectOwnership',
+            blocking: true,
+            hasIssue: ownedProjects.length > 0,
+          },
+        ];
+
+        if (detailFailed) {
+          checks.push({
+            key: 'verification',
+            blocking: true,
+            hasIssue: true,
+            unavailable: true,
+          });
+        }
+        return checks;
+      } catch {
+        // Never tell the user "all clear" when the backend could not be read.
+        return [
+          {
+            key: 'verification',
+            blocking: true,
+            hasIssue: true,
+            unavailable: true,
+          },
+        ];
+      }
+    }
+
     await mockDelay(null, 600, 1000);
     // Mock: no blocking issues in demo
     return [
@@ -52,14 +160,23 @@ const accountService = {
   },
 
   /**
-   * Performs mock account deletion.
-   * Clears ALL persisted stores, SecureStore keys, and cached files.
-   * Does NOT anchor anything to the ledger.
+   * Performs account deletion.
+   * Clears ALL persisted stores, SecureStore keys, and the encrypted wallet
+   * file. Does NOT anchor anything to the ledger.
    */
   async delete(): Promise<DeleteResult> {
-    await mockDelay(null, 800, 1200);
+    if (!isBackendLive) await mockDelay(null, 800, 1200);
 
-    // Clear AsyncStorage (all idif-* keys)
+    const failures: string[] = [];
+
+    // The encrypted wallet file and its device key.
+    try {
+      await deleteWalletContent();
+    } catch {
+      failures.push('wallet file');
+    }
+
+    // Clear AsyncStorage (all idif-* keys).
     try {
       const keys = await AsyncStorage.getAllKeys();
       const idifKeys = keys.filter((k) => k.startsWith('idif-') || k.startsWith('idif_'));
@@ -67,22 +184,27 @@ const accountService = {
         await AsyncStorage.multiRemove(idifKeys);
       }
     } catch {
-      // best-effort
+      failures.push('local data');
     }
 
-    // Clear SecureStore
+    // Clear SecureStore.
     for (const key of SECURE_KEYS_TO_CLEAR) {
       try {
         await SecureStore.deleteItemAsync(key);
       } catch {
-        // best-effort
+        failures.push(`secure item ${key}`);
       }
     }
+
     // Drop the in-memory identity cache too.
-    await forgetIdentity().catch(() => undefined);
+    try {
+      await forgetIdentity();
+    } catch {
+      failures.push('signing key');
+    }
 
     const referenceId = `DEL-${Date.now().toString(36).toUpperCase()}`;
-    return { success: true, referenceId };
+    return { success: failures.length === 0, referenceId, failures };
   },
 
   /**

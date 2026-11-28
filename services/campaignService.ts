@@ -12,6 +12,16 @@ import {
   getCampaign as getLiveCampaign,
 } from './backend/api';
 import { syncBackendState } from './backend/sync';
+import { randomHex, uploadBlob } from './backend/records';
+import { ensureIdentity } from './backend/identity';
+import { utf8 } from './backend/did';
+import { signAndIssueEquity } from './equityClient';
+import { useWalletStore } from '@/store/walletStore';
+
+export type PledgeSubmission =
+  | { status: 'settled'; txid: string; txRef: string; verifiedAt: string }
+  | { status: 'pending'; txid: string; txRef: string; reason: string }
+  | { status: 'failed'; txRef: string; reason: string };
 
 export const campaignService = {
   /**
@@ -62,26 +72,74 @@ export const campaignService = {
     milestones: { title: string; amount: number }[];
   }, fromDid: string): Promise<string> {
     if (isBackendLive) {
+      const did = (await ensureIdentity()).did;
+      // The campaign record carries one content CID. Persist the story, goal
+      // and milestone plan together so the plan survives even though the
+      // chain only records milestones once they are reached.
+      const termsCid = (
+        await uploadBlob(
+          did,
+          utf8(
+            JSON.stringify({
+              story: data.story ?? '',
+              goal: data.goal,
+              currency: data.currency,
+              deadline: data.deadline,
+              milestones: data.milestones,
+              terms: data.termsCid,
+            }),
+          ),
+          'application/json',
+        )
+      ).cid;
+      const isEquity =
+        data.model === 'public-equity' || data.model === 'private-equity';
+      const wallet = isEquity ? useWalletStore.getState().wallet : null;
+      if (isEquity && !wallet) {
+        throw new Error('Unlock your wallet to issue the equity token');
+      }
+      // Create the campaign first so a retry can resume the same issuance row.
+      const campaignId = isEquity ? randomHex(16) : undefined;
       const res = await createLiveCampaign({
+        campaignId,
         title: data.title,
         campaignModel: data.model,
         goal: data.goal,
         currency: data.currency,
         deadlineMs: Date.parse(data.deadline),
         valueUsd: data.valueUsd,
-        tokenId: data.tokenId,
+        tokenId: isEquity ? undefined : data.tokenId,
         // An app project id that is a real group id links the campaign to it.
         groupId: /^[0-9a-f]{64}$/.test(data.projectId) ? data.projectId : undefined,
-        // Campaign stories are long-form and live off chain; the chain keeps
-        // the summary/terms hash only.
-        summaryCid: undefined,
+        summaryCid: termsCid,
       });
+      if (isEquity && wallet) {
+        try {
+          await signAndIssueEquity({
+            campaignId: res.campaignId,
+            title: data.title,
+            model: data.model as 'public-equity' | 'private-equity',
+            goal: data.goal,
+            termsCid,
+            ownerDid: did,
+          });
+        } catch (error) {
+          // The campaign is created and funding stays gated until the order
+          // chain approves the issuance; retry uses the same campaign id.
+          console.warn(
+            'equity issuance pending:',
+            error instanceof Error ? error.message : error,
+          );
+        }
+      }
       // Milestone "plans" are not chain records until they are reached.
       await syncBackendState(fromDid).catch(() => undefined);
       return res.txid;
     }
 
     const campaignId = `camp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
+    const mockEquity =
+      data.model === 'public-equity' || data.model === 'private-equity';
 
     // Anchor the campaign
     const res = await chainService.anchor(
@@ -100,6 +158,8 @@ export const campaignService = {
         coverUrl: data.coverUrl,
         receiveAddress: data.receiveAddress,
         tokenId: data.tokenId,
+        equityStatus: mockEquity ? 'approved' : undefined,
+        tokenApproved: mockEquity ? true : undefined,
       },
       { from: fromDid, to: campaignId }
     );
@@ -206,6 +266,7 @@ export const campaignService = {
         currency: data.currency,
         txRef: data.txRef,
         anon: data.anon,
+        units: data.units,
       });
       await syncBackendState(fromDid).catch(() => undefined);
       // Refresh from the campaign detail so the caller gets the projected row.
@@ -213,6 +274,7 @@ export const campaignService = {
         .getState()
         .records.filter((r): r is SignedRecord<'pledge'> => r.type === 'pledge' && r.to === data.campaignId)
         .filter((r) => r.from === fromDid && r.payload.amount === data.amount)
+        .filter((r) => r.payload.txRef === data.txRef)
         .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts))[0];
       if (synced) return { txid: synced.txid, pledgeRecord: synced };
       // The projection may lag a moment; return a local pending row so the UI
@@ -259,6 +321,72 @@ export const campaignService = {
   },
 
   /**
+   * Verify a transfer and only then anchor the pledge.
+   *
+   * `memo` is the reconciliation reference shown to the backer; `transactionId`
+   * is the wallet's actual transfer id and the only value committed to the
+   * signed pledge record.
+   */
+  async submitPledgeAfterPayment(
+    data: {
+      campaignId: string;
+      amount: number;
+      currency: string;
+      anon: boolean;
+      units?: number;
+      transactionId: string;
+      memo: string;
+      recipientAddress: string;
+    },
+    fromDid: string,
+  ): Promise<PledgeSubmission> {
+    const verification = await settlementService.verify({
+      txRef: data.transactionId,
+      toAddress: data.recipientAddress,
+      token: data.currency,
+      amount: data.amount,
+      memo: data.memo,
+    });
+
+    if (!verification.settled) {
+      return {
+        status: 'failed',
+        txRef: data.transactionId,
+        reason: verification.reason,
+      };
+    }
+
+    const pledge = await this.createPledge(
+      {
+        campaignId: data.campaignId,
+        amount: data.amount,
+        currency: data.currency,
+        txRef: data.transactionId,
+        anon: data.anon,
+        units: data.units,
+      },
+      fromDid,
+    );
+
+    if (isBackendLive) {
+      return {
+        status: 'pending',
+        txid: pledge.txid,
+        txRef: data.transactionId,
+        reason:
+          'Transfer confirmed on chain. The indexer will reconcile this pledge shortly.',
+      };
+    }
+
+    return {
+      status: 'settled',
+      txid: pledge.txid,
+      txRef: data.transactionId,
+      verifiedAt: verification.verifiedAt,
+    };
+  },
+
+  /**
    * Verifies settlement for a pledge and updates on-chain state immediately if verified.
    */
   async verifyAndConfirmPledge(
@@ -267,16 +395,19 @@ export const campaignService = {
   ): Promise<SettlementResult> {
     const result = await settlementService.verify(req);
     if (result.settled) {
-      useLedgerStore.getState().update(txid, {
-        status: 'confirmed',
-        final: true,
-        payload: {
-          ...(useLedgerStore.getState().records.find((r) => r.txid === txid)?.payload as any),
-          settlementVerified: true,
-        },
-      });
       if (isBackendLive) {
-        await syncBackendState(req.toAddress).catch(() => undefined);
+        // The indexer's reconciliation is authoritative; never mark a live
+        // pledge settled purely from the client's chain-status lookup.
+        await syncBackendState().catch(() => undefined);
+      } else {
+        useLedgerStore.getState().update(txid, {
+          status: 'confirmed',
+          final: true,
+          payload: {
+            ...(useLedgerStore.getState().records.find((r) => r.txid === txid)?.payload as any),
+            settlementVerified: true,
+          },
+        });
       }
     }
     return result;

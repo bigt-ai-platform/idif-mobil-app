@@ -94,6 +94,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                 >
                   <Pressable
                     onPress={onPress}
+                    testID={`tab-${route.name.replace('/', '-')}`}
                     accessibilityRole="tab"
                     accessibilityLabel="Publish Intellectual Property"
                     accessibilityState={isFocused ? { selected: true } : {}}
@@ -130,6 +131,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               <Pressable
                 key={route.key}
                 onPress={onPress}
+                testID={`tab-${route.name.replace('/', '-')}`}
                 className="items-center justify-center active:scale-95"
                 style={{ width: 56, height: 56 }}
                 accessibilityRole="tab"

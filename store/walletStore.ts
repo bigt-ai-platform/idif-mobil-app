@@ -7,10 +7,9 @@
  * password anywhere in this app.
  */
 import { create } from 'zustand';
-import * as LocalAuthentication from 'expo-local-authentication';
 
 import { useAuthStore } from '@/store/authStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { authenticateDevice } from '@/services/deviceAuth';
 import {
   deleteWalletContent,
   readWalletContent,
@@ -29,25 +28,6 @@ import {
   serializeWalletFile,
   type WalletFile,
 } from '@/services/walletFileService';
-
-/** Ask for the OS credential (PIN / fingerprint / face). */
-export async function authenticateDevice(reason: string): Promise<boolean> {
-  if (!useSettingsStore.getState().smartIdEnabled) return true;
-
-  const [hasHardware, enrolled] = await Promise.all([
-    LocalAuthentication.hasHardwareAsync(),
-    LocalAuthentication.isEnrolledAsync(),
-  ]);
-  // No credential configured on this device: do not lock the user out.
-  if (!hasHardware || !enrolled) return true;
-
-  const result = await LocalAuthentication.authenticateAsync({
-    promptMessage: reason,
-    cancelLabel: 'Cancel',
-    disableDeviceFallback: false,
-  });
-  return result.success;
-}
 
 interface WalletState {
   hydrated: boolean;

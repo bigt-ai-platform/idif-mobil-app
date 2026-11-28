@@ -1,11 +1,16 @@
 /**
- * services/configService.ts
- * Mock remote config service for Phase 9 app gating.
- * Returns update requirements, maintenance flags, and feature flags.
+ * Remote app configuration.
+ *
+ * Set `EXPO_PUBLIC_CONFIG_URL` to a JSON document:
+ *   { minSupportedVersion, underMaintenance, softUpdateAvailable, latestVersion }
+ *
+ * Without a URL the app falls back to the compiled defaults (no gate), so a
+ * demo build never gets stuck on a missing config endpoint.
  */
-
+import Constants from 'expo-constants';
 import { mockDelay } from './mockDelay';
 import { MIN_SUPPORTED_VERSION } from '@/constants/config';
+import { isBackendLive } from './backend/config';
 
 export interface AppConfig {
   minSupportedVersion: string;
@@ -14,19 +19,48 @@ export interface AppConfig {
   latestVersion: string;
 }
 
+const CONFIG_URL = (process.env.EXPO_PUBLIC_CONFIG_URL ?? '').trim();
+const INSTALLED_VERSION =
+  Constants.expoConfig?.version ?? Constants.nativeAppVersion ?? '1.0.0';
+
+const DEFAULTS: AppConfig = {
+  minSupportedVersion: MIN_SUPPORTED_VERSION,
+  underMaintenance: false,
+  softUpdateAvailable: false,
+  latestVersion: INSTALLED_VERSION,
+};
+
 const configService = {
-  /**
-   * Fetches remote app configuration (mock).
-   * In production, replace with a real fetch to your config CDN.
-   */
   async fetchConfig(): Promise<AppConfig> {
-    await mockDelay(null, 200, 500);
-    return {
-      minSupportedVersion: MIN_SUPPORTED_VERSION,
-      underMaintenance: false,
-      softUpdateAvailable: false,
-      latestVersion: '1.0.0',
-    };
+    if (!CONFIG_URL) {
+      if (!isBackendLive) await mockDelay(null, 200, 500);
+      return { ...DEFAULTS };
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8_000);
+    try {
+      const response = await fetch(`${CONFIG_URL}?t=${Date.now()}`, {
+        signal: controller.signal,
+        headers: { accept: 'application/json' },
+      });
+      if (!response.ok) throw new Error(`config ${response.status}`);
+      const body = (await response.json()) as Partial<AppConfig>;
+      return {
+        minSupportedVersion:
+          typeof body.minSupportedVersion === 'string'
+            ? body.minSupportedVersion
+            : DEFAULTS.minSupportedVersion,
+        underMaintenance: body.underMaintenance === true,
+        softUpdateAvailable: body.softUpdateAvailable === true,
+        latestVersion:
+          typeof body.latestVersion === 'string'
+            ? body.latestVersion
+            : DEFAULTS.latestVersion,
+      };
+    } finally {
+      clearTimeout(timer);
+    }
   },
 };
 

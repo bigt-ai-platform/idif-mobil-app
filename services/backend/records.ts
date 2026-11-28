@@ -129,6 +129,7 @@ export function buildSocialRecord(
       optional(record, 'stage', p.stage);
       optional(record, 'summaryCid', p.summaryCid);
       optional(record, 'ipId', p.ipId);
+      optional(record, 'visibility', p.visibility);
       optional(record, 'roles', p.roles);
       return record;
     }
@@ -218,7 +219,9 @@ export function buildSocialRecord(
         to: p.campaignId ?? to,
         amount: Number(p.amount ?? 0),
         currency: p.currency ?? 'BIG',
-        status: p.status ?? 'pending',
+        // Settlement is derived by the trusted verifier, never claimed by the
+        // backer's signed record.
+        status: 'pending',
         ts,
       };
       optional(record, 'txRef', p.txRef);
@@ -261,7 +264,10 @@ export function buildSocialRecord(
       const record: SocialRecord = {
         type: 'social.subscription',
         from,
-        to: p.planId ?? to,
+        // The app identifies a plan by tier (e.g. Freelancer); the chain uses
+        // the plan id as the target. Use tier as the fallback so a purchase
+        // lands on the plan the user actually selected.
+        to: p.planId ?? p.tier ?? to,
         periodEnd: p.periodEnd,
         status: p.status ?? 'active',
         ts,
@@ -309,17 +315,75 @@ export function buildSocialRecord(
       return record;
     }
     case 'project-application': {
+      // The app models its own lifecycle (`submitted`) and title-cased roles;
+      // the chain schema uses lowercase roles and applied/accepted/...
+      const statusMap: Record<string, string> = {
+        submitted: 'applied',
+        pending: 'applied',
+        applied: 'applied',
+        accepted: 'accepted',
+        declined: 'declined',
+        withdrawn: 'withdrawn',
+      };
+      const role = String(p.applyRole ?? p.role ?? 'contributor').toLowerCase();
       const record: SocialRecord = {
         type: 'social.project-application',
         from,
         to: p.projectId ?? to,
         toDid: p.applicant ?? from,
-        status: p.status ?? 'applied',
+        status: statusMap[String(p.status ?? 'applied')] ?? 'applied',
         ts,
       };
-      optional(record, 'applyRole', p.applyRole ?? p.role);
+      optional(record, 'applyRole', role);
       optional(record, 'description', p.description ?? p.pitch);
       return record;
+    }
+    case 'dai-task': {
+      const statusMap: Record<string, string> = {
+        open: 'pending',
+        'in-progress': 'claimed',
+        done: 'done',
+        blocked: 'blocked',
+        archived: 'archived',
+        pending: 'pending',
+        claimed: 'claimed',
+      };
+      const record: SocialRecord = {
+        type: 'social.dai-task',
+        from,
+        to: p.taskId ?? to,
+        status: statusMap[String(p.status ?? 'open')] ?? 'pending',
+        ts,
+      };
+      optional(record, 'title', typeof p.title === 'string' && p.title.trim() ? p.title.trim() : undefined);
+      optional(
+        record,
+        'spec',
+        typeof (p.spec ?? p.description) === 'string'
+          ? String(p.spec ?? p.description)
+          : undefined,
+      );
+      optional(record, 'priority', typeof p.priority === 'number' ? p.priority : undefined);
+      optional(record, 'tags', Array.isArray(p.tags) ? p.tags : undefined);
+      optional(record, 'result', p.result);
+      return record;
+    }
+    case 'follow':
+    case 'unfollow':
+    case 'block':
+    case 'unblock': {
+      const typeByAction = {
+        follow: 'social.follow',
+        unfollow: 'social.unfollow',
+        block: 'social.block',
+        unblock: 'social.unblock',
+      } as const;
+      return {
+        type: typeByAction[type],
+        from,
+        to: p.targetDid ?? to,
+        ts,
+      };
     }
     case 'group-create': {
       return {
@@ -355,10 +419,19 @@ export function buildSocialRecord(
       const record: SocialRecord = {
         type: 'social.post-anchor',
         from,
-        to: p.postId ?? to,
+        to: p.cid ?? p.postId ?? to,
         ts,
       };
-      optional(record, 'body', p.body);
+      optional(record, 'mime', p.mime);
+      optional(record, 'text', p.text);
+      optional(record, 'fileName', p.fileName);
+      optional(
+        record,
+        'images',
+        Array.isArray(p.images)
+          ? p.images.filter((cid: unknown) => typeof cid === 'string' && /^[0-9a-f]{64}$/.test(cid))
+          : undefined,
+      );
       optional(record, 'attachmentCids', p.attachmentCids);
       optional(record, 'linkedIpId', p.linkedIpId);
       return record;
@@ -375,11 +448,34 @@ export async function signSocialRecord(record: SocialRecord): Promise<SocialReco
   return { ...record, sig: signature, sigScheme: 'ed25519' };
 }
 
-/** Anchor one signed record through the graph-indexer dev API. */
-export async function postSignedRecord(record: SocialRecord): Promise<{ txid: string; record: SocialRecord }> {
+/** IDIF-domain records go to the IDIF backend; the rest stay on dai's indexer. */
+const IDIF_RECORD_TYPES = new Set([
+  'social.ip-register',
+  'social.ip-license',
+  'social.ip-transfer',
+  'social.project',
+  'social.worklog',
+  'social.payout',
+  'social.project-application',
+  'social.campaign',
+  'social.campaign-update',
+  'social.campaign-milestone',
+  'social.pledge',
+  'social.payment-request',
+  'social.subscription-plan',
+  'social.subscription',
+  'social.kyc-attestation',
+  'social.group-create',
+]);
+
+/** Anchor one signed record through a specific backend. */
+export async function postSignedRecordTo(
+  role: 'idif' | 'indexer',
+  record: SocialRecord,
+): Promise<{ txid: string; record: SocialRecord; status: 'pending' | 'confirmed' }> {
   const signed = await signSocialRecord(record);
   const txid = randomHex(32);
-  await request('indexer', '/events', {
+  const res = await request<{ status?: 'pending' | 'confirmed' }>(role, '/events', {
     method: 'POST',
     body: {
       txid,
@@ -388,25 +484,68 @@ export async function postSignedRecord(record: SocialRecord): Promise<{ txid: st
       final: true,
     },
   });
-  return { txid, record: signed };
+  return {
+    txid,
+    record: signed,
+    // dai's graph-indexer dev API applies synchronously; the IDIF backend
+    // reports pending until a trusted confirmation.
+    status: res.status ?? (role === 'indexer' ? 'confirmed' : 'pending'),
+  };
+}
+
+/** Anchor one signed record through the IDIF backend or dai's graph-indexer. */
+export async function postSignedRecord(record: SocialRecord): Promise<{
+  txid: string;
+  record: SocialRecord;
+  status: 'pending' | 'confirmed';
+}> {
+  const role = IDIF_RECORD_TYPES.has(record.type) ? 'idif' : 'indexer';
+  return postSignedRecordTo(role, record);
 }
 
 /** Anchor a project as an invite-only group plus its `social.project` metadata. */
+/**
+ * The group record is public (it is anchored by the social indexer). A private
+ * or invite-only project must not leak its title through the group name, so
+ * those groups get an opaque label; only public projects keep the title.
+ */
+export function projectGroupDisplayName(
+  record: { visibility?: unknown },
+  displayName: string,
+  groupId: string,
+): string {
+  const visibility = String(record.visibility ?? 'private');
+  if (visibility !== 'public') {
+    const prefix = visibility === 'invite' ? 'Invite-only project' : 'Private project';
+    return `${prefix} ${groupId.slice(0, 8)}`;
+  }
+  // The chain caps group display names at 64 chars; project titles allow 200.
+  return displayName.trim().slice(0, 64) || 'Project';
+}
+
 export async function postProjectRecord(
   record: SocialRecord,
   displayName: string,
-): Promise<{ txid: string; groupId: string; record: SocialRecord }> {
+): Promise<{
+  txid: string;
+  groupId: string;
+  record: SocialRecord;
+  status: 'pending' | 'confirmed';
+}> {
   const groupId = String(record.groupId ?? record.to);
   if (!isGroupId(groupId)) throw new Error('Invalid group id for project.');
-  await postSignedRecord({
+  const groupRecord: SocialRecord = {
     type: 'social.group-create',
     from: record.from,
     to: groupId,
     policy: 'invite',
-    // The chain caps group display names at 64 chars; project titles allow 200.
-    displayName: displayName.trim().slice(0, 64) || 'Project',
+    displayName: projectGroupDisplayName(record as { visibility?: unknown }, displayName, groupId),
     ts: Date.now(),
-  });
+  };
+  // IDIF owns the project; dai still needs the group so team invites/joins
+  // (social.group-*) continue to validate against the shared social graph.
+  await postSignedRecordTo('idif', groupRecord);
+  await postSignedRecordTo('indexer', groupRecord);
   const anchored = await postSignedRecord({ ...record, to: groupId, groupId });
   return { ...anchored, groupId };
 }
@@ -429,8 +568,10 @@ export async function uploadBlob(
   did: string,
   bytes: Uint8Array,
   mime: string,
+  /** Precomputed sha256 of `bytes` (avoids re-hashing large files). */
+  cidOverride?: string,
 ): Promise<UploadedBlob> {
-  const cid = sha256Hex(bytes);
+  const cid = cidOverride ?? sha256Hex(bytes);
   const query = new URLSearchParams({
     did,
     cid,
@@ -440,7 +581,9 @@ export async function uploadBlob(
   await request('gateway', `/uploads/put?${query.toString()}`, {
     method: 'PUT',
     body: bytes,
-    headers: { 'content-type': mime },
+    // The gateway streams raw octet-stream bodies; the real MIME rides in
+    // the `mime` query and becomes the stored object's ContentType.
+    headers: { 'content-type': 'application/octet-stream' },
     timeoutMs: 60_000,
   });
   return { cid, mime, sizeBytes: bytes.length };

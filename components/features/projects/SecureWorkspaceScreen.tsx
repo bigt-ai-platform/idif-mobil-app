@@ -21,6 +21,9 @@ import {
 
 import { chainService } from "@/services/chainService";
 import { useAuthStore } from "@/store/authStore";
+import { useIdifState } from "@/hooks/useIdifState";
+import { isBackendLive } from '@/services/backend/config';
+import { listGroupMessages, sendGroupMessage } from '@/services/chatService';
 import { useToast } from "@/hooks";
 
 interface TaskItem {
@@ -54,7 +57,17 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
     projectId?: string;
   }>();
   const activeDid = useAuthStore((s) => s.activeDid);
+  const idifState = useIdifState();
   const scrollViewRef = useRef<ScrollView>(null);
+
+  const ownedProject = idifState.projects.find(
+    (project) =>
+      project.ownerDid === activeDid ||
+      idifState.members.some(
+        (member) => member.groupId === project.groupId && member.did === activeDid,
+      ),
+  );
+  const projectId = params.projectId || ownedProject?.groupId || ownedProject?.id;
 
   const [seconds, setSeconds] = useState(9858); // Initial ~02:44:18
   const [sessionActive, setSessionActive] = useState(true);
@@ -84,24 +97,25 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
     },
   ]);
 
-  const [messages, setMessages] = useState<MessageItem[]>([
-    {
-      senderDid: "did:idif:elena-vance-crypto",
-      senderName: "Elena Vance",
-      senderRole: "Lead Cryptographer",
-      message:
-        "Updated polynomial parameters in section 3. Please review in the protected document viewer. All gate inputs have been verified against overflow exploits.",
-      timestamp: new Date(Date.now() - 3600000).toISOString(),
-    },
-    {
-      senderDid: "did:idif:marcus-thorne-mesh",
-      senderName: "Marcus Thorne",
-      senderRole: "Systems Engineer",
-      message:
-        "Enclave check passed, latency is 12ms. Running stress benchmarks against the simulated mesh swarm right now.",
-      timestamp: new Date(Date.now() - 1800000).toISOString(),
-    },
-  ]);
+  const [messages, setMessages] = useState<MessageItem[]>([]);
+
+  useEffect(() => {
+    if (!isBackendLive || !projectId) return;
+    let cancelled = false;
+    listGroupMessages(projectId)
+      .then((rows) => {
+        if (cancelled) return;
+        setMessages(rows.map((row) => ({
+          senderDid: row.from,
+          senderName: row.from.slice(0, 18),
+          senderRole: 'Member',
+          message: row.retracted ? 'Message retracted' : row.body || '[encrypted envelope]',
+          timestamp: new Date(row.ts).toISOString(),
+        })));
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, [projectId]);
 
   // Timer ticker
   useEffect(() => {
@@ -128,12 +142,19 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
   };
 
   const handleClockOut = async () => {
+    if (!projectId) {
+      toast.show(
+        "Open a project workspace before sealing a session.",
+        "error",
+      );
+      return;
+    }
     try {
       setSessionActive(false);
       await chainService.anchor(
         "worklog",
         {
-          projectId: params.projectId || "project-aqualoop",
+          projectId,
           hours: Number((seconds / 3600).toFixed(2)),
           desc: "Air-gapped secure enclave session sealed & verified",
           periodStart: new Date(Date.now() - seconds * 1000).toISOString(),
@@ -141,7 +162,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
           status: "submitted",
           memberDid: activeDid,
         },
-        { from: activeDid, to: params.projectId || "project-aqualoop" },
+        { from: activeDid, to: projectId },
       );
       toast.show(
         "Session sealed ✦ Worklog cryptographically anchored to the ledger",
@@ -155,22 +176,37 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
     }
   };
 
-  const handleSendNote = () => {
+  const handleSendNote = async () => {
     if (!noteInput.trim()) return;
-    setMessages((prev) => [
-      ...prev,
-      {
-        senderDid: activeDid,
-        senderName: "You",
-        senderRole: "Collaborator",
-        message: noteInput.trim(),
-        timestamp: new Date().toISOString(),
-      },
-    ]);
+    const text = noteInput.trim();
     setNoteInput("");
-    setTimeout(() => {
-      scrollViewRef.current?.scrollToEnd({ animated: true });
-    }, 120);
+    try {
+      if (isBackendLive && projectId) {
+        await sendGroupMessage(projectId, text);
+        const rows = await listGroupMessages(projectId);
+        setMessages(rows.map((row) => ({
+          senderDid: row.from,
+          senderName: row.from.slice(0, 18),
+          senderRole: 'Member',
+          message: row.retracted ? 'Message retracted' : row.body || '[encrypted envelope]',
+          timestamp: new Date(row.ts).toISOString(),
+        })));
+      } else {
+        setMessages((prev) => [...prev, {
+          senderDid: activeDid,
+          senderName: "You",
+          senderRole: "Collaborator",
+          message: text,
+          timestamp: new Date().toISOString(),
+        }]);
+      }
+      setTimeout(() => {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }, 120);
+    } catch (error) {
+      toast.show(error instanceof Error ? error.message : 'Could not send message', 'error');
+      setNoteInput(text);
+    }
   };
 
   const toggleTaskStatus = (taskId: string) => {

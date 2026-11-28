@@ -9,7 +9,7 @@ export function NotificationsEmpty() {
         <BellOff size={24} color="#A39B8F" />
       </View>
       <Text className="text-base font-semibold text-text text-center">
-        You're all caught up
+        You&apos;re all caught up
       </Text>
       <Text className="text-sm text-muted text-center mt-1 max-w-[260px]">
         Invitations, milestone updates, and ledger transactions will appear here.

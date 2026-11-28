@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { ScrollView, Text, View } from "react-native";
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { usePublishStore } from "@/store/publishStore";
 import { ReviewSummary } from "@/components/features/publish/ReviewSummary";
@@ -10,38 +10,113 @@ import { PublishStepHeader } from "@/components/features/publish/PublishStepHead
 import { PublishFooter } from "@/components/features/publish/PublishFooter";
 import { Screen } from "@/components/ui";
 import { useToast } from "@/hooks";
-import { computeFingerprint, estimateFee } from "@/services/publishService";
+import {
+  computeContentFingerprint,
+  estimateFee,
+  uploadPublishDocuments,
+} from "@/services/publishService";
 import { ConfirmSheet } from "@/components/ui/ConfirmSheet";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
 import * as Clipboard from "expo-clipboard";
-import { ShieldCheck } from "lucide-react-native";
 import { chainService } from "@/services/chainService";
 import { useAuthStore } from "@/store/authStore";
 
 export default function PublishReviewScreen() {
-  const { draft, updateDraft } = usePublishStore();
+  const { draft, updateDraft, resetDraft } = usePublishStore();
   const toast = useToast();
+  const activeDid = useAuthStore((state) => state.activeDid);
   const walletLocked = useAuthStore((state) => state.walletLocked);
   const sheetRef = React.useRef<BottomSheetModal>(null);
+  const publishedRef = React.useRef(false);
+
+  const [hashState, setHashState] = useState<{
+    key: string;
+    hash?: string;
+    error?: string;
+  } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+
+  const filesKey = draft.files.map((file) => `${file.id}:${file.status}`).join("|");
+  const liveHash = hashState?.key === filesKey ? hashState.hash ?? null : null;
+  // A completed IP registration only applies to the exact files and title it
+  // committed to. Reusing it after an edit would publish the wrong proof.
+  const registrationValid = Boolean(
+    draft.ipRegistration &&
+      draft.ipRegistration.title === draft.title &&
+      draft.ipRegistration.filesKey === filesKey,
+  );
+  const contentHash = liveHash ?? (registrationValid ? draft.ipRegistration?.docHash ?? null : null);
+  // Unreadable files only block a *new* registration; a valid completed one can
+  // be resumed without the picker cache.
+  const hashError =
+    !registrationValid && hashState?.key === filesKey
+      ? hashState.error ?? null
+      : null;
+  // No digest result for the current file set yet (the effect is still reading
+  // or hashing).
+  const hasPublishableFiles = draft.files.some((file) => file.status === "done");
+  const hashPending =
+    hasPublishableFiles && !liveHash && hashState?.key !== filesKey;
 
   useEffect(() => {
+    if (publishedRef.current) return;
     if (!draft.title.trim() || !draft.description.trim() || !draft.protection) {
       toast.show(
         "Complete the earlier steps before reviewing and publishing.",
         "info",
       );
       router.replace("/(tabs)/publish/details");
+      return;
     }
-  }, [draft, toast]);
+    // A valid completed registration can be resumed even if the picker cache
+    // was cleared; otherwise the review needs at least one finished file.
+    if (!registrationValid && !hasPublishableFiles) {
+      toast.show(
+        "Add a complete file before reviewing and publishing.",
+        "info",
+      );
+      router.replace("/(tabs)/publish");
+    }
+  }, [draft, hasPublishableFiles, registrationValid, toast]);
 
-  const fingerprint = computeFingerprint(draft);
-  const fee = estimateFee(draft.protection, draft.files.length);
+  // The fingerprint commits to the selected bytes, so it is computed from the
+  // files themselves rather than from file names or local picker URIs.
   useEffect(() => {
-    updateDraft({ fingerprint, feeTokens: fee.tokens, feeUsd: fee.usd });
-  }, [fingerprint, fee.tokens, fee.usd, updateDraft]);
+    let cancelled = false;
+    if (!draft.files.some((file) => file.status === "done")) return;
+
+    computeContentFingerprint(draft.files)
+      .then((hash) => {
+        if (cancelled) return;
+        setHashState({ key: filesKey, hash });
+        updateDraft({ fingerprint: hash });
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setHashState({
+          key: filesKey,
+          error:
+            error instanceof Error
+              ? error.message
+              : "Could not hash the selected files.",
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [draft.files, filesKey, updateDraft]);
+
+  const fee = estimateFee(draft.protection, draft.files.length);
+
+  useEffect(() => {
+    if (draft.feeTokens === fee.tokens && draft.feeUsd === fee.usd) return;
+    updateDraft({ feeTokens: fee.tokens, feeUsd: fee.usd });
+  }, [draft.feeTokens, draft.feeUsd, fee.tokens, fee.usd, updateDraft]);
 
   async function handleCopy() {
-    await Clipboard.setStringAsync(fingerprint);
+    if (!contentHash) return;
+    await Clipboard.setStringAsync(contentHash);
     toast.show("Copied", "info");
   }
 
@@ -50,6 +125,84 @@ export default function PublishReviewScreen() {
     if (step === "protection") router.push("/(tabs)/publish/protection");
     if (step === "files") router.push("/(tabs)/publish");
   }
+
+  async function publish() {
+    if (!contentHash || submitting) return;
+    setSubmitting(true);
+    try {
+      // Registration is the step that can succeed and still leave the local
+      // flow incomplete. Resume from the persisted result on retry so we never
+      // anchor two `social.ip-register` records for one proof.
+      let registration = registrationValid ? draft.ipRegistration : undefined;
+      if (!registration) {
+        // Re-hash (and upload in live mode) before anchoring. The expected hash
+        // guards against a file that was replaced after the review rendered.
+        const documents = await uploadPublishDocuments(draft.files, contentHash);
+        const registered = await chainService.registerIpAsset({
+          title: draft.title,
+          kind:
+            draft.protection === "tradesecret"
+              ? "tradesecret"
+              : (draft.protection ?? "copyright"),
+          authors: [activeDid, ...draft.coAuthors],
+          license: draft.license,
+          jurisdictions: draft.jurisdictions,
+          docCid: documents.docCid,
+          docHash: documents.docHash,
+          abstract: draft.description,
+          mockIpId: contentHash.slice(0, 32),
+        });
+        registration = {
+          ipId: registered.ipId,
+          txid: registered.txid,
+          docCid: documents.docCid,
+          docHash: documents.docHash,
+          title: draft.title,
+          filesKey,
+        };
+        updateDraft({ ipRegistration: registration });
+      }
+
+      const project = await chainService.anchor(
+        "project",
+        {
+          groupId: contentHash,
+          ipId: registration.ipId,
+          title: draft.title,
+          stage: "idea",
+          visibility: draft.visibility,
+          summary: draft.description,
+          validated: false,
+        },
+        { from: activeDid, to: registration.ipId },
+      );
+      if (project.status === "rejected") {
+        throw new Error("The ledger rejected this project record.");
+      }
+      publishedRef.current = true;
+      resetDraft();
+      // Defer the route change until the confirmation sheet has finished
+      // dismissing; navigating inside the sheet callback is lost on web.
+      setTimeout(() => {
+        router.replace(
+          `/publish/success?txid=${encodeURIComponent(project.txid)}&fingerprint=${encodeURIComponent(contentHash)}&ipId=${encodeURIComponent(registration.ipId)}&ipTxid=${encodeURIComponent(registration.txid)}` as never,
+        );
+      }, 0);
+    } catch (error) {
+      if (error instanceof Error && error.message === "WALLET_LOCKED") {
+        router.push("/wallet-locked?returnTo=publish");
+      } else {
+        toast.show(
+          error instanceof Error ? error.message : "Unable to create the record.",
+          "error",
+        );
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const cannotPublish = !draft.agreement || !contentHash || hashPending || Boolean(hashError) || submitting;
 
   return (
     <Screen padded={false} className="bg-background">
@@ -89,10 +242,38 @@ export default function PublishReviewScreen() {
           </View>
 
           <ReviewSummary draft={draft} onEdit={onEdit} />
-          <FingerprintField
-            value={draft.fingerprint || fingerprint}
-            onCopy={handleCopy}
-          />
+
+          {hashError ? (
+            <View
+              className="mb-4 p-3 rounded-xl border border-red-800/60 bg-red-950/30"
+              accessibilityRole="alert"
+            >
+              <Text className="text-xs font-semibold text-red-400">{hashError}</Text>
+            </View>
+          ) : contentHash ? (
+            <FingerprintField
+              value={contentHash}
+              onCopy={handleCopy}
+            />
+          ) : (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 8,
+                marginBottom: 16,
+                padding: 16,
+                borderRadius: 12,
+                backgroundColor: "#1E1B16",
+              }}
+            >
+              <ActivityIndicator size="small" color="#FFBB39" />
+              <Text style={{ color: "#D5C4AE", fontSize: 12 }}>
+                Hashing selected files…
+              </Text>
+            </View>
+          )}
+
           <FeeEstimate
             tokens={draft.feeTokens || fee.tokens}
             usd={draft.feeUsd || fee.usd}
@@ -107,16 +288,24 @@ export default function PublishReviewScreen() {
       </View>
 
       <PublishFooter
-        label={`Publish to Blockchain (${draft.feeTokens || fee.tokens} ETH) →`}
+        label={
+          submitting
+            ? "Publishing…"
+            : `Publish to Ledger (${draft.feeTokens || fee.tokens} tokens) →`
+        }
         secondaryLabel="Save Draft & Exit"
         onSecondaryPress={() => router.back()}
-        disabled={!draft.agreement}
+        disabled={cannotPublish}
         onPress={() => {
           if (!draft.agreement) {
             toast.show(
               "Please confirm the ownership statement before publishing.",
               "info",
             );
+            return;
+          }
+          if (!contentHash) {
+            toast.show("Wait for the file digest before publishing.", "info");
             return;
           }
           sheetRef.current?.present();
@@ -136,67 +325,7 @@ export default function PublishReviewScreen() {
             router.push("/wallet-locked?returnTo=publish");
             return;
           }
-          try {
-            // Build a unique 32-char hex ID:
-            // use the fingerprint hex as a prefix, then fill the rest with
-            // timestamp + random bytes so every publish has a distinct ID.
-            const fpHex = fingerprint.replace(/[^0-9a-f]/gi, "").toLowerCase().slice(0, 16);
-            const tsHex = Date.now().toString(16).padStart(12, "0").slice(-12);
-            const rndHex = Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0");
-            const ipId = (fpHex + tsHex + rndHex).slice(0, 32).padEnd(32, "0");
-            const result = await chainService.anchor(
-              "ip-register",
-              {
-                ipId,
-                title: draft.title,
-                abstractCid: `cid:${ipId}-abstract`,
-                docCid: `cid:${ipId}-documents`,
-                docHash: draft.fingerprint || fingerprint,
-                kind:
-                  draft.protection === "tradesecret"
-                    ? "tradesecret"
-                    : (draft.protection ?? "copyright"),
-                authors: [
-                  useAuthStore.getState().activeDid,
-                  ...draft.coAuthors,
-                ],
-                license: draft.license,
-                jurisdictions: draft.jurisdictions,
-                timestampOnly: draft.timestampOnly,
-                version: 1,
-              },
-              { from: useAuthStore.getState().activeDid, to: ipId },
-            );
-            await chainService.anchor(
-              "project",
-              {
-                groupId: "",
-                ipId,
-                title: draft.title,
-                stage: "idea",
-                visibility: draft.visibility,
-                summaryCid: `cid:${ipId}-summary`,
-              },
-              {
-                from: useAuthStore.getState().activeDid,
-                to: `project-${ipId}`,
-              },
-            );
-            router.replace({
-              pathname: "/(tabs)/publish/success",
-              params: { txid: result.txid, fingerprint },
-            });
-          } catch (error) {
-            if (error instanceof Error && error.message === "WALLET_LOCKED")
-              router.push("/wallet-locked?returnTo=publish");
-            else
-              toast.show(
-                error instanceof Error
-                  ? error.message
-                  : "Unable to create the record.",
-                "error",
-              );
-          }
+          await publish();
         }}
         onCancel={() => {}}
       />

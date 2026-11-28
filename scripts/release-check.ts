@@ -21,17 +21,35 @@ function check(name: string, passed: boolean, message: string) {
 }
 
 // 1. Config Flags Audit
+//
+// `USE_MOCK_API` is derived from EXPO_PUBLIC_BACKEND_MODE at build time, so the
+// audit must evaluate the same input instead of grepping for the literal
+// `= true`. Running `npm run check:release` without a live mode now fails.
 const configFile = fs.readFileSync(path.join(ROOT, 'constants', 'config.ts'), 'utf8');
-const isMock = /export const USE_MOCK_API\s*=\s*true/.test(configFile);
-const isDemo = /export const DEMO_MODE\s*=\s*(?:true|USE_MOCK_API)/.test(configFile) && isMock;
+const backendMode = (process.env.EXPO_PUBLIC_BACKEND_MODE ?? 'mock').toLowerCase();
+const LIVE_MODES = ['live', 'backend', 'real'];
+const isLiveMode = LIVE_MODES.includes(backendMode);
+const isMock = !isLiveMode;
+const isDemo = isMock;
 const isEscrow = /export const ESCROW_ENABLED\s*=\s*true/.test(configFile);
-const planMatch = configFile.match(/export const PLAN_PURCHASE_MODE[^=]*=\s*['"]([^'"]+)['"]/);
-const planMode = planMatch ? planMatch[1] : 'none';
+const planMode = (process.env.EXPO_PUBLIC_PLAN_PURCHASE_MODE ?? 'none').trim();
+const e2eEnabled = process.env.EXPO_PUBLIC_E2E === '1';
 
-check('USE_MOCK_API is false', !isMock, isMock ? 'USE_MOCK_API is true (mock active)' : 'OK');
-check('DEMO_MODE is false', !isDemo, isDemo ? 'DEMO_MODE is active' : 'OK');
+check(
+  'USE_MOCK_API is false',
+  !isMock,
+  isMock
+    ? `EXPO_PUBLIC_BACKEND_MODE is '${backendMode}' (mock active); build with 'live'`
+    : 'OK',
+);
+check(
+  'DEMO_MODE is false',
+  !isDemo,
+  isDemo ? 'DEMO_MODE is active (mock mode)' : 'OK',
+);
 check('ESCROW_ENABLED is false', !isEscrow, isEscrow ? 'ESCROW_ENABLED is true' : 'OK');
 check("PLAN_PURCHASE_MODE is 'none'", planMode === 'none', `PLAN_PURCHASE_MODE is '${planMode}'`);
+check('E2E test hooks are disabled', !e2eEnabled, e2eEnabled ? 'EXPO_PUBLIC_E2E=1' : 'OK');
 
 // 2. Legal URLs Audit
 const legalUrlsMatch = configFile.match(/export const LEGAL_URLS\s*=\s*({[\s\S]*?})\s*as const/);

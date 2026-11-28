@@ -33,8 +33,10 @@ export const backendUrls = {
   gateway: url(process.env.EXPO_PUBLIC_GATEWAY_URL, 8102),
   indexer: url(process.env.EXPO_PUBLIC_INDEXER_URL, 8103),
   feed: url(process.env.EXPO_PUBLIC_FEED_URL, 8104),
-  kyc: url(process.env.EXPO_PUBLIC_KYC_URL, 8107),
+  kyc: url(process.env.EXPO_PUBLIC_KYC_URL, 8110),
   dai: url(process.env.EXPO_PUBLIC_DAI_URL, 8106),
+  /** IDIF-owned backend: IP/projects/campaigns/billing/KYC projections. */
+  idif: url(process.env.EXPO_PUBLIC_IDIF_URL, 8110),
 } as const;
 
 export type BackendRole = keyof typeof backendUrls;

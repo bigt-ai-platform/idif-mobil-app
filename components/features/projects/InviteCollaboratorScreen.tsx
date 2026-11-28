@@ -14,6 +14,9 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import { RoleBadge } from '@/components/ui/RoleBadge';
 import { chainService } from '@/services/chainService';
+import { isValidDidKey } from '@/services/backend/did';
+import { isBackendLive } from '@/services/backend/config';
+import { useIdifState } from '@/hooks/useIdifState';
 import { useAuthStore } from '@/store/authStore';
 import { useToast } from '@/hooks';
 import type { TeamRole } from '@/types/records';
@@ -32,6 +35,19 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
   const toast = useToast();
   const params = useLocalSearchParams<{ returnTo?: string; projectId?: string }>();
   const activeDid = useAuthStore((s) => s.activeDid);
+  const state = useIdifState();
+
+  // Resolve the real on-chain group id. The route param may be a project id
+  // (group id in live mode) or the app's label; never anchor to a placeholder.
+  const requestedProject = params.projectId ?? '';
+  const project =
+    state.projects.find(
+      (entry) =>
+        entry.id === requestedProject || entry.groupId === requestedProject,
+    ) ?? state.projects.find((entry) => entry.ownerDid === activeDid);
+  const groupId =
+    project?.groupId ??
+    (/^[0-9a-f]{64}$/.test(requestedProject) ? requestedProject : '');
 
   const [idType, setIdType] = useState<'username' | 'email'>('username');
   const [identifier, setIdentifier] = useState('');
@@ -56,26 +72,49 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
       toast.show('Please enter a collaborator identifier.', 'error');
       return;
     }
-    if (idType === 'email' && !identifier.includes('@')) {
+    if (!groupId) {
+      toast.show(
+        'Open the invitation from a project so it can target the project group.',
+        'error',
+      );
+      return;
+    }
+    if (idType === 'email' && !isBackendLive && !identifier.includes('@')) {
       toast.show('Please enter a valid email address.', 'error');
       return;
     }
+
+    let inviteeDid = identifier.trim();
+    if (!inviteeDid.startsWith('did:')) {
+      if (isBackendLive) {
+        toast.show(
+          'Live invites need the collaborator’s DID (did:key:…). Ask them to share it from their profile.',
+          'error',
+        );
+        return;
+      }
+      inviteeDid =
+        idType === 'email'
+          ? `did:idif:${inviteeDid.replace(/[@.]/g, '-')}`
+          : `did:idif:${inviteeDid.replace('@', '')}`;
+    }
+    if (isBackendLive && !isValidDidKey(inviteeDid)) {
+      toast.show('That is not a valid did:key identifier.', 'error');
+      return;
+    }
+
     setBusy(true);
     try {
       await chainService.anchor(
         'group-invite',
         {
-          groupId: '0000000000000000000000000000000000000000000000000000000000000001',
-          inviteeDid: identifier.startsWith('did:')
-            ? identifier
-            : idType === 'email'
-            ? `did:idif:${identifier.replace(/[@.]/g, '-')}`
-            : `did:idif:${identifier.replace('@', '')}`,
+          groupId,
+          inviteeDid,
           role: selectedRole,
           status: 'pending',
           taskDescription: taskDesc.trim(),
         },
-        { from: activeDid, to: 'group-aqualoop' }
+        { from: activeDid, to: groupId }
       );
       toast.show('Invitation anchored to ledger.', 'success');
       handleBack();
@@ -160,7 +199,7 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
                 lineHeight: 21,
               }}
             >
-              Send a signed invitation. They'll be anchored to the project ledger upon acceptance.
+              Send a signed invitation. They&apos;ll be anchored to the project ledger upon acceptance.
             </Text>
           </View>
 

@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { View, ScrollView } from 'react-native';
+import { Alert, Text, View, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Header } from '@/components/ui/Header';
 import { Button } from '@/components/ui/Button';
@@ -20,6 +20,9 @@ import { useSafeBack } from '@/hooks/useSafeBack';
 import { useT } from '@/hooks/useT';
 import accountService, { type DeletePrecheck } from '@/services/accountService';
 import { useAuthStore } from '@/store/authStore';
+import { useWalletStore } from '@/store/walletStore';
+import { useLedgerStore } from '@/store/ledgerStore';
+import { usePublishStore } from '@/store/publishStore';
 
 export default function DeleteAccountScreen() {
   const { t } = useT();
@@ -32,15 +35,25 @@ export default function DeleteAccountScreen() {
   const [referenceId, setReferenceId] = useState('');
   const [checks, setChecks] = useState<DeletePrecheck[]>([]);
   const [hasBlockingCheck, setHasBlockingCheck] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    accountService.prechecks().then((res: DeletePrecheck[]) => {
-      setChecks(res);
-      setHasBlockingCheck(res.some((c: DeletePrecheck) => c.blocking && c.hasIssue));
-    });
+    accountService
+      .prechecks()
+      .then((res: DeletePrecheck[]) => {
+        setChecks(res);
+        setHasBlockingCheck(res.some((c: DeletePrecheck) => c.blocking && c.hasIssue));
+      })
+      .catch(() => {
+        setChecks([
+          { key: 'verification', blocking: true, hasIssue: true, unavailable: true },
+        ]);
+        setHasBlockingCheck(true);
+      });
   }, []);
 
   const handleDelete = async () => {
+    setErrorMessage(null);
     setPhase('progress');
     setStep('data');
 
@@ -52,11 +65,30 @@ export default function DeleteAccountScreen() {
     await new Promise((r) => setTimeout(r, 600));
     setStep('signout');
 
-    // Step 3: Service delete & sign out
-    const result = await accountService.delete();
-    signOut();
-    setReferenceId(result.referenceId);
-    setPhase('deleted');
+    try {
+      // Step 3: Service delete & sign out
+      const result = await accountService.delete();
+      if (!result.success) {
+        const message = `Some local data could not be removed (${result.failures.join(', ')}). Your signing key is still on this device, so you can retry.`;
+        setErrorMessage(message);
+        setPhase('form');
+        Alert.alert('Account deletion incomplete', message);
+        return;
+      }
+      // Drop in-memory projections/drafts so deleted data does not survive in
+      // the running process after the storage wipe.
+      useLedgerStore.getState().replace([]);
+      usePublishStore.getState().resetDraft();
+      signOut();
+      await useWalletStore.getState().hydrate();
+      setReferenceId(result.referenceId);
+      setPhase('deleted');
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error ? error.message : 'Account deletion failed. Please try again.',
+      );
+      setPhase('form');
+    }
   };
 
   if (phase === 'deleted') {
@@ -90,6 +122,11 @@ export default function DeleteAccountScreen() {
       >
         <DeleteExplainer />
         <DeletePrechecks checks={checks} />
+        {errorMessage ? (
+          <View className="mb-3 p-3 rounded-xl border border-red-800/60 bg-red-950/30">
+            <Text className="text-xs text-red-400">{errorMessage}</Text>
+          </View>
+        ) : null}
         <TypedConfirmField value={typedText} onChange={setTypedText} />
 
         <Button

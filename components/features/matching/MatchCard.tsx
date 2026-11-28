@@ -65,7 +65,7 @@ export function MatchCard({ item }: MatchCardProps) {
 
   function handlePress() {
     if (item.kind === 'person') {
-      router.push(`/people` as any);
+      router.push(`/people/${encodeURIComponent((item as any).did)}` as any);
     } else if (item.kind === 'project') {
       router.push(`/(tabs)/projects/${(item as any).id}` as any);
     } else {

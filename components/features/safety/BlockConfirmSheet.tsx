@@ -17,6 +17,9 @@ import { Button } from '@/components/ui/Button';
 import { useT } from '@/hooks/useT';
 import { useToast } from '@/hooks/useToast';
 import { useBlockedStore } from '@/store/blockedStore';
+import { chainService } from '@/services/chainService';
+import { isBackendLive } from '@/services/backend/config';
+import { isValidDidKey } from '@/services/backend/did';
 
 interface BlockConfirmSheetProps {
   did: string;
@@ -43,8 +46,26 @@ export const BlockConfirmSheet = forwardRef<BottomSheetModal, BlockConfirmSheetP
       []
     );
 
-    const handleConfirmBlock = () => {
+    const handleConfirmBlock = async () => {
       block(did);
+      if (isBackendLive) {
+        if (!isValidDidKey(did)) {
+          toast.show('This is a demo profile without a live DID.', 'info');
+        } else {
+          try {
+            await chainService.anchor('block', { targetDid: did }, { to: did });
+          } catch (error) {
+            useBlockedStore.getState().unblock(did);
+            toast.show(
+              error instanceof Error && error.message === 'WALLET_LOCKED'
+                ? 'Unlock your wallet to block on-chain.'
+                : 'Could not record the block on-chain.',
+              'error',
+            );
+            return;
+          }
+        }
+      }
       toast.show(
         displayName ? `Blocked ${displayName}` : 'User blocked',
         'info'

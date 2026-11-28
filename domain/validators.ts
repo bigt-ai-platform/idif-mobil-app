@@ -397,6 +397,8 @@ export function isRecordType(value: string): value is RecordType {
     'campaign', 'campaign-update', 'pledge', 'campaign-milestone', 'payment-request',
     'subscription-plan', 'subscription', 'kyc-attestation', 'profile', 'space-access',
     'project-application', 'dai-task', 'group-create', 'group-invite', 'post-anchor',
+    'follow', 'unfollow',
+    'block', 'unblock',
     'group-join', 'group-join-request', 'group-leave',
   ].includes(value);
 }

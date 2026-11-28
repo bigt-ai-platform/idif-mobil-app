@@ -78,6 +78,7 @@ export default function RegisterScreen(): React.JSX.Element {
 
   const [step, setStep] = useState<Step>("PROFILE");
   const [did, setDid] = useState<string | null>(null);
+  const [keyCreated, setKeyCreated] = useState(false);
   const [creatingKey, setCreatingKey] = useState(false);
   const [copying, setCopying] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -109,6 +110,7 @@ export default function RegisterScreen(): React.JSX.Element {
         handle: data.username,
       });
       setDid(key.did);
+      setKeyCreated(key.created);
     } catch (err) {
       Alert.alert(
         t("auth.walletKeyFailed", "Could not create the wallet key"),
@@ -135,6 +137,7 @@ export default function RegisterScreen(): React.JSX.Element {
         name: data.name,
         email: data.email,
         username: data.username,
+        keyIsNew: keyCreated,
       });
       useAuthStore.getState().setConsent(LEGAL_VERSION);
       setAuth(user, session);

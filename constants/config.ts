@@ -1,3 +1,6 @@
+import { MONTHLY_USD, annualUsd } from '../idif-backend/src/pricing';
+export { USD_PER_BIG, YEARLY_DISCOUNT_PERCENT } from '../idif-backend/src/pricing';
+
 export const TOKEN_SYMBOL = 'BIG';
 export const APP_LOCALES = ['en', 'zh', 'de', 'ja', 'fr', 'es', 'hi', 'ar', 'pt', 'id', 'ru', 'ko'] as const;
 export type AppLocale = (typeof APP_LOCALES)[number];
@@ -63,10 +66,15 @@ export const PLAY_STORE_URL_FALLBACK = 'https://play.google.com/store/apps/detai
  *  "none"          → hide all prices and purchase buttons (Android release)
  *  "play-billing"  → use Google Play Billing (not yet implemented)
  *  "external-us"   → external payment link (not for Android listing) */
-export const PLAN_PURCHASE_MODE: 'none' | 'play-billing' | 'external-us' = 'none';
+const requestedPlanMode = (process.env.EXPO_PUBLIC_PLAN_PURCHASE_MODE ?? 'none').trim();
+export const PLAN_PURCHASE_MODE: 'none' | 'play-billing' | 'external-us' =
+  requestedPlanMode === 'play-billing' || requestedPlanMode === 'external-us'
+    ? requestedPlanMode
+    : 'none';
 
-/** Equity campaign models: disabled by default for the Play build. */
-export const EQUITY_CAMPAIGNS_ENABLED = false;
+/** Equity campaign models: opt in for builds that can mint order-chain tokens. */
+export const EQUITY_CAMPAIGNS_ENABLED =
+  process.env.EXPO_PUBLIC_EQUITY_CAMPAIGNS === '1';
 
 // ── Plans ────────────────────────────────────────────────────────────────────
 export interface PlanDefinition {
@@ -81,8 +89,6 @@ export interface PlanDefinition {
   premiumMatching: boolean;
   features: readonly string[];
 }
-
-export const YEARLY_DISCOUNT_PERCENT = 10;
 
 export const PLANS: Record<string, PlanDefinition> = {
   Student: {
@@ -100,8 +106,8 @@ export const PLANS: Record<string, PlanDefinition> = {
   Freelancer: {
     id: 'Freelancer',
     name: 'Freelancer',
-    priceMonthly: 19,
-    priceYearly: Math.round(19 * 12 * (1 - YEARLY_DISCOUNT_PERCENT / 100)),
+    priceMonthly: MONTHLY_USD.Freelancer,
+    priceYearly: annualUsd(MONTHLY_USD.Freelancer),
     token: 'USD',
     priceConfirmed: false,
     storageQuotaGb: 50,
@@ -112,8 +118,8 @@ export const PLANS: Record<string, PlanDefinition> = {
   Creator: {
     id: 'Creator',
     name: 'Creator',
-    priceMonthly: 49,
-    priceYearly: Math.round(49 * 12 * (1 - YEARLY_DISCOUNT_PERCENT / 100)),
+    priceMonthly: MONTHLY_USD.Creator,
+    priceYearly: annualUsd(MONTHLY_USD.Creator),
     token: 'USD',
     priceConfirmed: false,
     storageQuotaGb: 200,
@@ -124,8 +130,8 @@ export const PLANS: Record<string, PlanDefinition> = {
   Institution: {
     id: 'Institution',
     name: 'Institution',
-    priceMonthly: 149,
-    priceYearly: Math.round(149 * 12 * (1 - YEARLY_DISCOUNT_PERCENT / 100)),
+    priceMonthly: MONTHLY_USD.Institution,
+    priceYearly: annualUsd(MONTHLY_USD.Institution),
     token: 'USD',
     priceConfirmed: false,
     storageQuotaGb: 1000,
@@ -136,8 +142,8 @@ export const PLANS: Record<string, PlanDefinition> = {
   Business: {
     id: 'Business',
     name: 'Business',
-    priceMonthly: 250,   // only confirmed value
-    priceYearly: Math.round(250 * 12 * (1 - YEARLY_DISCOUNT_PERCENT / 100)),
+    priceMonthly: MONTHLY_USD.Business,
+    priceYearly: annualUsd(MONTHLY_USD.Business),
     token: 'USD',
     priceConfirmed: true,
     storageQuotaGb: 5000,
@@ -166,8 +172,6 @@ export const SUBSCRIPTION_MEMO_PREFIX = 'IDIF-SUB';
 export const SYSTEM_ISSUER_DID = 'did:idif:system-issuer';
 
 // ── Funding ───────────────────────────────────────────────────────────────────
-/** USD value of 1 BIG token */
-export const USD_PER_BIG = 0.5;
 export const MEMO_PREFIX = 'IDIF';
 export const MIN_CAMPAIGN_DAYS = 7;
 export const MAX_CAMPAIGN_DAYS = 90;

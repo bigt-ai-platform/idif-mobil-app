@@ -1,7 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
-import * as LocalAuthentication from 'expo-local-authentication';
 import { AlertCircle, ArrowRight, Fingerprint, KeyRound } from 'lucide-react-native';
 import { authService } from '@/services/authService';
 import { useAuthStore } from '@/store/authStore';
@@ -47,19 +46,8 @@ export function SignInForm(): React.JSX.Element {
         return;
       }
 
-      const [hasHardware, enrolled] = await Promise.all([
-        LocalAuthentication.hasHardwareAsync(),
-        LocalAuthentication.isEnrolledAsync(),
-      ]);
-      if (hasHardware && enrolled) {
-        const result = await LocalAuthentication.authenticateAsync({
-          promptMessage: t('auth.unlockPrompt', 'Unlock your IDIF wallet key'),
-          cancelLabel: t('common.cancel', 'Cancel'),
-          disableDeviceFallback: false,
-        });
-        if (!result.success) return;
-      }
-
+      // `biometricSignIn` asks for the device credential before minting a
+      // session, so direct callers cannot bypass the OS prompt.
       const { user, session } = await authService.biometricSignIn();
       setAuth(user, session);
       router.replace('/(tabs)');
@@ -124,6 +112,7 @@ export function SignInForm(): React.JSX.Element {
       <Pressable
         onPress={unlock}
         disabled={loading}
+        testID="sign-in-unlock"
         accessibilityRole="button"
         accessibilityLabel={t('auth.unlockWithDevice', 'Unlock with device')}
         className="flex-row items-center justify-center"

@@ -24,13 +24,22 @@ export default function ProjectOverviewScreen() {
   const walletLocked = useAuthStore((s) => s.walletLocked);
   const records = useLedgerStore((s) => s.records);
   async function addVersion() {
-    const asset =
-      state.ipAssets.find((item) => item.ipId === project?.id) ??
-      state.ipAssets[0];
+    const linked = state.projects.find((item) => item.id === id);
+    const asset = linked?.ipId
+      ? state.ipAssets.find((item) => item.ipId === linked.ipId)
+      : undefined;
     if (!asset) {
       Alert.alert(
         "No published IP record",
-        "Publish a record before adding a version.",
+        "This project is not linked to an IP registration, so there is no version to add.",
+      );
+      return;
+    }
+    const owner = state.currentOwnerByIpId[asset.ipId] ?? asset.ownerDid;
+    if (owner !== activeDid) {
+      Alert.alert(
+        "Not the IP owner",
+        "Only the current owner of this IP record can add a version.",
       );
       return;
     }
@@ -63,7 +72,7 @@ export default function ProjectOverviewScreen() {
         {
           ...p,
           docHash,
-          docCid: `${p.docCid}-v${nextVersion}`,
+          docCid: p.docCid,
           version: nextVersion,
         },
         { from: activeDid, to: asset.ipId },
@@ -91,6 +100,26 @@ export default function ProjectOverviewScreen() {
           void addVersion();
         }}
       />
+      {project &&
+      project.ownerId !== activeDid &&
+      !state.members.some(
+        (member) =>
+          member.groupId ===
+            (state.projects.find((entry) => entry.id === project.id)?.groupId ??
+              project.id) && member.did === activeDid,
+      ) ? (
+        <Button
+          label="Apply to join this project"
+          variant="outline"
+          testID="apply-project-btn"
+          onPress={() =>
+            router.push({
+              pathname: "/apply/[projectId]",
+              params: { projectId: project.id },
+            } as never)
+          }
+        />
+      ) : null}
       <RecentActivityCard />
       {/* <QuickActions projectId={id} /> */}
     </View>

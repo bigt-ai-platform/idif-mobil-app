@@ -22,13 +22,14 @@ import {
   RenewBanner,
 } from "../../../../components/features/billing";
 import { QRCard } from "../../../../components/ui/QRCard";
-import { PLANS, PlanDefinition, PLAN_PURCHASE_MODE } from "../../../../constants/config";
+import { PLANS, PlanDefinition, PLAN_PURCHASE_MODE, USD_PER_BIG } from "../../../../constants/config";
 import { useIdifState } from "../../../../hooks/useIdifState";
 import { useAuthStore } from "../../../../store/authStore";
 import { getEntitlements } from "../../../../utils/entitlements";
 import { useT } from "@/hooks/useT";
 import { walletService } from "../../../../services/walletService";
 import { chainService } from "../../../../services/chainService";
+import { verifyPlanPayment } from "../../../../services/backend/api";
 import { buildPaymentRequestJson } from "@/lib/paymentRequest";
 import { ProjectedPaymentRequest } from "../../../../domain/projectors";
 import { Icon } from "../../../../components/ui/Icon";
@@ -128,6 +129,25 @@ export default function BillingScreen() {
     );
   };
 
+  /** E2E/dev helper: anchor a real active subscription without a payment. */
+  const handleActivateDemoPlan = async () => {
+    if (process.env.EXPO_PUBLIC_E2E !== '1') return;
+    try {
+      const txRef = `DEMO-${Date.now().toString(36)}`;
+      await verifyPlanPayment({ txRef, planId: 'Freelancer', amount: Math.round(PLANS.Freelancer.priceMonthly / USD_PER_BIG) });
+      await chainService.anchor('subscription', {
+        subscriber: activeDid,
+        tier: 'Freelancer',
+        billing: 'monthly',
+        periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        txRef,
+        status: 'active',
+      }, { to: 'Freelancer' });
+    } catch (err: any) {
+      Alert.alert(t('common.error', 'Error'), err?.message ?? 'Could not activate demo plan');
+    }
+  };
+
   return (
     <SafeAreaView className="flex-1 bg-[#14110C]">
       <StatusBar barStyle="light-content" />
@@ -153,6 +173,18 @@ export default function BillingScreen() {
             entitlements={entitlements}
             onManage={PLAN_PURCHASE_MODE !== 'none' ? () => setSegment("plans") : undefined}
           />
+
+          {process.env.EXPO_PUBLIC_E2E === '1' ? (
+            <TouchableOpacity
+              testID="demo-activate-plan"
+              onPress={handleActivateDemoPlan}
+              className="mb-4 rounded-xl border border-emerald-700 bg-emerald-950/40 px-4 py-3"
+            >
+              <Text className="text-xs font-bold text-emerald-300">
+                E2E: Activate demo Freelancer plan
+              </Text>
+            </TouchableOpacity>
+          ) : null}
 
           {PLAN_PURCHASE_MODE !== 'none' ? (
             <>

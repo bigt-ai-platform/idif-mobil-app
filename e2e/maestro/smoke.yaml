@@ -1,0 +1,20 @@
+appId: com.idif.app
+---
+# Native smoke: fresh install opens the onboarding carousel, and Skip reaches
+# the account entry screen. Run on an emulator/device with the app installed.
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: "Skip"
+    timeout: 30000
+
+- tapOn:
+    text: "Skip"
+
+- extendedWaitUntil:
+    visible: "Create Account"
+    timeout: 30000
+
+- assertVisible:
+    text: "Create Account"

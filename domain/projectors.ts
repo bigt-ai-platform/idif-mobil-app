@@ -17,6 +17,8 @@ export interface ProjectedCampaign {
   coverUrl?: string;
   receiveAddress?: string;
   tokenId?: string;
+  equityStatus?: string;
+  tokenApproved?: boolean;
   creatorDid: string;
   raised: number;
   pending: number;
@@ -113,6 +115,7 @@ export interface ProjectedState {
   subscriptions: Array<SignedRecord<'subscription'>>;
   kyc: Array<SignedRecord<'kyc-attestation'>>;
   tasks: Array<SignedRecord<'dai-task'>>;
+  applications: Array<SignedRecord<'project-application'>>;
   posts: ProjectedPost[];
   licenses: ProjectedLicense[];
   paymentRequests: ProjectedPaymentRequest[];
@@ -191,7 +194,8 @@ export function buildState(records: SignedRecord[]): ProjectedState {
         goal: r.payload.goal, currency: r.payload.currency, valueUsd: r.payload.valueUsd ?? r.payload.goal,
         deadline: r.payload.deadline, termsCid: r.payload.termsCid, status: isClosed ? 'closed' : 'open',
         story: r.payload.story, coverUrl: r.payload.coverUrl, receiveAddress: r.payload.receiveAddress,
-        tokenId: r.payload.tokenId, creatorDid: r.from, raised, pending, backersCount,
+        tokenId: r.payload.tokenId, equityStatus: r.payload.equityStatus,
+        tokenApproved: r.payload.tokenApproved, creatorDid: r.from, raised, pending, backersCount,
         progressPercent, isExpired, daysLeft: getDaysLeft(r.payload.deadline), closedReason, txid: r.txid,
       };
     });
@@ -404,6 +408,7 @@ export function buildState(records: SignedRecord[]): ProjectedState {
     milestones, campaignUpdates, subscriptions: accepted.filter((r): r is SignedRecord<'subscription'> => r.type === 'subscription' && r.status === 'confirmed'),
     kyc: accepted.filter((r): r is SignedRecord<'kyc-attestation'> => r.type === 'kyc-attestation' && r.status === 'confirmed'),
     tasks: accepted.filter((r): r is SignedRecord<'dai-task'> => r.type === 'dai-task' && r.status === 'confirmed'),
+    applications: accepted.filter((r): r is SignedRecord<'project-application'> => r.type === 'project-application'),
     posts, licenses, paymentRequests, walletActivity,
     rejectedRecords: rejected, notifications,
   };

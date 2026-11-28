@@ -9,7 +9,8 @@ import {
 import { Avatar } from "@/components/ui/Avatar";
 import { useAuthStore } from "@/store/authStore";
 import { LinkIdeaSheet } from "./LinkIdeaSheet";
-import { feedService } from "@/services/feedService";
+import { feedService, type PublishPostAttachment } from "@/services/feedService";
+import * as ImagePicker from "expo-image-picker";
 import { useToast } from "@/hooks/useToast";
 import { useT } from "@/hooks/useT";
 import { ShieldCheck, Image as ImageIcon, X } from "lucide-react-native";
@@ -34,7 +35,7 @@ export function FeedComposer({ onPublished }: FeedComposerProps) {
   const [linkedIpId, setLinkedIpId] = useState<string | undefined>();
   const [sheetVisible, setSheetVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [hasImage, setHasImage] = useState(false);
+  const [attachment, setAttachment] = useState<PublishPostAttachment | null>(null);
 
   const warningSheetRef = useRef<BottomSheetModal>(null);
 
@@ -53,17 +54,39 @@ export function FeedComposer({ onPublished }: FeedComposerProps) {
     executePublish();
   }
 
+  async function pickImage() {
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsMultipleSelection: false,
+        quality: 0.85,
+      });
+      if (result.canceled || !result.assets[0]) return;
+      const asset = result.assets[0];
+      setAttachment({
+        uri: asset.uri,
+        mime: asset.mimeType || "image/jpeg",
+        name: asset.fileName || "image.jpg",
+      });
+    } catch (error) {
+      toast.show(
+        error instanceof Error ? error.message : "Could not open the photo library.",
+        "error",
+      );
+    }
+  }
+
   async function executePublish() {
     setSubmitting(true);
     try {
       await feedService.publish({
         body,
         linkedIpId,
-        attachmentCids: hasImage ? ["cid:mock-uploaded-image"] : undefined,
+        attachments: attachment ? [attachment] : undefined,
       });
       setBody("");
       setLinkedIpId(undefined);
-      setHasImage(false);
+      setAttachment(null);
       toast.show("Post anchored to ledger", "success");
       onPublished?.();
     } catch (err: any) {
@@ -105,12 +128,12 @@ export function FeedComposer({ onPublished }: FeedComposerProps) {
             </View>
           )}
 
-          {hasImage && (
+          {attachment && (
             <View className="mt-2 flex-row items-center justify-between bg-background/60 border border-border/40 rounded-lg px-2.5 py-1.5">
-              <Text className="text-xs text-muted">
-                Image attached (1 image)
+              <Text className="text-xs text-muted" numberOfLines={1}>
+                {attachment.name || "Image attached"}
               </Text>
-              <Pressable onPress={() => setHasImage(false)} hitSlop={6}>
+              <Pressable onPress={() => setAttachment(null)} hitSlop={6}>
                 <X size={14} color="#A39B8F" />
               </Pressable>
             </View>
@@ -132,13 +155,13 @@ export function FeedComposer({ onPublished }: FeedComposerProps) {
           </Pressable>
 
           <Pressable
-            onPress={() => setHasImage(!hasImage)}
+            onPress={() => void (attachment ? setAttachment(null) : pickImage())}
             className="flex-row items-center"
             hitSlop={6}
           >
             <ImageIcon size={16} color="#A39B8F" />
             <Text className="text-xs text-muted ml-1">
-              {hasImage ? "Remove image" : "Add image"}
+              {attachment ? "Remove image" : "Add image"}
             </Text>
           </Pressable>
         </View>

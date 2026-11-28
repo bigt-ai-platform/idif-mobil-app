@@ -79,6 +79,7 @@
       "expo-dev-client",
       "expo-font",
       "expo-secure-store",
+      "expo-notifications",
       "expo-local-authentication",
       [
         "expo-document-picker",

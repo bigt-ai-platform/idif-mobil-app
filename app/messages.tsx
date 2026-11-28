@@ -1,2 +1,5 @@
-import { DesignScreen } from '@/components/features/addendum/DesignScreen';
-export default function MessagesScreen() { return <DesignScreen kind="messages" />; }
+import MessagesScreen from '@/components/features/messages/MessagesScreen';
+
+export default function MessagesRoute() {
+  return <MessagesScreen />;
+}

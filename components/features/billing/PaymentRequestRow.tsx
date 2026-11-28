@@ -83,7 +83,7 @@ export function PaymentRequestRow({
 
       {request.memo ? (
         <Text className="text-[#D3CBBF] text-xs mb-3 italic">
-          "{request.memo}"
+          &quot;{request.memo}&quot;
         </Text>
       ) : null}
 

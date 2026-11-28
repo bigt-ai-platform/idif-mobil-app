@@ -1,0 +1,20 @@
+{
+  "name": "idif-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "IDIF-owned backend: IDIF record validation, projections and read API",
+  "scripts": {
+    "start": "node --experimental-strip-types src/server.ts",
+    "migrate": "node --experimental-strip-types src/migrate.ts",
+    "test": "node --experimental-strip-types --test src/*.test.ts",
+    "check:prod": "node --experimental-strip-types src/check-prod.ts"
+  },
+  "dependencies": {
+    "fastify": "^5.12.3",
+    "pg": "^8.13.0"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.11.10"
+  }
+}

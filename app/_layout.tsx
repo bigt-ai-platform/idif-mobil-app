@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { Slot, usePathname, useRouter, useSegments } from 'expo-router';
 import { useFonts } from 'expo-font';
+import Constants from 'expo-constants';
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -21,13 +22,26 @@ import { Toast } from '@/components/ui';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { OfflineBanner } from '@/components/features/offline/OfflineBanner';
 import { TermsUpdatedScreen } from '@/components/features/legal/TermsUpdatedScreen';
+import { MaintenanceScreen, UpdateRequiredScreen } from '@/components/features/system';
 import { LEGAL_VERSION } from '@/constants/config';
 import { isBackendLive } from '@/services/backend/config';
 import { syncBackendState } from '@/services/backend/sync';
 import { useAutoUpdatePrompt } from '@/hooks/useAppUpdate';
+import { usePushRegistration } from '@/hooks/usePushRegistration';
+import { configService } from '@/services/configService';
+import { compareVersions } from '@/utils/version';
 import '../global.css';
 
 const queryClient = new QueryClient();
+
+function remoteGate(config: Awaited<ReturnType<typeof configService.fetchConfig>>): 'none' | 'maintenance' | 'update' {
+  if (config.underMaintenance) return 'maintenance';
+  const installed =
+    Constants.expoConfig?.version ?? Constants.nativeAppVersion ?? '1.0.0';
+  return compareVersions(installed, config.minSupportedVersion) < 0
+    ? 'update'
+    : 'none';
+}
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -47,7 +61,32 @@ export default function RootLayout() {
   const pathname = usePathname();
   const router = useRouter();
   const [isReady, setIsReady] = useState(false);
+  const [gate, setGate] = useState<'none' | 'maintenance' | 'update'>('none');
   useAutoUpdatePrompt(isReady && hasHydrated && isAuthenticated);
+  usePushRegistration();
+
+  const checkRemoteConfig = useCallback(async () => {
+    try {
+      const config = await configService.fetchConfig();
+      setGate(remoteGate(config));
+    } catch {
+      // Never block the app because the optional config endpoint is down.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isReady || !hasHydrated) return;
+    let cancelled = false;
+    configService
+      .fetchConfig()
+      .then((config) => {
+        if (!cancelled) setGate(remoteGate(config));
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [isReady, hasHydrated]);
 
   useEffect(() => {
     void hydrateWallet();
@@ -107,6 +146,26 @@ export default function RootLayout() {
 
   if (!fontsLoaded) {
     return null; // Or a splash screen view
+  }
+
+  if (gate === 'maintenance') {
+    return (
+      <ErrorBoundary>
+        <SafeAreaProvider>
+          <MaintenanceScreen onRetry={checkRemoteConfig} />
+        </SafeAreaProvider>
+      </ErrorBoundary>
+    );
+  }
+
+  if (gate === 'update') {
+    return (
+      <ErrorBoundary>
+        <SafeAreaProvider>
+          <UpdateRequiredScreen />
+        </SafeAreaProvider>
+      </ErrorBoundary>
+    );
   }
 
   if (isAuthenticated && (consentVersion || 0) < LEGAL_VERSION) {

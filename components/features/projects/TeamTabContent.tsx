@@ -13,6 +13,10 @@ import { RoleBadge } from "@/components/ui/RoleBadge";
 import { useIdifState } from "@/hooks/useIdifState";
 import { useAuthStore } from "@/store/authStore";
 import { useT } from "@/hooks/useT";
+import { useToast } from "@/hooks";
+import { chainService } from "@/services/chainService";
+import { isBackendLive } from "@/services/backend/config";
+import { chainTransactionStatus } from "@/services/backend/api";
 import { SuggestedPeopleSection } from "@/components/features/matching/SuggestedPeopleSection";
 
 interface TeamTabContentProps {
@@ -144,21 +148,29 @@ export function TeamTabContent({
   const { t } = useT();
   const state = useIdifState();
   const activeDid = useAuthStore((s) => s.activeDid);
+  const toast = useToast();
 
   const [filter, setFilter] = useState<RosterFilter>("all");
 
+  const project = state.projects.find(
+    (entry) => entry.id === projectId || entry.groupId === projectId,
+  );
+  const groupId =
+    project?.groupId ??
+    (/^[0-9a-f]{64}$/.test(projectId) ? projectId : "");
+
   // Ledger state derivation
   const ledgerMembers = state.members.filter(
-    (m) => m.groupId === "group-aqualoop" || !m.groupId,
+    (m) => Boolean(groupId) && m.groupId === groupId,
   );
   const worklogs = state.worklogs.filter(
-    (w) => w.payload.projectId === projectId || !w.payload.projectId,
+    (w) => w.payload.projectId === projectId,
   );
 
   // Consolidated member roster
   const membersList: MemberItem[] = useMemo(() => {
     if (ledgerMembers.length === 0) {
-      return DEFAULT_MEMBERS;
+      return isBackendLive ? [] : DEFAULT_MEMBERS;
     }
 
     return ledgerMembers.map((m, idx) => {
@@ -209,11 +221,78 @@ export function TeamTabContent({
   }, [membersList]);
 
   const isLead = useMemo(() => {
-    const me = membersList.find(
-      (m) => m.did === activeDid || m.did.includes(activeDid.replace("did:idif:", ""))
-    );
-    return me?.role === "Owner" || me?.role === "Maintainer" || activeDid === "did:idif:ada-okoye";
-  }, [membersList, activeDid]);
+    if (project?.ownerDid === activeDid) return true;
+    const me = membersList.find((m) => m.did === activeDid);
+    if (me?.role === "Owner" || me?.role === "Maintainer") return true;
+    return !isBackendLive && activeDid === "did:idif:ada-okoye";
+  }, [membersList, activeDid, project?.ownerDid]);
+
+  const applications = state.applications.filter(
+    (application) =>
+      application.payload.projectId === (groupId || projectId) &&
+      application.payload.status === "submitted",
+  );
+
+  async function decideApplication(
+    applicant: string,
+    status: "accepted" | "declined",
+    pitch: string,
+  ) {
+    try {
+      await chainService.anchor(
+        "project-application",
+        {
+          applicationId: `${groupId}-${applicant.slice(-10)}`,
+          projectId: groupId,
+          pitch,
+          description: pitch,
+          applicant,
+          status,
+        },
+        { from: activeDid, to: groupId },
+      );
+      toast.show(
+        status === "accepted" ? "Applicant accepted." : "Application declined.",
+        "success",
+      );
+    } catch (error) {
+      toast.show(
+        error instanceof Error && error.message === "WALLET_LOCKED"
+          ? "Unlock your wallet to record this decision."
+          : "Could not record the application decision.",
+        "error",
+      );
+    }
+  }
+
+  const payouts = state.payouts.filter(
+    (payout) => payout.payload.projectId === (groupId || projectId),
+  );
+
+  async function checkPayout(txRef?: string) {
+    if (!isBackendLive) {
+      toast.show("Settlement verification runs against the live chain relay.", "info");
+      return;
+    }
+    if (!txRef) {
+      toast.show("This payout has no transfer reference yet.", "info");
+      return;
+    }
+    try {
+      const result = await chainTransactionStatus(txRef);
+      const status = String(result.status ?? "").toLowerCase();
+      if (["confirmed", "final", "finalized", "settled"].includes(status)) {
+        toast.show(
+          "Transfer confirmed; the indexer will reconcile the payout.",
+          "success",
+        );
+      } else {
+        toast.show(`Chain status: ${status || "pending"}.`, "info");
+      }
+    } catch {
+      toast.show("Could not verify the payout yet.", "error");
+    }
+  }
 
   return (
     <ScrollView
@@ -287,6 +366,200 @@ export function TeamTabContent({
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* Pending applications (owner/maintainer only) */}
+      {isLead && applications.length > 0 ? (
+        <View
+          style={{
+            backgroundColor: "#1C1914",
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "#2D2820",
+            padding: 16,
+            gap: 12,
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: "PlusJakartaSans_700Bold",
+              fontSize: 15,
+              color: "#E9E1D8",
+            }}
+          >
+            Applications ({applications.length})
+          </Text>
+          {applications.map((application) => (
+            <View
+              key={application.txid}
+              style={{
+                gap: 8,
+                paddingTop: 10,
+                borderTopWidth: 1,
+                borderTopColor: "rgba(157,143,122,0.2)",
+              }}
+            >
+              <Text
+                style={{
+                  fontFamily: "Inter_600SemiBold",
+                  fontSize: 12,
+                  color: "#E9E1D8",
+                }}
+                numberOfLines={1}
+              >
+                {application.from}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: "Inter_400Regular",
+                  fontSize: 12,
+                  lineHeight: 18,
+                  color: "#9D8F7A",
+                }}
+                numberOfLines={3}
+              >
+                {application.payload.pitch || "No pitch provided."}
+              </Text>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <TouchableOpacity
+                  onPress={() =>
+                    void decideApplication(
+                      application.from,
+                      "accepted",
+                      application.payload.pitch,
+                    )
+                  }
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: 8,
+                    backgroundColor: "#FFBB39",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: "Inter_600SemiBold",
+                      fontSize: 11,
+                      color: "#16130E",
+                    }}
+                  >
+                    Accept
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() =>
+                    void decideApplication(
+                      application.from,
+                      "declined",
+                      application.payload.pitch,
+                    )
+                  }
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: "#2D2820",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: "Inter_600SemiBold",
+                      fontSize: 11,
+                      color: "#9D8F7A",
+                    }}
+                  >
+                    Decline
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      {/* Pending payouts (owner/maintainer only) */}
+      {isLead && payouts.length > 0 ? (
+        <View
+          style={{
+            backgroundColor: "#1C1914",
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: "#2D2820",
+            padding: 16,
+            gap: 10,
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: "PlusJakartaSans_700Bold",
+              fontSize: 15,
+              color: "#E9E1D8",
+            }}
+          >
+            Payouts ({payouts.length})
+          </Text>
+          {payouts.map((payout) => (
+            <View
+              key={payout.txid}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 10,
+                paddingTop: 8,
+                borderTopWidth: 1,
+                borderTopColor: "rgba(157,143,122,0.15)",
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    fontFamily: "Inter_600SemiBold",
+                    fontSize: 12,
+                    color: "#E9E1D8",
+                  }}
+                  numberOfLines={1}
+                >
+                  {payout.payload.toDid}
+                </Text>
+                <Text
+                  style={{
+                    fontFamily: "Inter_400Regular",
+                    fontSize: 11,
+                    color: "#9D8F7A",
+                    marginTop: 2,
+                  }}
+                >
+                  {payout.payload.amount.toLocaleString()} {payout.payload.token}
+                  {payout.payload.settlementVerified ? " · settled" : " · pending"}
+                </Text>
+              </View>
+              {!payout.payload.settlementVerified ? (
+                <TouchableOpacity
+                  onPress={() => void checkPayout(payout.payload.txRef)}
+                  style={{
+                    paddingHorizontal: 10,
+                    paddingVertical: 6,
+                    borderRadius: 8,
+                    borderWidth: 1,
+                    borderColor: "#2D2820",
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontFamily: "Inter_600SemiBold",
+                      fontSize: 10,
+                      color: "#FFBB39",
+                    }}
+                  >
+                    Verify
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ))}
+        </View>
+      ) : null}
 
       {/* Cycle Summary & Contribution Card */}
       <View

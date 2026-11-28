@@ -3,11 +3,12 @@ import { View, Text } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 interface BalanceBlockProps {
-  amountBig: number;
-  amountUsd: number;
+  amountBig: number | null;
+  amountUsd: number | null;
 }
 
 export function BalanceBlock({ amountBig, amountUsd }: BalanceBlockProps) {
+  const known = amountBig !== null && amountUsd !== null;
   return (
     <LinearGradient
       colors={['#231E17', '#17130E']}
@@ -22,14 +23,16 @@ export function BalanceBlock({ amountBig, amountUsd }: BalanceBlockProps) {
         </Text>
         <View className="flex-row items-center bg-surface/70 border border-border/50 px-2 py-0.5 rounded-full">
           <View className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5" />
-          <Text className="text-[10px] text-muted font-medium">On-chain</Text>
+          <Text className="text-[10px] text-muted font-medium">
+            {known ? 'On-chain' : 'Companion wallet'}
+          </Text>
         </View>
       </View>
 
       {/* Main Balance Display */}
       <View className="flex-row items-baseline mt-1">
         <Text className="text-3xl font-bold text-text tracking-tight mr-2">
-          {amountBig.toLocaleString()}
+          {known ? amountBig.toLocaleString() : '—'}
         </Text>
         <View className="bg-primary/20 border border-primary/30 px-2 py-0.5 rounded-md">
           <Text className="text-xs font-bold text-primary tracking-wide">BIG</Text>
@@ -39,11 +42,11 @@ export function BalanceBlock({ amountBig, amountUsd }: BalanceBlockProps) {
       {/* USD Equivalent and Conversion Rate */}
       <View className="flex-row items-center justify-between mt-2 pt-2 border-t border-border/30">
         <Text className="text-xs text-muted font-medium">
-          ≈ ${amountUsd.toLocaleString()} USD
+          {known ? `≈ $${amountUsd.toLocaleString()} USD` : 'Open your wallet to see funds'}
         </Text>
-        <Text className="text-[11px] text-muted/70">
-          1 BIG ≈ $0.50
-        </Text>
+        {known ? (
+          <Text className="text-[11px] text-muted/70">1 BIG ≈ $0.50</Text>
+        ) : null}
       </View>
     </LinearGradient>
   );

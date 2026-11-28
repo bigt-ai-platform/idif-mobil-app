@@ -48,6 +48,7 @@ import * as Clipboard from "expo-clipboard";
 import * as DocumentPicker from "expo-document-picker";
 import { useFiles } from "@/hooks/useFiles";
 import { fileService } from "@/services/fileService";
+import { isBackendLive } from "@/services/backend/config";
 import { StorageMeter } from "@/components/features/files/StorageMeter";
 import { FolderTile } from "@/components/features/files/FolderTile";
 import { FileTile } from "@/components/features/files/FileTile";
@@ -229,6 +230,10 @@ export default function FilesScreen() {
     customName?: string,
     customSize?: number,
   ) => {
+    if (isBackendLive) {
+      await handlePickDocument();
+      return;
+    }
     const targetFolder = uploadFolderId || folders[0]?.id || "folder_default";
     const name = customName || uploadFileName.trim() || "New_Asset_Spec.pdf";
     const size =
@@ -257,6 +262,31 @@ export default function FilesScreen() {
       });
       if (!res.canceled && res.assets && res.assets[0]) {
         const doc = res.assets[0];
+        if (isBackendLive) {
+          const targetFolder =
+            uploadFolderId || folders[0]?.id || "folder_default";
+          setIsUploading(true);
+          try {
+            await fileService.uploadPicked(targetFolder, {
+              uri: doc.uri,
+              name: doc.name,
+              sizeBytes: doc.size ?? 0,
+              mimeType: doc.mimeType ?? undefined,
+            });
+            toast.show(`Uploaded "${doc.name}" to the content gateway`);
+            setShowUploadModal(false);
+            setUploadFileName("");
+            refresh();
+          } catch (error) {
+            toast.show(
+              error instanceof Error ? error.message : "Failed to upload file",
+              "error",
+            );
+          } finally {
+            setIsUploading(false);
+          }
+          return;
+        }
         await handlePerformUpload(doc.name, doc.size ?? 2048576);
       }
     } catch {

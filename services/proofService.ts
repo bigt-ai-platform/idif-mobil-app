@@ -48,19 +48,17 @@ export const proofService = {
       }
 
       const detail = await getIp(ipId);
-      let certificate: Record<string, unknown> | null = null;
-      try {
-        const res = await fetch(`${ipCertificateUrl(ipId)}?format=json`);
-        if (res.ok) certificate = (await res.json()) as Record<string, unknown>;
-      } catch {
-        certificate = null;
-      }
-
-      const anchor = (certificate?.anchor ?? {}) as {
-        txid?: string;
-        chainlength?: number;
-        blockHash?: string;
+      const res = await fetch(`${ipCertificateUrl(ipId)}?format=json`);
+      if (!res.ok) throw new Error('Confirmed certificate unavailable');
+      const certificate = (await res.json()) as {
+        txid: string;
+        anchorTxid?: string | null;
+        anchoredAt: string;
+        chainConfirmedAt?: string | null;
       };
+      if (certificate.txid !== detail.asset.txid || !Number.isFinite(Date.parse(certificate.anchoredAt))) {
+        throw new Error('Certificate does not match the confirmed claim');
+      }
       const kind = String(detail.asset.ipKind ?? 'copyright');
       const kindLabel =
         kind === 'patent'
@@ -77,11 +75,11 @@ export const proofService = {
         projectId,
         projectTitle: detail.asset.title,
         fingerprint: detail.asset.docHash ?? detail.asset.txid,
-        txId: anchor.txid ?? detail.asset.txid,
+        txId: certificate.anchorTxid ?? certificate.txid,
         network: 'BigTangle L1-SOCIAL',
-        blockNumber: anchor.chainlength != null ? `#${anchor.chainlength}` : '—',
+        blockNumber: '—',
         protectionType: kindLabel,
-        timestamp: new Date(detail.asset.ts).toISOString(),
+        timestamp: certificate.chainConfirmedAt ?? certificate.anchoredAt,
         inventorName: detail.asset.owner,
         verificationUrl: ipCertificateUrl(ipId),
       };
@@ -112,7 +110,7 @@ export const proofService = {
             matched: true,
             fingerprint,
             matchedProjectTitle: matched.title,
-            matchedTimestamp: new Date(matched.ts).toISOString(),
+            matchedTimestamp: matched.confirmedAt,
           }
         : { matched: false, fingerprint };
     }

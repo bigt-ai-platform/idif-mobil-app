@@ -43,6 +43,20 @@ export interface PublishDraft {
   jurisdictions: JurisdictionCode[];
   coAuthors: string[];
   timestampOnly: boolean;
+  /**
+   * Result of a successful IP registration that happened before the workspace
+   * step failed. Kept so a retry does not anchor a second registration.
+   */
+  ipRegistration?: {
+    ipId: string;
+    txid: string;
+    docCid: string;
+    docHash: string;
+    /** Title committed by the registration; a changed title needs a new one. */
+    title: string;
+    /** Selected-file set at registration time; changed files need a new one. */
+    filesKey: string;
+  };
 }
 
 export interface PublishResult {

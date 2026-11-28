@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -33,12 +33,16 @@ import {
 } from "@/components/ui";
 import { useLedgerStore } from "@/store/ledgerStore";
 import { chainService } from "@/services/chainService";
+import { taskService, type BoardTask } from "@/services/taskService";
+import { chainTransactionStatus } from "@/services/backend/api";
+import { isBackendLive } from "@/services/backend/config";
 import { settlementService } from "@/services/settlementService";
 import { walletService } from "@/services/walletService";
 import { useAuthStore } from "@/store/authStore";
 import { useIdifState } from "@/hooks/useIdifState";
 import { useToast } from "@/hooks";
 import { seedDids } from "@/data/seedLedger";
+import { PERSON_DIRECTORY } from "@/utils/search";
 import { PlanScreenBlock } from "./PlanScreenBlock";
 import type { TeamRole } from "@/types/records";
 
@@ -1167,6 +1171,8 @@ export function WorklogScreen() {
     "Desiccant wheel CAD model v2",
   );
   const [hours, setHours] = useState("6.5");
+  const [projectId, setProjectId] = useState("");
+  const [payoutAmount, setPayoutAmount] = useState("390");
   const [txRef, setTxRef] = useState("");
   const [verification, setVerification] = useState<
     "Not checked" | "Verified" | "Not found"
@@ -1181,10 +1187,23 @@ export function WorklogScreen() {
   const worklogs = ledgerState.worklogs.filter(
     (entry) => entry.from === activeDid,
   );
+  const projects = ledgerState.projects.filter(
+    (project) =>
+      project.ownerDid === activeDid ||
+      ledgerState.members.some(
+        (member) => member.groupId === project.groupId && member.did === activeDid,
+      ),
+  );
+  const selectedProject =
+    projects.find((project) => project.id === projectId) ?? projects[0];
 
   async function submitWorklog() {
     if (!description.trim() || Number(hours) <= 0) {
       toast.show("Please enter a description and positive hours.", "error");
+      return;
+    }
+    if (!selectedProject) {
+      toast.show("Create or join a project before logging work.", "error");
       return;
     }
     if (walletLocked) {
@@ -1193,18 +1212,22 @@ export function WorklogScreen() {
     }
     setBusy(true);
     try {
+      const now = new Date();
+      const periodStart = new Date(now.getFullYear(), now.getMonth(), 1)
+        .toISOString()
+        .slice(0, 10);
       await chainService.anchor(
         "worklog",
         {
-          projectId: "project-aqualoop",
+          projectId: selectedProject.groupId || selectedProject.id,
           hours: Number(hours),
           desc: description.trim(),
-          periodStart: "2026-10-01",
-          periodEnd: new Date().toISOString().slice(0, 10),
+          periodStart,
+          periodEnd: now.toISOString().slice(0, 10),
           status: "submitted",
           memberDid: activeDid,
         },
-        { from: activeDid, to: "project-aqualoop" },
+        { from: activeDid, to: selectedProject.groupId || selectedProject.id },
       );
       toast.show("Worklog appended to ledger.", "success");
       setDescription("");
@@ -1224,13 +1247,22 @@ export function WorklogScreen() {
       toast.show("Please enter transaction reference to verify.", "error");
       return;
     }
+    if (!selectedProject) {
+      toast.show("Select a project before verifying a payout.", "error");
+      return;
+    }
+    const amount = Number(payoutAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      toast.show("Enter a positive payout amount.", "error");
+      return;
+    }
     try {
       const result = await settlementService.verify({
         txRef: txRef.trim(),
         toAddress: activeDid,
         token: "BIG",
-        amount: 390,
-        memo: "AquaLoop worklog payout",
+        amount,
+        memo: `${selectedProject.title} worklog payout`,
       });
       const status = result.settled ? "Verified" : "Not found";
       setVerification(status);
@@ -1286,6 +1318,65 @@ export function WorklogScreen() {
           >
             Log New Contribution
           </Text>
+
+          <View>
+            <Text
+              style={{
+                fontFamily: "Inter_500Medium",
+                fontSize: 13,
+                color: colors.muted,
+                marginBottom: 6,
+              }}
+            >
+              Project
+            </Text>
+            {projects.length ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 8 }}
+              >
+                {projects.map((project) => {
+                  const active = selectedProject?.id === project.id;
+                  return (
+                    <Pressable
+                      key={project.id}
+                      testID={`worklog-project-${project.id}`}
+                      onPress={() => setProjectId(project.id)}
+                      style={{
+                        paddingHorizontal: 12,
+                        paddingVertical: 8,
+                        borderRadius: 999,
+                        borderWidth: 1,
+                        borderColor: active ? colors.primary : colors.border,
+                        backgroundColor: active ? `${colors.primary}22` : colors.background,
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontFamily: "Inter_600SemiBold",
+                          fontSize: 12,
+                          color: active ? colors.primary : colors.muted,
+                        }}
+                      >
+                        {project.title}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+            ) : (
+              <Text
+                style={{
+                  fontFamily: "Inter_400Regular",
+                  fontSize: 13,
+                  color: colors.muted,
+                }}
+              >
+                No projects yet. Create or join a project to log work.
+              </Text>
+            )}
+          </View>
 
           <View>
             <Text
@@ -1483,6 +1574,37 @@ export function WorklogScreen() {
               color: colors.text,
             }}
           />
+          <View>
+            <Text
+              style={{
+                fontFamily: "Inter_500Medium",
+                fontSize: 13,
+                color: colors.muted,
+                marginBottom: 6,
+              }}
+            >
+              Payout Amount (BIG)
+            </Text>
+            <TextInput
+              value={payoutAmount}
+              onChangeText={setPayoutAmount}
+              keyboardType="decimal-pad"
+              placeholder="390"
+              placeholderTextColor={colors.muted}
+              testID="payout-amount-input"
+              style={{
+                height: 48,
+                borderRadius: 12,
+                backgroundColor: colors.background,
+                borderWidth: 1,
+                borderColor: colors.border,
+                paddingHorizontal: 14,
+                fontFamily: "Inter_500Medium",
+                fontSize: 15,
+                color: colors.text,
+              }}
+            />
+          </View>
           <Button
             label="Verify on chain"
             variant="secondary"
@@ -2097,38 +2219,15 @@ export function InviteScreen() {
 /* -------------------------------------------------------------------------- */
 export function PeopleScreen() {
   const [filter, setFilter] = useState("");
-  const toast = useToast();
+  const router = useRouter();
 
-  const people = [
-    {
-      name: "Maya Okafor",
-      role: "Lead Creator",
-      did: "did:idif:maya-okafor",
-      specialty: "CleanTech & Hardware",
-      verified: true,
-    },
-    {
-      name: "Jon Bell",
-      role: "Cryptographer",
-      did: "did:idif:jon-bell",
-      specialty: "Zero-Knowledge Provers",
-      verified: true,
-    },
-    {
-      name: "Amara Mensah",
-      role: "Angel Investor",
-      did: "did:idif:amara-mensah",
-      specialty: "Decentralized Infrastructure",
-      verified: true,
-    },
-    {
-      name: "Elena Vance",
-      role: "Systems Architect",
-      did: "did:idif:elena-vance",
-      specialty: "Enclave Runtimes",
-      verified: true,
-    },
-  ];
+  const people = PERSON_DIRECTORY.map((person) => ({
+    name: person.name,
+    role: person.role,
+    did: person.did,
+    specialty: person.skills.join(", "),
+    verified: true,
+  }));
 
   const filtered = people.filter(
     (p) =>
@@ -2154,6 +2253,21 @@ export function PeopleScreen() {
           title="Peer Directory"
           subtitle="Discover verified collaborators with signed cryptographic credentials."
         />
+
+        {isBackendLive ? (
+          <Text
+            style={{
+              marginBottom: 12,
+              fontFamily: "Inter_400Regular",
+              fontSize: 11,
+              lineHeight: 16,
+              color: colors.muted,
+            }}
+          >
+            This directory lists seed profiles. Open a profile posted in the
+            feed, or search, to reach a live did:key account.
+          </Text>
+        ) : null}
 
         <View
           style={{
@@ -2239,10 +2353,7 @@ export function PeopleScreen() {
               <TouchableOpacity
                 activeOpacity={0.7}
                 onPress={() => {
-                  toast.show(
-                    `Collaboration request sent to ${person.name}`,
-                    "success",
-                  );
+                  router.push(`/people/${encodeURIComponent(person.did)}` as never);
                 }}
                 style={{
                   paddingHorizontal: 12,
@@ -2260,7 +2371,7 @@ export function PeopleScreen() {
                     color: colors.primary,
                   }}
                 >
-                  Connect
+                  View profile
                 </Text>
               </TouchableOpacity>
             </View>
@@ -2378,29 +2489,105 @@ export function ProjectsScreen() {
 /*                                Tasks Screen                                */
 /* -------------------------------------------------------------------------- */
 export function TasksScreen() {
-  const tasks = [
-    {
-      id: "task-01",
-      title: "Audit zero-knowledge circuit constraints",
-      project: "AquaLoop",
-      status: "protected" as const,
-      label: "Settled",
-    },
-    {
-      id: "task-02",
-      title: "Draft Paris Convention patent schematic claims",
-      project: "AquaLoop",
-      status: "pending" as const,
-      label: "Submitted",
-    },
-    {
-      id: "task-03",
-      title: "Benchmark sub-second peer handoff latency",
-      project: "Open Atlas",
-      status: "pending" as const,
-      label: "In Review",
-    },
-  ];
+  const state = useIdifState();
+  const activeDid = useAuthStore((s) => s.activeDid);
+  const toast = useToast();
+  const [board, setBoard] = useState<BoardTask[]>([]);
+  const [title, setTitle] = useState("");
+  const [spec, setSpec] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const refreshBoard = async () => {
+    if (!isBackendLive) return;
+    setBoard(await taskService.list(activeDid));
+  };
+
+  useEffect(() => {
+    if (!isBackendLive) return;
+    let cancelled = false;
+    taskService
+      .list(activeDid)
+      .then((rows) => {
+        if (!cancelled) setBoard(rows);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [activeDid]);
+
+  const rows = isBackendLive
+    ? board.map((task) => ({
+        id: task.id,
+        title: task.title,
+        detail:
+          task.spec?.trim() ||
+          taskService.projectIdOf(task) ||
+          "dai board task",
+        status:
+          task.status === "done"
+            ? ("protected" as const)
+            : ("pending" as const),
+        label: String(task.status),
+        done: task.status === "done",
+      }))
+    : state.tasks.map((record) => {
+        const payload = record.payload;
+        return {
+          id: payload.taskId,
+          title: payload.title,
+          detail: payload.description || payload.projectId || "Task",
+          status:
+            payload.status === "done"
+              ? ("protected" as const)
+              : ("pending" as const),
+          label: String(payload.status),
+          done: payload.status === "done",
+        };
+      });
+
+  async function createTask() {
+    if (!title.trim() || busy) return;
+    setBusy(true);
+    try {
+      const project = state.projects.find(
+        (entry) => entry.ownerDid === activeDid,
+      );
+      await taskService.create({
+        title,
+        spec,
+        projectId: project?.id,
+      });
+      setTitle("");
+      setSpec("");
+      await refreshBoard();
+      toast.show("Task anchored to the ledger.", "success");
+    } catch (error) {
+      toast.show(
+        error instanceof Error && error.message === "WALLET_LOCKED"
+          ? "Unlock your wallet to create a task."
+          : "Could not create the task.",
+        "error",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function markDone(taskId: string) {
+    try {
+      await taskService.setStatus(taskId, "done");
+      await refreshBoard();
+      toast.show("Task marked done.", "success");
+    } catch (error) {
+      toast.show(
+        error instanceof Error && error.message === "WALLET_LOCKED"
+          ? "Unlock your wallet to update the task."
+          : "Could not update the task.",
+        "error",
+      );
+    }
+  }
 
   return (
     <KeyboardAvoidingView
@@ -2418,11 +2605,126 @@ export function TasksScreen() {
       >
         <Header
           title="Verifiable Tasks"
-          subtitle="Cryptographically verified commitments anchored to project workspaces."
+          subtitle="dai board tasks anchored as signed social.dai-task records."
         />
 
+        <View
+          style={{
+            marginTop: 8,
+            marginBottom: 14,
+            padding: 14,
+            borderRadius: 14,
+            backgroundColor: colors.surface,
+            borderWidth: 1,
+            borderColor: colors.border,
+            gap: 8,
+          }}
+        >
+          <Text
+            style={{
+              fontFamily: "Inter_600SemiBold",
+              fontSize: 13,
+              color: colors.text,
+            }}
+          >
+            New task
+          </Text>
+          <TextInput
+            value={title}
+            onChangeText={setTitle}
+            placeholder="Task title"
+            placeholderTextColor={colors.muted}
+            testID="task-title-input"
+            style={{
+              borderRadius: 10,
+              borderWidth: 1,
+              borderColor: colors.border,
+              paddingHorizontal: 12,
+              paddingVertical: 9,
+              color: colors.text,
+              fontFamily: "Inter_400Regular",
+              fontSize: 14,
+            }}
+          />
+          <TextInput
+            value={spec}
+            onChangeText={setSpec}
+            placeholder="Specification / acceptance criteria"
+            placeholderTextColor={colors.muted}
+            multiline
+            testID="task-spec-input"
+            style={{
+              minHeight: 64,
+              borderRadius: 10,
+              borderWidth: 1,
+              borderColor: colors.border,
+              paddingHorizontal: 12,
+              paddingVertical: 9,
+              color: colors.text,
+              fontFamily: "Inter_400Regular",
+              fontSize: 13,
+            }}
+          />
+          <TouchableOpacity
+            onPress={() => void createTask()}
+            disabled={busy || !title.trim()}
+            testID="task-create-btn"
+            style={{
+              alignSelf: "flex-start",
+              paddingHorizontal: 14,
+              paddingVertical: 8,
+              borderRadius: 10,
+              backgroundColor:
+                title.trim() && !busy ? colors.primary : colors.surfaceVariant,
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: "Inter_600SemiBold",
+                fontSize: 12,
+                color: colors.background,
+              }}
+            >
+              {busy ? "Anchoring…" : "Anchor task"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {rows.length === 0 ? (
+          <View
+            style={{
+              padding: 18,
+              borderRadius: 14,
+              backgroundColor: colors.surface,
+              borderWidth: 1,
+              borderColor: colors.border,
+            }}
+          >
+            <Text
+              style={{
+                fontFamily: "Inter_600SemiBold",
+                fontSize: 14,
+                color: colors.text,
+              }}
+            >
+              No tasks anchored yet
+            </Text>
+            <Text
+              style={{
+                marginTop: 4,
+                fontFamily: "Inter_400Regular",
+                fontSize: 12,
+                lineHeight: 18,
+                color: colors.muted,
+              }}
+            >
+              Create the first task above; it is signed by your wallet key.
+            </Text>
+          </View>
+        ) : null}
+
         <View style={{ gap: 10 }}>
-          {tasks.map((task) => (
+          {rows.map((task) => (
             <View
               key={task.id}
               style={{
@@ -2434,9 +2736,10 @@ export function TasksScreen() {
                 flexDirection: "row",
                 alignItems: "center",
                 justifyContent: "space-between",
+                gap: 10,
               }}
             >
-              <View style={{ flex: 1, paddingRight: 12 }}>
+              <View style={{ flex: 1 }}>
                 <Text
                   style={{
                     fontFamily: "Inter_600SemiBold",
@@ -2453,11 +2756,36 @@ export function TasksScreen() {
                     color: colors.muted,
                     marginTop: 4,
                   }}
+                  numberOfLines={2}
                 >
-                  {task.project}
+                  {task.detail}
                 </Text>
               </View>
-              <StatusBadge status={task.status} label={task.label} />
+              <View style={{ alignItems: "flex-end", gap: 6 }}>
+                <StatusBadge status={task.status} label={task.label} />
+                {!task.done ? (
+                  <TouchableOpacity
+                    onPress={() => void markDone(task.id)}
+                    style={{
+                      paddingHorizontal: 8,
+                      paddingVertical: 4,
+                      borderRadius: 8,
+                      borderWidth: 1,
+                      borderColor: colors.border,
+                    }}
+                  >
+                    <Text
+                      style={{
+                        fontFamily: "Inter_600SemiBold",
+                        fontSize: 10,
+                        color: colors.primary,
+                      }}
+                    >
+                      Mark done
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
+              </View>
             </View>
           ))}
         </View>
@@ -3396,15 +3724,35 @@ function shortHash(value: string, head = 10, tail = 8) {
   return `${value.slice(0, head)}…${value.slice(-tail)}`;
 }
 
-export function CertificateDetailsScreen() {
+export function CertificateDetailsScreen({
+  ipId: requestedIpId,
+  txid: requestedTxid,
+}: { ipId?: string; txid?: string } = {}) {
   const router = useRouter();
   const toast = useToast();
   const records = useLedgerStore((s) => s.records);
-  // Latest claim, not merely the last array slot: in live mode the projection
-  // cache is replaced by sync, so array order is not chronological.
-  const record = records
-    .filter((item) => item.type === "ip-register")
-    .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts))[0];
+  // Prefer the exact anchor the caller came from. Falling back to "latest"
+  // keeps the guide's unparameterised link working, but publish success always
+  // passes the ipId/txid it just created.
+  const registrations = records.filter((item) => item.type === "ip-register");
+  const byTxid = requestedTxid
+    ? registrations.find((item) => item.txid === requestedTxid) ?? null
+    : null;
+  const byIpId = requestedIpId
+    ? [...registrations]
+        .filter(
+          (item) => (item.payload as { ipId?: string }).ipId === requestedIpId,
+        )
+        .sort((a, b) => Date.parse(b.ts) - Date.parse(a.ts))[0] ?? null
+    : null;
+  const record =
+    byTxid ??
+    byIpId ??
+    (requestedTxid || requestedIpId
+      ? null
+      : [...registrations].sort(
+          (a, b) => Date.parse(b.ts) - Date.parse(a.ts),
+        )[0] ?? null);
   const [verification, setVerification] = useState<string>("Not checked");
   const [verified, setVerified] = useState<boolean | null>(null);
   const [checking, setChecking] = useState(false);
@@ -3414,7 +3762,10 @@ export function CertificateDetailsScreen() {
     else router.replace("/(tabs)/profile");
   }
 
-  const payload = (record?.payload ?? {}) as { ipId?: string };
+  const payload = (record?.payload ?? {}) as {
+    ipId?: string;
+    docHash?: string;
+  };
   const certificateId = record
     ? `CERT-${record.txid.slice(2, 14).toUpperCase()}`
     : null;
@@ -3441,11 +3792,9 @@ export function CertificateDetailsScreen() {
       copy: record?.txid,
     },
     {
-      label: "Block hash",
-      value:
-        record?.status === "confirmed"
-          ? `0x${record.txid.slice(2).split("").reverse().join("").slice(0, 32)}`
-          : "Pending confirmation",
+      label: "Document hash",
+      value: payload.docHash ? shortHash(payload.docHash, 14, 8) : "—",
+      copy: payload.docHash,
     },
     {
       label: "Chain height",
@@ -3466,6 +3815,24 @@ export function CertificateDetailsScreen() {
     }
     setChecking(true);
     try {
+      if (isBackendLive) {
+        // Ask the chain relay, not the local projection cache.
+        const result = await chainTransactionStatus(record.txid);
+        const status = String(result.status ?? "unknown");
+        const confirmed = ["confirmed", "final", "finalized", "settled"].includes(
+          status.toLowerCase(),
+        );
+        setVerification(status);
+        setVerified(confirmed);
+        toast.show(
+          confirmed
+            ? `Verified on chain · ${status}`
+            : `Chain status: ${status}`,
+          confirmed ? "success" : "error",
+        );
+        return;
+      }
+
       const result = await chainService.getTransactionStatus(record.txid);
       if (result.found) {
         setVerification(
@@ -3540,6 +3907,18 @@ export function CertificateDetailsScreen() {
         <Text className="mt-1.5 text-sm leading-5 text-muted">
           Independently verify immutable ownership and timestamp anchors.
         </Text>
+
+        {!record ? (
+          <View className="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
+            <Text className="text-sm font-semibold text-primary">
+              No anchored claim found
+            </Text>
+            <Text className="mt-1 text-xs leading-5 text-muted">
+              This certificate has no matching IP registration in the current
+              ledger cache. Publish the record or refresh the ledger first.
+            </Text>
+          </View>
+        ) : null}
 
         {/* Status card */}
         <View

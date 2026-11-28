@@ -73,7 +73,7 @@ export function OwnershipSection({
                 Transfer rights
               </Text>
               <Text className="text-xs text-muted mt-0.5">
-                Moves ownership to someone else. Can't be undone.
+                Moves ownership to someone else. Can&apos;t be undone.
               </Text>
             </View>
             <ArrowRight size={16} color="#E0A01B" />

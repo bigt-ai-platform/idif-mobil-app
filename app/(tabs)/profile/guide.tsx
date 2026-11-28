@@ -215,7 +215,7 @@ export default function IdifDemoGuideScreen() {
           <Text className="text-[#B9AC98] text-xs leading-5">
             {t(
               "guide.statusBody",
-              "Validated live: sign-in, publish/protect, IP register, project, certificate, licence, subscription and KYC. Wallet-file creation, export/import and device-credential unlock are live. The BIG/ETH payment steps use the companion wallet's rails; attaching the returned transaction reference to the IDIF pledge/subscription record is the remaining wiring. Space ACL/encrypted items, worklog→verified payout and campaign creation are still being wired for a fully live run.",
+              "Validated live: sign-in, publish/protect, IP register, project, certificate, licence, subscription and KYC. Wallet-file creation, export/import and device-credential unlock are live. Pledges verify the wallet's transaction id before anchoring; subscription payments still use the companion wallet handoff without verification. Space ACL/encrypted items, verified payouts and campaign creation are still being wired for a fully live run.",
             )}
           </Text>
         </View>

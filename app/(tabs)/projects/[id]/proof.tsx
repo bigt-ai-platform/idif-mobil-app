@@ -49,21 +49,49 @@ export default function ProjectProofScreen() {
     );
   }
 
-  // Find linked IP asset and current owner
-  const asset =
-    state.ipAssets.find(
-      (a) => a.ipId === id || a.ipId === (project as any)?.ipId || a.title === project?.title
-    ) ?? state.ipAssets[0];
+  // Find the IP asset linked by this project; never fall back to an unrelated
+  // first asset (that could show another project's proof).
+  const linked = state.projects.find((entry) => entry.id === id);
+  const asset = linked?.ipId
+    ? state.ipAssets.find((entry) => entry.ipId === linked.ipId)
+    : undefined;
 
-  const targetIpId = asset?.ipId ?? id ?? 'default-ip';
+  if (!asset) {
+    return (
+      <View style={{ padding: 32, alignItems: 'center', gap: 12 }}>
+        <Text
+          style={{
+            fontFamily: 'PlusJakartaSans_600SemiBold',
+            fontSize: 18,
+            color: '#E9E1D8',
+            textAlign: 'center',
+          }}
+        >
+          No Proof Available
+        </Text>
+        <Text
+          style={{
+            fontFamily: 'Inter_400Regular',
+            fontSize: 14,
+            color: '#D5C4AE',
+            textAlign: 'center',
+          }}
+        >
+          This project is not linked to an anchored IP registration.
+        </Text>
+      </View>
+    );
+  }
+
+  const targetIpId = asset.ipId;
   const currentOwner =
-    state.currentOwnerByIpId?.[targetIpId] ?? project?.ownerId ?? asset?.ownerDid ?? activeDid;
+    state.currentOwnerByIpId?.[targetIpId] ?? project?.ownerId ?? asset.ownerDid ?? activeDid;
   const isOwner = currentOwner === activeDid;
   const licenses = state.licenses.filter((l) => l.ipId === targetIpId);
 
   return (
     <View style={{ paddingHorizontal: 20 }}>
-      <ProofCertificateCard projectId={id || 'proj_001'} />
+      <ProofCertificateCard projectId={targetIpId} />
       <LicenseSection ipId={targetIpId} licenses={licenses} isOwner={isOwner} />
       <OwnershipSection ipId={targetIpId} ownerDid={currentOwner} isOwner={isOwner} />
     </View>

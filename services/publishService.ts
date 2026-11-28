@@ -1,4 +1,9 @@
 import { getSimulateFailure } from '@/services/mockDelay';
+import { isBackendLive } from '@/services/backend/config';
+import { ensureIdentity } from '@/services/backend/identity';
+import { uploadBlob } from '@/services/backend/records';
+import { sha256Hex, utf8 } from '@/services/backend/did';
+import { hashDocuments, readFileBytes, sha256BytesHex } from '@/services/fileDigest';
 import type { DraftFile, PublishDraft, PublishProtection, PublishResult } from '@/types/publish';
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
@@ -17,21 +22,84 @@ export async function uploadFile(file: DraftFile): Promise<DraftFile> {
   };
 }
 
+/** Files whose content is committed to by the signed record. */
+function publishableFiles(files: DraftFile[]): DraftFile[] {
+  return files.filter((file) => file.status === 'done');
+}
+
+/**
+ * SHA-256 over the selected file contents (a Merkle-style root for multi-file
+ * proofs). This is what the review screen shows and what the signed record
+ * commits to.
+ */
+export async function computeContentFingerprint(
+  files: DraftFile[],
+): Promise<string> {
+  const { root } = await hashDocuments(publishableFiles(files));
+  return root;
+}
+
+/**
+ * Hash the selected bytes again, then upload them (live mode) and return the
+ * digest/CID pair for `social.ip-register`.
+ *
+ * `expectedRoot` is the value the user reviewed. Re-hashing here detects a
+ * file that changed or was replaced by the OS cache after review.
+ */
+export async function uploadPublishDocuments(
+  files: DraftFile[],
+  expectedRoot?: string,
+): Promise<{ docCid: string; docHash: string }> {
+  const selected = publishableFiles(files);
+  const { root, hashes } = await hashDocuments(selected);
+  if (expectedRoot && expectedRoot !== root) {
+    throw new Error(
+      'A selected file changed after review. Go back and review the documents again.',
+    );
+  }
+
+  if (!isBackendLive) {
+    // Mock mode has no object store; the content digest still identifies the proof.
+    return { docCid: root, docHash: root };
+  }
+
+  const did = (await ensureIdentity()).did;
+  let primaryCid: string | undefined;
+  for (let index = 0; index < selected.length; index += 1) {
+    const file = selected[index];
+    const bytes = await readFileBytes(file.uri);
+    // Only upload bytes that still match the digest the record commits to.
+    if ((await sha256BytesHex(bytes)) !== hashes[index].hash) {
+      throw new Error(
+        'A selected file changed while publishing. Go back and review the documents again.',
+      );
+    }
+    const uploaded = await uploadBlob(
+      did,
+      bytes,
+      file.mimeType || 'application/octet-stream',
+      hashes[index].hash,
+    );
+    if (!primaryCid) primaryCid = uploaded.cid;
+  }
+  return { docCid: primaryCid ?? root, docHash: root };
+}
+
+/**
+ * Deterministic metadata digest, used where no file bytes are available
+ * (for example "add version" on an existing IP record).
+ *
+ * Always 64 lowercase hex so the dai record builder accepts it as `docHash`.
+ */
 export function computeFingerprint(draft: Pick<PublishDraft, 'title' | 'description' | 'category' | 'protection' | 'files'>): string {
   const raw = JSON.stringify({
     title: draft.title,
     description: draft.description,
     category: draft.category,
     protection: draft.protection,
-    files: draft.files.map((file) => ({ name: file.name, sizeBytes: file.sizeBytes, uri: file.uri })),
+    files: draft.files.map((file) => ({ name: file.name, sizeBytes: file.sizeBytes })),
   });
-
-  let hash = 0;
-  for (let i = 0; i < raw.length; i += 1) {
-    hash = (hash * 31 + raw.charCodeAt(i)) >>> 0;
-  }
-
-  return `0x${(hash >>> 0).toString(16).padStart(8, '0').slice(0, 16)}...${(hash >>> 0).toString(16).slice(-6)}`;
+  return sha256Hex(utf8(raw));
 }
 
 export function estimateFee(protection: PublishProtection | null, fileCount: number): { tokens: number; usd: number } {
@@ -80,6 +148,8 @@ export async function publishDraft(draft: PublishDraft): Promise<PublishResult> 
 export const publishService = {
   uploadFile,
   computeFingerprint,
+  computeContentFingerprint,
+  uploadPublishDocuments,
   estimateFee,
   formatFileSize,
   isSupportedFileType,

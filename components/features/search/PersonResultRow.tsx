@@ -15,7 +15,9 @@ export function PersonResultRow({ person, last }: PersonResultRowProps) {
 
   return (
     <Pressable
-      onPress={() => router.push("/people" as any)}
+      onPress={() =>
+        router.push(`/people/${encodeURIComponent(person.did)}` as any)
+      }
       className={`py-3 flex-row items-center justify-between active:bg-surface/40 ${
         !last ? "border-b border-border/30" : ""
       }`}

@@ -30,10 +30,12 @@ export default function WalletScreen() {
   const walletAddress = useWalletStore((s) => s.address);
   const hasWalletFile = useWalletStore((s) => s.hasWallet);
   const keyCount = useWalletStore((s) => s.keyCount);
+  const unlockedWallet = useWalletStore((s) => s.wallet);
 
   const [balances, setBalances] = useState<WalletBalances>({
-    availableBig: 12450,
-    availableUsd: 6225,
+    availableBig: 0,
+    availableUsd: 0,
+    balanceKnown: false,
     projectTokens: [],
   });
   const [filter, setFilter] = useState<ActivityFilterKey>('all');
@@ -42,7 +44,7 @@ export default function WalletScreen() {
 
   useEffect(() => {
     walletReadService.getBalances(activeDid).then(setBalances);
-  }, [activeDid, state.pledges]);
+  }, [activeDid, state.pledges, unlockedWallet]);
 
   // Filter activities for this persona
   const myActivities = useMemo(() => {
@@ -77,8 +79,8 @@ export default function WalletScreen() {
       >
         {/* Available Balance Hero Card */}
         <BalanceBlock
-          amountBig={balances.availableBig}
-          amountUsd={balances.availableUsd}
+          amountBig={balances.balanceKnown ? balances.availableBig : null}
+          amountUsd={balances.balanceKnown ? balances.availableUsd : null}
         />
 
         <Text className="text-center text-stone-500 text-xs mb-3">

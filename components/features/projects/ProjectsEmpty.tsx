@@ -23,7 +23,7 @@ export function ProjectsEmpty({ isSearch, searchQuery, onClearSearch }: Projects
             No results found
           </Text>
           <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 14, color: '#D5C4AE', textAlign: 'center' }}>
-            We couldn't find any projects matching "{searchQuery}"
+            We couldn&apos;t find any projects matching &quot;{searchQuery}&quot;
           </Text>
         </View>
         {onClearSearch && (

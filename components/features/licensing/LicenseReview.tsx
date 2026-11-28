@@ -4,11 +4,12 @@ import type { GrantLicenseFormData } from "./GrantLicenseForm";
 import { PERSON_DIRECTORY } from "@/utils/search";
 import { ShieldCheck, ArrowLeft } from "lucide-react-native";
 import { ChainStatusBadge } from "@/components/ui/ChainStatusBadge";
+import type { ChainStatus } from '@/types/records';
 
 interface LicenseReviewProps {
   data: GrantLicenseFormData;
   submitting: boolean;
-  isConfirmed: boolean;
+  submission: { txid: string; status: ChainStatus } | null;
   onGrant: () => void;
   onBack: () => void;
   onDone: () => void;
@@ -17,29 +18,28 @@ interface LicenseReviewProps {
 export function LicenseReview({
   data,
   submitting,
-  isConfirmed,
+  submission,
   onGrant,
   onBack,
   onDone,
 }: LicenseReviewProps) {
   const licensee = PERSON_DIRECTORY.find((p) => p.did === data.licenseeDid);
 
-  if (isConfirmed) {
+  if (submission) {
     return (
       <View className="py-8 items-center px-4">
         <View className="w-16 h-16 rounded-3xl bg-emerald-500/10 items-center justify-center mb-4">
           <ShieldCheck size={36} color="#10B981" />
         </View>
         <Text className="text-xl font-semibold text-text text-center">
-          License Granted
+          {submission.status === 'confirmed' ? 'License Granted' : submission.status === 'pending' ? 'License submitted' : 'License rejected'}
         </Text>
         <View className="mt-2 mb-6">
-          <ChainStatusBadge status="confirmed" size="md" />
+          <ChainStatusBadge status={submission.status} size="md" />
         </View>
 
         <Text className="text-sm text-muted text-center max-w-[280px] mb-8">
-          The license has been successfully recorded to the cryptographic
-          ledger.
+          {submission.status === 'pending' ? 'Awaiting ledger confirmation.' : submission.txid}
         </Text>
 
         <Pressable

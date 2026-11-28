@@ -162,6 +162,11 @@ export default function ProfileScreen() {
         {/* Real Profile Rows Group */}
         <View className="bg-surface/80 border border-border/60 rounded-2xl overflow-hidden mb-6">
           <ProfileRow
+            label={t("profile.editProfile", "Edit profile")}
+            value={t("profile.editProfileHint", "Name, role, skills")}
+            onPress={() => router.push("/(tabs)/profile/edit" as any)}
+          />
+          <ProfileRow
             label={t("profile.people", "People")}
             value={t("profile.directory", "Directory")}
             onPress={() => router.push("/people" as any)}
@@ -178,7 +183,7 @@ export default function ProfileScreen() {
           />
           <ProfileRow
             label={t("profile.wallet", "Wallet")}
-            value="12,450 BIG"
+            value={t("profile.viewWallet", "View")}
             onPress={() => router.push("/(tabs)/profile/wallet" as any)}
           />
           <ProfileRow

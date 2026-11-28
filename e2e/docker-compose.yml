@@ -1,0 +1,32 @@
+networks:
+  idif-e2e:
+    driver: bridge
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: e2e/Dockerfile
+    container_name: idif-e2e-app
+    networks:
+      - idif-e2e
+    ports:
+      - "19006:80"
+
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    container_name: idif-e2e-playwright
+    networks:
+      - idif-e2e
+    working_dir: /e2e
+    volumes:
+      - ./:/e2e
+    environment:
+      APP_URL: http://app:19006
+      E2E_STORAGE_STATE: /e2e/.auth/user.json
+      CI: "1"
+    command: >
+      sh -lc "npm install --no-save @playwright/test@1.65.1 &&
+              npx playwright test --config playwright.config.ts --reporter=list"
+    depends_on:
+      - app

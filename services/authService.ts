@@ -10,6 +10,8 @@ import { mockDelay } from './mockDelay';
 import { currentUser } from '@/data/user';
 import type { User, AuthSession } from '@/types';
 import * as SecureStore from 'expo-secure-store';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
 import { isBackendLive } from './backend/config';
 import {
   createIdentity,
@@ -23,8 +25,32 @@ import {
 } from './backend/identity';
 import { login } from './backend/http';
 import { syncBackendState } from './backend/sync';
+import { authenticateDevice } from './deviceAuth';
 
 const SESSION_KEY = 'idif_session_token';
+
+/** SecureStore has no web implementation; the web build uses AsyncStorage. */
+const sessionStore =
+  Platform.OS === 'web'
+    ? {
+        set: (value: string) => AsyncStorage.setItem(SESSION_KEY, value),
+        delete: () => AsyncStorage.removeItem(SESSION_KEY),
+        get: () => AsyncStorage.getItem(SESSION_KEY),
+      }
+    : {
+        set: (value: string) => SecureStore.setItemAsync(SESSION_KEY, value),
+        delete: () => SecureStore.deleteItemAsync(SESSION_KEY),
+        get: () => SecureStore.getItemAsync(SESSION_KEY),
+      };
+
+async function requireDeviceAuth(reason: string): Promise<void> {
+  const approved = await authenticateDevice(reason);
+  if (!approved) {
+    throw new Error(
+      'Device authentication is required to use the wallet key on this device.',
+    );
+  }
+}
 
 /** Legacy demo credentials (mock mode only). */
 const MOCK_CREDENTIALS = {
@@ -79,6 +105,10 @@ export const authService = {
   ): Promise<{ user: User; session: AuthSession }> {
     if (isBackendLive) {
       // The device key is the account; the handle only labels the profile.
+      // Starting a session for an existing key requires the device credential.
+      if (await getIdentity()) {
+        await requireDeviceAuth('Authenticate to sign in with your wallet key');
+      }
       return liveSession({
         handle: username.trim().toLowerCase() || 'idif',
         name: username.trim() || 'IDIF User',
@@ -91,7 +121,7 @@ export const authService = {
     const registered = mockUserRegistry[username.toLowerCase()];
     if (registered && registered.password === _password) {
       const session = makeSession(registered.user.id);
-      await SecureStore.setItemAsync(SESSION_KEY, session.token);
+      await sessionStore.set(session.token);
       return { user: registered.user, session };
     }
 
@@ -104,7 +134,7 @@ export const authService = {
     }
 
     const session = makeSession(currentUser.id);
-    await SecureStore.setItemAsync(SESSION_KEY, session.token);
+    await sessionStore.set(session.token);
     return { user: currentUser, session };
   },
 
@@ -113,7 +143,7 @@ export const authService = {
       await setSessionToken(null);
       return;
     }
-    await SecureStore.deleteItemAsync(SESSION_KEY);
+    await sessionStore.delete();
     await mockDelay(null, 200, 400);
   },
 
@@ -124,10 +154,13 @@ export const authService = {
 
   /** expo-local-authentication biometric sign-in */
   async biometricSignIn(): Promise<{ user: User; session: AuthSession }> {
-    if (isBackendLive) return liveSession();
+    if (isBackendLive) {
+      await requireDeviceAuth('Unlock your IDIF wallet key');
+      return liveSession();
+    }
     await mockDelay(null, 600, 1000);
     const session = makeSession(currentUser.id);
-    await SecureStore.setItemAsync(SESSION_KEY, session.token);
+    await sessionStore.set(session.token);
     return { user: currentUser, session };
   },
 
@@ -143,6 +176,8 @@ export const authService = {
     name: string;
     email: string;
     username: string;
+    /** True only when this flow just created the key (fresh signup). */
+    keyIsNew?: boolean;
   }): Promise<{ user: User; session: AuthSession }> {
     if (isBackendLive) {
       const existing = await getIdentity();
@@ -154,6 +189,13 @@ export const authService = {
       if (!existing) {
         await createIdentity(profile);
       } else {
+        // Reusing a key that already signs records must not be possible from
+        // an unattended device: the register screen is not a session bypass.
+        if (!data.keyIsNew) {
+          await requireDeviceAuth(
+            'Authenticate to use the existing wallet key on this device',
+          );
+        }
         await updateIdentityProfile(profile);
       }
       return liveSession();
@@ -174,7 +216,7 @@ export const authService = {
     };
     mockUserRegistry[data.username.toLowerCase()] = { user: newUser, password: '' };
     const session = makeSession(newUser.id);
-    await SecureStore.setItemAsync(SESSION_KEY, session.token);
+    await sessionStore.set(session.token);
     return { user: newUser, session };
   },
 
@@ -207,7 +249,7 @@ export const authService = {
 
   async getStoredToken(): Promise<string | null> {
     if (isBackendLive) return getSessionToken();
-    return SecureStore.getItemAsync(SESSION_KEY);
+    return sessionStore.get();
   },
 
   /** Live mode: the DID behind the device key (used by settings/account pages). */

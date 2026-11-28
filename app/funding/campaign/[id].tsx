@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
+import { Alert, View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import {
@@ -13,6 +13,8 @@ import {
 import { useIdifState } from "@/hooks/useIdifState";
 import { useAuthStore } from "@/store/authStore";
 import { campaignService } from "@/services/campaignService";
+import { signAndIssueEquity } from "@/services/equityClient";
+import { syncBackendState } from "@/services/backend/sync";
 import { CampaignDetailSections } from "@/components/features/funding/CampaignDetailSections";
 import { PostUpdateSheet } from "@/components/features/funding/PostUpdateSheet";
 import { SubmitMilestoneSheet } from "@/components/features/funding/SubmitMilestoneSheet";
@@ -28,6 +30,7 @@ export default function CampaignDetailScreen(): React.JSX.Element {
   const activeDid = useAuthStore((s) => s.activeDid);
 
   const [checking, setChecking] = useState(false);
+  const [equityBusy, setEquityBusy] = useState(false);
   const [showPostUpdate, setShowPostUpdate] = useState(false);
   const [showSubmitMilestone, setShowSubmitMilestone] = useState(false);
   const [activeEvidenceCid, setActiveEvidenceCid] = useState<string | null>(
@@ -51,6 +54,33 @@ export default function CampaignDetailScreen(): React.JSX.Element {
       p.from === activeDid &&
       (p.status === "pending" || !p.payload.settlementVerified),
   );
+
+  const handleRetryEquity = async () => {
+    if (!campaign || equityBusy) return;
+    setEquityBusy(true);
+    try {
+      await signAndIssueEquity({
+        campaignId: campaign.id,
+        title: campaign.title,
+        model: campaign.model as 'public-equity' | 'private-equity',
+        goal: campaign.goal,
+        termsCid: campaign.termsCid,
+        ownerDid: activeDid,
+      });
+      await syncBackendState(activeDid).catch(() => undefined);
+      Alert.alert(
+        'Equity issuance',
+        'Issuance submitted. Funding opens once the order chain approves it.',
+      );
+    } catch (error) {
+      Alert.alert(
+        'Equity issuance',
+        error instanceof Error ? error.message : 'Could not submit the issuance.',
+      );
+    } finally {
+      setEquityBusy(false);
+    }
+  };
 
   if (!campaign) {
     return (
@@ -236,6 +266,22 @@ export default function CampaignDetailScreen(): React.JSX.Element {
               <Text className="text-[11px] font-mono text-stone-400">
                 Security Token ID: {campaign.tokenId}
               </Text>
+            )}
+            <Text className="text-[11px] text-stone-400 mt-1">
+              {campaign.tokenApproved
+                ? 'Order-chain issuance approved'
+                : 'Awaiting order-chain approval; funding is closed'}
+            </Text>
+            {isCreator && !campaign.tokenApproved && (
+              <TouchableOpacity
+                onPress={() => void handleRetryEquity()}
+                disabled={equityBusy}
+                className="mt-2 self-start bg-amber-500 px-3 py-1.5 rounded-lg"
+              >
+                <Text className="text-xs font-bold text-stone-950">
+                  {equityBusy ? 'Submitting…' : 'Retry equity issuance'}
+                </Text>
+              </TouchableOpacity>
             )}
           </View>
         )}

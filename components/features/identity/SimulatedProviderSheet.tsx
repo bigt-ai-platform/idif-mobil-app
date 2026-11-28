@@ -1,7 +1,9 @@
 ﻿import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, ActivityIndicator, Alert, Linking } from 'react-native';
 import { SYSTEM_ISSUER_DID } from '../../../constants/config';
 import { chainService } from '../../../services/chainService';
+import { isBackendLive, backendUrls } from '../../../services/backend/config';
+import { anchorKycAttestation, createKycSession, getKycStatus } from '../../../services/backend/api';
 import { useAuthStore } from '../../../store/authStore';
 import { useT } from '@/hooks/useT';
 import { Icon } from '../../ui/Icon';
@@ -21,6 +23,63 @@ export function SimulatedProviderSheet({ visible, onClose, onSuccess }: Simulate
   const handleAttest = async (tier: 'basic' | 'accredited') => {
     setLoading(true);
     try {
+      if (isBackendLive) {
+        // Live: start a provider session, complete it (the dev stub approves
+        // synchronously; a real provider redirects to its hosted page), wait
+        // for the status, then sign + anchor the PII-free attestation.
+        const session = await createKycSession(tier);
+        if (session.provider === 'stub') {
+          const url =
+            `${backendUrls.kyc}/kyc/complete` +
+            `?reference=${encodeURIComponent(session.reference)}` +
+            `&did=${encodeURIComponent(activeDid)}` +
+            `&tier=${encodeURIComponent(tier)}` +
+            `&decision=active`;
+          const res = await fetch(url, {
+            headers: { accept: 'application/json' },
+          });
+          if (!res.ok) {
+            throw new Error(`Verification provider returned ${res.status}.`);
+          }
+        } else {
+          await Linking.openURL(session.url);
+        }
+
+        const deadline = Date.now() + 120_000;
+        let status = await getKycStatus(activeDid);
+        while (status.status === 'pending' && Date.now() < deadline) {
+          await new Promise((resolve) => setTimeout(resolve, 2_000));
+          status = await getKycStatus(activeDid);
+        }
+        if (status.status !== 'active') {
+          Alert.alert(
+            t('identity.notVerifiedTitle', 'Verification not complete'),
+            status.status === 'rejected'
+              ? t(
+                  'identity.rejectedMsg',
+                  'The identity provider rejected this verification.',
+                )
+              : t(
+                  'identity.pendingMsg',
+                  'The identity provider has not approved this verification yet.',
+                ),
+          );
+          return;
+        }
+
+        await anchorKycAttestation();
+        Alert.alert(
+          t('identity.verifiedTitle', 'Identity Verified!'),
+          t(
+            'identity.verifiedMsg',
+            `Your DID is now verified at the ${tier} level.`,
+          ),
+        );
+        onSuccess?.();
+        onClose();
+        return;
+      }
+
       const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
       const attestationHash = `0x${Array.from({ length: 64 }, () =>
         Math.floor(Math.random() * 16).toString(16)

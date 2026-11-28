@@ -4,6 +4,8 @@ import { PersonPickerSheet } from "./PersonPickerSheet";
 import { PERSON_DIRECTORY, type PersonSearchResult } from "@/utils/search";
 import { Avatar } from "@/components/ui/Avatar";
 import { Users, FileText } from "lucide-react-native";
+import { isValidDidKey } from "@/services/backend/did";
+import { isBackendLive } from "@/services/backend/config";
 
 export interface GrantLicenseFormData {
   licenseeDid: string;
@@ -29,20 +31,26 @@ export function GrantLicenseForm({
   const [royaltyStr, setRoyaltyStr] = useState("4.5");
   const [exclusive, setExclusive] = useState(false);
   const [terms, setTerms] = useState("cid:mock-license-terms-agreement");
+  const [manualDid, setManualDid] = useState("");
   const [pickerVisible, setPickerVisible] = useState(false);
 
+  const resolvedDid = manualDid.trim() || selectedPerson?.did || "";
+  const recipientValid = isBackendLive
+    ? isValidDidKey(resolvedDid)
+    : /^did:/.test(resolvedDid);
   const royaltyNum = parseFloat(royaltyStr) || 0;
   const isValid =
-    Boolean(selectedPerson) &&
+    Boolean(resolvedDid) &&
+    recipientValid &&
     scope.trim().length > 0 &&
     royaltyNum >= 0 &&
     royaltyNum <= 100 &&
     terms.trim().length > 0;
 
   function handleSubmit() {
-    if (!isValid || !selectedPerson) return;
+    if (!isValid || !resolvedDid) return;
     onReview({
-      licenseeDid: selectedPerson.did,
+      licenseeDid: resolvedDid,
       scope: scope.trim(),
       royalty: Math.round(royaltyNum * 10) / 10,
       exclusive,
@@ -83,6 +91,22 @@ export function GrantLicenseForm({
           )}
           <Text className="text-xs font-semibold text-primary">Change</Text>
         </Pressable>
+        <TextInput
+          value={manualDid}
+          onChangeText={setManualDid}
+          placeholder="…or paste a did:key licensee"
+          placeholderTextColor="#A39B8F"
+          autoCapitalize="none"
+          autoCorrect={false}
+          testID="licensee-did-input"
+          accessibilityLabel="Licensee DID"
+          className="p-3 rounded-xl bg-surface border border-border text-xs text-text font-mono mt-2"
+        />
+        {isBackendLive && manualDid.trim() && !isValidDidKey(manualDid.trim()) ? (
+          <Text className="text-xs text-rose-400 mt-1">
+            Enter a valid Ed25519 did:key.
+          </Text>
+        ) : null}
       </View>
 
       {/* Scope */}

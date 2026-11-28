@@ -6,6 +6,8 @@ interface ProjectTokenItem {
   tokenId: string;
   tokenName: string;
   units: number;
+  pendingUnits?: number;
+  status: 'owned' | 'pending' | 'unknown';
   campaignId: string;
   campaignTitle: string;
 }
@@ -73,10 +75,29 @@ export function TokenList({ tokens }: TokenListProps) {
 
                 <View className="items-end">
                   <Text className="text-sm font-semibold text-text">
-                    {tok.units.toLocaleString()}
+                    {tok.status === 'unknown'
+                      ? '—'
+                      : (tok.status === 'pending'
+                          ? tok.pendingUnits ?? tok.units
+                          : tok.units
+                        ).toLocaleString()}
                   </Text>
-                  <Text className="text-[11px] text-primary font-medium mt-0.5">
-                    View
+                  <Text
+                    className={`text-[11px] font-medium mt-0.5 ${
+                      tok.status === 'pending' ||
+                      tok.status === 'unknown' ||
+                      (tok.pendingUnits ?? 0) > 0
+                        ? 'text-amber-400'
+                        : 'text-primary'
+                    }`}
+                  >
+                    {tok.status === 'unknown'
+                      ? 'Ownership unavailable'
+                      : tok.status === 'pending'
+                        ? 'Pending distribution'
+                        : (tok.pendingUnits ?? 0) > 0
+                          ? `${tok.pendingUnits?.toLocaleString()} pending`
+                          : 'View'}
                   </Text>
                 </View>
               </Pressable>

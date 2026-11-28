@@ -13,6 +13,7 @@ import { buildSocialRecord, postProjectRecord, postSignedRecord, randomHex, uplo
 // ── DTOs (mirror services/feed-api/src/server.ts) ─────────────────────────
 
 export interface IpAssetDto {
+  confirmedAt: string;
   ipId: string;
   owner: string;
   ipKind: string;
@@ -63,6 +64,7 @@ export interface ProjectDto {
   summaryCid?: string | null;
   ipId?: string | null;
   roles?: Record<string, string>;
+  visibility?: 'private' | 'invite' | 'public';
   status: string;
   txid: string;
   ts: number;
@@ -121,6 +123,8 @@ export interface CampaignDto {
   currency: string;
   valueUsd?: number | null;
   tokenId?: string | null;
+  equityStatus?: string | null;
+  tokenApproved?: boolean;
   deadline?: number | null;
   summaryCid?: string | null;
   ipId?: string | null;
@@ -163,6 +167,10 @@ export interface PledgeDto {
   txRef?: string | null;
   anon: boolean;
   status: string;
+  /** Allocated equity units for this pledge, when the campaign is equity. */
+  units?: number | null;
+  /** Operator-confirmed units delivered for this pledge. */
+  distributedUnits?: number;
   settledAt?: number | null;
   matchedAmount?: string | null;
   ts: number;
@@ -203,6 +211,7 @@ export interface PlanDto {
 }
 
 export interface SubscriptionDto {
+  billingPeriod?: 'monthly' | 'yearly';
   planId: string;
   subscriber: string;
   periodEnd?: string | null;
@@ -242,6 +251,27 @@ export interface ProfileDto {
   updatedAt?: number;
 }
 
+export interface UserSearchDto {
+  did: string;
+  displayName?: string;
+  username?: string | null;
+  avatarCid?: string | null;
+}
+
+export async function searchUsers(
+  query: string,
+  did?: string,
+  limit = 20,
+): Promise<UserSearchDto[]> {
+  const q = query.trim();
+  if (!q) return [];
+  const body = await getJson<{ users?: UserSearchDto[] }>(
+    'feed',
+    `/users/search${qs({ q, did, limit })}`,
+  );
+  return body.users ?? [];
+}
+
 export interface MatchDto {
   kind: 'project' | 'ip';
   id: string;
@@ -258,6 +288,23 @@ export interface NotificationDto {
   ts?: number;
   read?: boolean;
   [key: string]: unknown;
+}
+
+/** One entry from feed-api `/feeds/public` or `/feeds/home`. */
+export interface FeedItemDto {
+  cid: string;
+  author: string;
+  ts: number;
+  mime?: string;
+  displayName?: string;
+  avatarCid?: string;
+  snippet?: string | null;
+  images?: string[];
+  fileName?: string;
+  sensitive?: boolean;
+  replyTo?: string;
+  quoteCid?: string;
+  lang?: string | null;
 }
 
 export interface ChainStatusDto {
@@ -285,18 +332,18 @@ async function myDid(): Promise<string> {
 
 export async function listIps(opts: { did?: string; mine?: boolean; kind?: string; q?: string; limit?: number } = {}): Promise<IpAssetDto[]> {
   const body = await getJson<{ items?: IpAssetDto[] }>(
-    'feed',
+    'idif',
     `/ip${qs({ did: opts.did, mine: opts.mine ? 1 : undefined, kind: opts.kind, q: opts.q, limit: opts.limit })}`,
   );
   return body.items ?? [];
 }
 
 export function getIp(ipId: string): Promise<IpDetailDto> {
-  return getJson<IpDetailDto>('feed', `/ip/${encodeURIComponent(ipId)}`);
+  return getJson<IpDetailDto>('idif', `/ip/${encodeURIComponent(ipId)}`);
 }
 
 export function ipCertificateUrl(ipId: string): string {
-  return `${backendUrls.feed}/ip/${encodeURIComponent(ipId)}/certificate`;
+  return `${backendUrls.idif}/ip/${encodeURIComponent(ipId)}/certificate`;
 }
 
 export async function registerIp(input: {
@@ -307,18 +354,24 @@ export async function registerIp(input: {
   jurisdictions?: string[];
   docBytes?: Uint8Array;
   docMime?: string;
+  /** Pre-uploaded document digest/CID (the publisher already hashed the bytes). */
+  docCid?: string;
+  docHash?: string;
   abstractBytes?: Uint8Array;
+  abstractCid?: string;
   abstractMime?: string;
-}): Promise<{ ipId: string; txid: string; docCid?: string; abstractCid?: string }> {
+}): Promise<{ ipId: string; txid: string; status: 'pending' | 'confirmed'; docCid?: string; abstractCid?: string }> {
   const did = await myDid();
   const ipId = randomHex(16);
 
-  const docCid = input.docBytes
-    ? (await uploadBlob(did, input.docBytes, input.docMime ?? 'application/octet-stream')).cid
-    : undefined;
-  const abstractCid = input.abstractBytes
-    ? (await uploadBlob(did, input.abstractBytes, input.abstractMime ?? 'text/markdown')).cid
-    : undefined;
+  const docCid = input.docCid ??
+    (input.docBytes
+      ? (await uploadBlob(did, input.docBytes, input.docMime ?? 'application/octet-stream')).cid
+      : undefined);
+  const abstractCid = input.abstractCid ??
+    (input.abstractBytes
+      ? (await uploadBlob(did, input.abstractBytes, input.abstractMime ?? 'text/markdown')).cid
+      : undefined);
 
   const record = buildSocialRecord(
     'ip-register',
@@ -327,7 +380,7 @@ export async function registerIp(input: {
       title: input.title,
       kind: input.ipKind as never,
       docCid: docCid ?? `cid:${ipId}-documents`,
-      docHash: docCid ?? ipId,
+      docHash: input.docHash ?? docCid ?? ipId,
       abstractCid: abstractCid ?? `cid:${ipId}-abstract`,
       authors: input.authors ?? [did],
       license: (input.license ?? 'proprietary') as never,
@@ -336,8 +389,8 @@ export async function registerIp(input: {
     did,
     ipId,
   );
-  const { txid } = await postSignedRecord(record);
-  return { ipId, txid, docCid, abstractCid };
+  const { txid, status } = await postSignedRecord(record);
+  return { ipId, txid, status, docCid, abstractCid };
 }
 
 export async function licenseIp(input: {
@@ -361,14 +414,14 @@ export async function transferIp(input: { ipId: string; newOwner: string }): Pro
 
 export async function listProjects(opts: { did?: string; mine?: boolean; q?: string; limit?: number } = {}): Promise<ProjectDto[]> {
   const body = await getJson<{ items?: ProjectDto[] }>(
-    'feed',
+    'idif',
     `/projects${qs({ did: opts.did, mine: opts.mine ? 1 : undefined, q: opts.q, limit: opts.limit })}`,
   );
   return body.items ?? [];
 }
 
-export function getProject(projectId: string): Promise<ProjectDetailDto> {
-  return getJson<ProjectDetailDto>('feed', `/projects/${encodeURIComponent(projectId)}`);
+export function getProject(projectId: string, did?: string): Promise<ProjectDetailDto> {
+  return getJson<ProjectDetailDto>('idif', `/projects/${encodeURIComponent(projectId)}${qs({ did })}`);
 }
 
 export async function createProject(input: {
@@ -377,7 +430,8 @@ export async function createProject(input: {
   ipId?: string;
   summary?: string;
   groupId?: string;
-}): Promise<{ projectId: string; txid: string }> {
+  visibility?: 'private' | 'invite' | 'public';
+}): Promise<{ projectId: string; txid: string; status: 'pending' | 'confirmed' }> {
   const did = await myDid();
   const groupId = input.groupId && /^[0-9a-f]{64}$/.test(input.groupId)
     ? input.groupId
@@ -393,15 +447,15 @@ export async function createProject(input: {
       groupId,
       title: input.title,
       stage: input.stage ?? 'idea',
-      visibility: 'public',
+      visibility: input.visibility ?? 'private',
       summaryCid,
       ipId: input.ipId,
     },
     did,
     groupId,
   );
-  const { txid } = await postProjectRecord(record, input.title);
-  return { projectId: groupId, txid };
+  const { txid, status } = await postProjectRecord(record, input.title);
+  return { projectId: groupId, txid, status };
 }
 
 export async function logWorklog(input: {
@@ -430,7 +484,7 @@ export async function recordPayout(input: {
 }
 
 export function verifyPayout(payoutId: string): Promise<{ settled: boolean; [key: string]: unknown }> {
-  return request('feed', `/payouts/${encodeURIComponent(payoutId)}/verify`, { method: 'GET' });
+  return request('idif', `/payouts/${encodeURIComponent(payoutId)}/verify`, { method: 'GET' });
 }
 
 export async function applyToProject(input: {
@@ -443,7 +497,7 @@ export async function applyToProject(input: {
 }
 
 export async function listProjectApplications(opts: { project?: string; did?: string }): Promise<ProjectApplicationDto[]> {
-  const body = await getJson<{ items?: ProjectApplicationDto[] }>('feed', `/project-applications${qs(opts)}`);
+  const body = await getJson<{ items?: ProjectApplicationDto[] }>('idif', `/project-applications${qs(opts)}`);
   return body.items ?? [];
 }
 
@@ -451,23 +505,24 @@ export async function listProjectApplications(opts: { project?: string; did?: st
 
 export async function listCampaigns(opts: { did?: string; mine?: boolean; status?: string; q?: string; limit?: number } = {}): Promise<CampaignDto[]> {
   const body = await getJson<{ items?: CampaignDto[] }>(
-    'feed',
+    'idif',
     `/campaigns${qs({ did: opts.did, mine: opts.mine ? 1 : undefined, status: opts.status, q: opts.q, limit: opts.limit })}`,
   );
   return body.items ?? [];
 }
 
-export function getCampaign(campaignId: string): Promise<CampaignDetailDto> {
-  return getJson<CampaignDetailDto>('feed', `/campaigns/${encodeURIComponent(campaignId)}`);
+export function getCampaign(campaignId: string, did?: string): Promise<CampaignDetailDto> {
+  return getJson<CampaignDetailDto>('idif', `/campaigns/${encodeURIComponent(campaignId)}${qs({ did })}`);
 }
 
 export async function listPledges(did?: string): Promise<PledgeDto[]> {
   const viewer = did ?? (await myDid());
-  const body = await getJson<{ items?: PledgeDto[] }>('feed', `/pledges${qs({ did: viewer })}`);
+  const body = await getJson<{ items?: PledgeDto[] }>('idif', `/pledges${qs({ did: viewer })}`);
   return body.items ?? [];
 }
 
 export async function createCampaign(input: {
+  campaignId?: string;
   title: string;
   campaignModel: string;
   goal: number;
@@ -481,7 +536,7 @@ export async function createCampaign(input: {
   status?: string;
 }): Promise<{ campaignId: string; txid: string }> {
   const did = await myDid();
-  const campaignId = randomHex(16);
+  const campaignId = input.campaignId ?? randomHex(16);
   const record = buildSocialRecord(
     'campaign',
     {
@@ -505,12 +560,35 @@ export async function createCampaign(input: {
   return { campaignId, txid };
 }
 
+export interface EquityIssueInput {
+  campaignId: string;
+  tokenId: string;
+  ownerPubkey: string;
+  ownerSignature: string;
+  legalDocHash: string;
+  totalUnits: number;
+}
+
+export function issueEquityToken(
+  input: EquityIssueInput,
+): Promise<{
+  campaignId: string;
+  tokenId: string;
+  status: string;
+  approved: boolean;
+  txid?: string | null;
+  profileOk?: boolean;
+}> {
+  return request('idif', '/equity/issue', { method: 'POST', body: input });
+}
+
 export async function pledgeCampaign(input: {
   campaignId: string;
   amount: number;
   currency?: string;
   txRef?: string;
   anon?: boolean;
+  units?: number;
 }): Promise<void> {
   const did = await myDid();
   await postSignedRecord(
@@ -523,6 +601,7 @@ export async function pledgeCampaign(input: {
         txRef: input.txRef,
         anon: input.anon,
         settlementVerified: false,
+        units: input.units,
       },
       did,
       input.campaignId,
@@ -570,7 +649,7 @@ export async function submitCampaignMilestone(input: {
 
 export async function listPaymentRequests(did?: string): Promise<PaymentRequestDto[]> {
   const viewer = did ?? (await myDid());
-  const body = await getJson<{ items?: PaymentRequestDto[] }>('feed', `/payment-requests${qs({ did: viewer })}`);
+  const body = await getJson<{ items?: PaymentRequestDto[] }>('idif', `/payment-requests${qs({ did: viewer })}`);
   return body.items ?? [];
 }
 
@@ -604,14 +683,28 @@ export async function createPaymentRequest(input: {
 }
 
 export async function listPlans(): Promise<PlanDto[]> {
-  const body = await publicGet<{ items?: PlanDto[] }>('feed', '/plans');
+  const body = await publicGet<{ items?: PlanDto[] }>('idif', '/plans');
   return body.items ?? [];
 }
 
 export async function listSubscriptions(did?: string): Promise<SubscriptionDto[]> {
   const viewer = did ?? (await myDid());
-  const body = await getJson<{ items?: SubscriptionDto[] }>('feed', `/subscriptions${qs({ did: viewer })}`);
+  const body = await getJson<{ items?: SubscriptionDto[] }>('idif', `/subscriptions${qs({ did: viewer })}`);
   return body.items ?? [];
+}
+
+/** Ask the backend to verify a plan payment before anchoring the subscription. */
+export async function verifyPlanPayment(input: {
+  txRef: string;
+  planId: string;
+  amount: number;
+  period?: 'monthly' | 'yearly';
+}): Promise<void> {
+  const did = await myDid();
+  await request('idif', '/billing/verify', {
+    method: 'POST',
+    body: { ...input, did },
+  });
 }
 
 export async function subscribeToPlan(input: {
@@ -629,20 +722,24 @@ export async function subscribeToPlan(input: {
 // ── KYC ───────────────────────────────────────────────────────────────────
 
 export function getKycStatus(did?: string): Promise<KycStatusDto> {
-  return request('kyc', `/kyc/status${qs({ did })}`, { method: 'GET', token: null });
+  return getJson('kyc', `/kyc/status${qs({ did })}`);
 }
 
 export async function createKycSession(tier: string): Promise<{ reference: string; url: string; provider: string }> {
   const did = await myDid();
-  return request('kyc', '/kyc/session', { method: 'POST', body: { did, tier }, token: null });
+  return request('kyc', '/kyc/session', { method: 'POST', body: { did, tier } });
 }
 
 export async function anchorKycAttestation(): Promise<void> {
   const did = await myDid();
-  const draft = await request<Record<string, unknown>>('kyc', `/kyc/attestation${qs({ did })}`, {
-    method: 'GET',
-    token: null,
-  });
+  const body = await request<{ attestation?: Record<string, unknown> }>(
+    'kyc',
+    `/kyc/attestation${qs({ did })}`,
+    {
+      method: 'GET',
+    },
+  );
+  const draft = body.attestation ?? body;
   const record = {
     ...draft,
     type: 'social.kyc-attestation',
@@ -651,6 +748,32 @@ export async function anchorKycAttestation(): Promise<void> {
     ts: Date.now(),
   };
   await postSignedRecord(record);
+  // Refresh the projection cache so the identity screen flips to verified
+  // without requiring a reload.
+  const { syncBackendState } = await import('./sync');
+  await syncBackendState(did).catch(() => undefined);
+}
+
+// ── feeds ─────────────────────────────────────────────────────────────────
+
+/**
+ * Read the social feed projection.
+ *
+ * `for-you` uses the public timeline; `following` uses the viewer's follow
+ * graph on feed-api. Both return post-anchor cards, not ledger records.
+ */
+export async function listFeed(opts: {
+  tab: 'for-you' | 'following';
+  did?: string;
+  limit?: number;
+}): Promise<FeedItemDto[]> {
+  const limit = Math.min(Math.max(opts.limit ?? 40, 1), 100);
+  const path =
+    opts.tab === 'following'
+      ? `/feeds/home${qs({ did: opts.did, limit })}`
+      : `/feeds/public${qs({ limit, did: opts.did })}`;
+  const body = await getJson<{ items?: FeedItemDto[] }>('feed', path);
+  return body.items ?? [];
 }
 
 // ── profiles / matching / notifications ──────────────────────────────────
@@ -677,7 +800,7 @@ export async function setProfile(input: {
 
 export async function matchProjects(q: string, limit = 20): Promise<MatchDto[]> {
   const did = await myDid();
-  const body = await getJson<{ items?: MatchDto[] }>('feed', `/idif/match${qs({ q, did, limit })}`);
+  const body = await getJson<{ items?: MatchDto[] }>('idif', `/idif/match${qs({ q, did, limit })}`);
   return body.items ?? [];
 }
 

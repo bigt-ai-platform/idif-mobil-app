@@ -49,3 +49,10 @@ docs
 keystore.properties
 out/
 keys/
+
+# e2e artifacts
+e2e/web-build/
+e2e/.auth/
+e2e/playwright-report/
+e2e/test-results/
+e2e/out/

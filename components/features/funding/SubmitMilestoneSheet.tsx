@@ -10,6 +10,10 @@ import {
 import type { SignedRecord } from "@/types/records";
 import { campaignService } from "@/services/campaignService";
 import { useAuthStore } from "@/store/authStore";
+import { isBackendLive } from "@/services/backend/config";
+import { ensureIdentity } from "@/services/backend/identity";
+import { uploadBlob } from "@/services/backend/records";
+import { utf8 } from "@/services/backend/did";
 
 export interface SubmitMilestoneSheetProps {
   campaignId: string;
@@ -41,13 +45,20 @@ export function SubmitMilestoneSheet({
     if (!selected || !evidenceCid.trim() || loading) return;
     setLoading(true);
     try {
+      let evidence = evidenceCid.trim();
+      if (isBackendLive && !/^[0-9a-f]{64}$/.test(evidence)) {
+        const did = (await ensureIdentity()).did;
+        evidence = (
+          await uploadBlob(did, utf8(evidence), 'text/plain')
+        ).cid;
+      }
       await campaignService.submitMilestone(
         {
           campaignId,
           index: selected.payload.index,
           title: selected.payload.title,
           amount: selected.payload.amount,
-          evidenceCid: evidenceCid.trim(),
+          evidenceCid: evidence,
         },
         activeDid,
       );

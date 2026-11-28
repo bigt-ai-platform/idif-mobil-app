@@ -142,7 +142,7 @@ function projectRecords(project: ProjectDto, detail?: ProjectDetailDto): SignedR
         ipId: project.ipId ?? undefined,
         title: project.title,
         stage: project.stage ?? 'idea',
-        visibility: 'public',
+        visibility: (project.visibility ?? 'public') as never,
         summaryCid: project.summaryCid ?? undefined,
         validated: project.status === 'active',
       },
@@ -261,6 +261,8 @@ function campaignRecords(
         termsCid: campaign.summaryCid ?? '',
         status: campaign.status === 'open' ? 'open' : 'closed',
         tokenId: campaign.tokenId ?? undefined,
+        equityStatus: campaign.equityStatus ?? undefined,
+        tokenApproved: campaign.tokenApproved,
       },
       campaign.txid,
       campaign.ts,
@@ -331,6 +333,8 @@ function pledgeRecord(campaignId: string, pledge: PledgeDto): SignedRecord<'pled
       anon: pledge.anon,
       anonymous: pledge.anon,
       settlementVerified: pledge.status === 'settled',
+      units: pledge.units ?? undefined,
+      distributedUnits: pledge.distributedUnits ?? 0,
       backerDid: backer,
     },
     `${campaignId}-${backer}-${pledge.ts}`,
@@ -351,7 +355,7 @@ function subscriptionRecords(
       {
         subscriber: sub.subscriber,
         tier: tierByPlan.get(sub.planId) ?? sub.planId.slice(0, 12),
-        billing: 'monthly',
+        billing: sub.billingPeriod ?? 'monthly',
         periodEnd: toIso(sub.periodEnd),
         txRef: sub.txRef ?? '',
         status: sub.active || sub.status === 'active' ? 'active' : 'expired',
@@ -424,11 +428,15 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
   if (!isBackendLive) return null;
   const did = didOverride ?? (await ensureIdentity()).did;
 
+  // Keep the previous cache so a single failed detail read (worklogs, payouts,
+  // licenses, KYC) does not erase information we already had for that entity.
+  const previous = useLedgerStore.getState().records;
+
   // Private reads need a bearer token. A failure here means the backend is
   // unreachable or the session cannot be minted; keep the last cache.
   const [ips, projects, campaigns, pledges, plans, subscriptions, payments] = await Promise.all([
     listIps({ limit: 200 }),
-    listProjects({ limit: 200 }),
+    listProjects({ did, limit: 200 }),
     listCampaigns({ limit: 200 }),
     listPledges(did),
     listPlans(),
@@ -453,20 +461,22 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
 
   const [ipDetails, projectDetails, campaignDetails] = await Promise.all([
     settled(myIpIds.map((id) => getIp(id))),
-    settled(myProjectIds.map((id) => getProject(id))),
-    settled(campaignIds.map((id) => getCampaign(id))),
+    settled(myProjectIds.map((id) => getProject(id, did))),
+    settled(campaignIds.map((id) => getCampaign(id, did))),
   ]);
 
   // /kyc returns the attestation for a DID; kept separate so a missing/err 501
   // KYC service never fails the whole sync.
   let kycAttestation: KycAttestationDto | null = null;
+  let kycFailed = false;
   try {
     const res = await getJson<{ attestation: KycAttestationDto | null }>(
-      'feed',
+      'idif',
       `/kyc?did=${encodeURIComponent(did)}`,
     );
     kycAttestation = res.attestation;
   } catch {
+    kycFailed = true;
     kycAttestation = null;
   }
 
@@ -474,13 +484,27 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
   ipDetails.forEach((detail) => {
     if (detail) ipDetailById.set(detail.asset.ipId, detail);
   });
+  const failedIpDetails = new Set<string>();
+  myIpIds.forEach((id, index) => {
+    if (!ipDetails[index]) failedIpDetails.add(id);
+  });
+
   const projectDetailById = new Map<string, ProjectDetailDto>();
   projectDetails.forEach((detail) => {
     if (detail) projectDetailById.set(detail.project.projectId, detail);
   });
+  const failedProjectDetails = new Set<string>();
+  myProjectIds.forEach((id, index) => {
+    if (!projectDetails[index]) failedProjectDetails.add(id);
+  });
+
   const campaignDetailById = new Map<string, CampaignDetailDto>();
   campaignDetails.forEach((detail) => {
     if (detail) campaignDetailById.set(detail.campaign.campaignId, detail);
+  });
+  const failedCampaignDetails = new Set<string>();
+  campaignIds.forEach((id, index) => {
+    if (!campaignDetails[index]) failedCampaignDetails.add(id);
   });
 
   const planById = new Map(plans.map((plan) => [plan.planId, plan]));
@@ -489,14 +513,45 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
 
   for (const asset of ips) {
     records.push(...ipRecords(asset, ipDetailById.get(asset.ipId)));
+    if (failedIpDetails.has(asset.ipId)) {
+      records.push(
+        ...previous.filter(
+          (record) =>
+            (record.type === 'ip-license' || record.type === 'ip-transfer') &&
+            (record.payload as { ipId?: string }).ipId === asset.ipId,
+        ),
+      );
+    }
   }
   for (const project of projects) {
     if (seenProjects.has(project.projectId)) continue;
     seenProjects.add(project.projectId);
     records.push(...projectRecords(project, projectDetailById.get(project.projectId)));
+    if (failedProjectDetails.has(project.projectId)) {
+      records.push(
+        ...previous.filter(
+          (record) =>
+            (record.type === 'worklog' ||
+              record.type === 'payout' ||
+              record.type === 'project-application') &&
+            (record.payload as { projectId?: string }).projectId === project.projectId,
+        ),
+      );
+    }
   }
   for (const campaign of campaigns) {
     records.push(...campaignRecords(campaign, campaignDetailById.get(campaign.campaignId), planById));
+    if (failedCampaignDetails.has(campaign.campaignId)) {
+      records.push(
+        ...previous.filter(
+          (record) =>
+            (record.type === 'campaign-update' ||
+              record.type === 'campaign-milestone' ||
+              record.type === 'pledge') &&
+            (record.payload as { campaignId?: string }).campaignId === campaign.campaignId,
+        ),
+      );
+    }
   }
   for (const pledge of pledges) {
     const already = (campaignDetailById.get(pledge.campaignId)?.pledges ?? []).some(
@@ -506,8 +561,24 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
   }
   records.push(...subscriptionRecords(subscriptions, plans));
   records.push(...kycRecord(kycAttestation));
+  if (kycFailed) {
+    records.push(
+      ...previous.filter(
+        (record) => record.type === 'kyc-attestation' && record.from === did,
+      ),
+    );
+  }
   records.push(...paymentRequestRecords(payments));
 
-  useLedgerStore.getState().replace(records);
-  return { did, records: records.length };
+  // A retained record and a freshly projected one can describe the same event.
+  // Keep the last occurrence (fresh list data is appended after retained
+  // details) so a settled pledge is not masked by a stale pending copy.
+  const byKey = new Map<string, SignedRecord>();
+  for (const record of records) {
+    byKey.set(`${record.type}:${record.txid}`, record);
+  }
+  const unique = [...byKey.values()];
+
+  useLedgerStore.getState().replace(unique);
+  return { did, records: unique.length };
 }

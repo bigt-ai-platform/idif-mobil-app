@@ -13,6 +13,7 @@ export default function PublishLayout() {
       <Stack.Screen name="details" />
       <Stack.Screen name="protection" />
       <Stack.Screen name="review" />
+      <Stack.Screen name="success" />
     </Stack>
   );
 }

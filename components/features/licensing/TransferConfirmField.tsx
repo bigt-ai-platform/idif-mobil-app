@@ -30,6 +30,8 @@ export function TransferConfirmField({
         placeholderTextColor="#A39B8F50"
         autoCapitalize="characters"
         autoCorrect={false}
+        testID="transfer-confirm-input"
+        accessibilityLabel="Type TRANSFER to confirm"
         className={`p-3 rounded-xl bg-surface border text-sm text-text font-mono ${
           isMatch ? "border-amber/80" : "border-border"
         }`}

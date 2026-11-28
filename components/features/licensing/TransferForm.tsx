@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, Text, Pressable, ActivityIndicator } from "react-native";
+import { View, Text, TextInput, Pressable, ActivityIndicator } from "react-native";
 import { ShieldCheck, Check, AlertTriangle, Users } from "lucide-react-native";
 import { PersonPickerSheet } from "./PersonPickerSheet";
 import { TransferConfirmField } from "./TransferConfirmField";
@@ -8,6 +8,8 @@ import { PERSON_DIRECTORY, type PersonSearchResult } from "@/utils/search";
 import { Avatar } from "@/components/ui/Avatar";
 import { ChainStatusBadge } from "@/components/ui/ChainStatusBadge";
 import { chainService } from "@/services/chainService";
+import { isValidDidKey } from "@/services/backend/did";
+import { isBackendLive } from "@/services/backend/config";
 import { useToast } from "@/hooks/useToast";
 import { useRouter } from "expo-router";
 
@@ -30,6 +32,7 @@ export function TransferForm({
   const [selectedPerson, setSelectedPerson] = useState<
     PersonSearchResult | undefined
   >(PERSON_DIRECTORY.find((p) => p.did !== currentDid));
+  const [manualDid, setManualDid] = useState("");
   const [confirmText, setConfirmText] = useState("");
   const [pickerVisible, setPickerVisible] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -37,14 +40,20 @@ export function TransferForm({
     "requested" | "recorded" | "confirmed" | null
   >(null);
 
+  const resolvedDid = manualDid.trim() || selectedPerson?.did || "";
+  const recipientValid = isBackendLive
+    ? isValidDidKey(resolvedDid)
+    : /^did:/.test(resolvedDid);
+
   const canTransfer =
-    Boolean(selectedPerson) &&
+    Boolean(resolvedDid) &&
+    recipientValid &&
     confirmText.trim() === "TRANSFER" &&
     !submitting &&
     !timelineStatus;
 
   async function handleTransfer() {
-    if (!canTransfer || !selectedPerson) return;
+    if (!canTransfer || !resolvedDid) return;
     setSubmitting(true);
     setTimelineStatus("requested");
 
@@ -54,7 +63,7 @@ export function TransferForm({
         "ip-transfer",
         {
           ipId,
-          newOwner: selectedPerson.did,
+          newOwner: resolvedDid,
         },
         { to: ipId },
       );
@@ -109,7 +118,7 @@ export function TransferForm({
             </Text>
             <Text className="text-xs text-text leading-5">
               The new owner will control this idea, its licenses and its
-              certificate. You will lose edit access. This can't be undone.
+              certificate. You will lose edit access. This can&apos;t be undone.
             </Text>
           </View>
         </View>
@@ -147,6 +156,22 @@ export function TransferForm({
             <Text className="text-xs font-semibold text-primary">Change</Text>
           )}
         </Pressable>
+        <TextInput
+          value={manualDid}
+          onChangeText={setManualDid}
+          placeholder="…or paste a did:key new owner"
+          placeholderTextColor="#A39B8F"
+          autoCapitalize="none"
+          autoCorrect={false}
+          testID="transfer-did-input"
+          accessibilityLabel="New owner DID"
+          className="p-3 rounded-xl bg-surface border border-border text-xs text-text font-mono mt-2"
+        />
+        {isBackendLive && manualDid.trim() && !isValidDidKey(manualDid.trim()) ? (
+          <Text className="text-xs text-rose-400 mt-1">
+            Enter a valid Ed25519 did:key.
+          </Text>
+        ) : null}
       </View>
 
       {/* Timeline if initiated */}

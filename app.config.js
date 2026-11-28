@@ -21,6 +21,17 @@ module.exports = ({ config } = {}) => {
   if (!Number.isInteger(versionCode) || versionCode <= 0) {
     throw new Error(`APP_VERSION_CODE must be a positive integer (got ${process.env.APP_VERSION_CODE})`);
   }
+
+  // A production EAS build must talk to the live backend. Mock/demo builds are
+  // allowed for internal distribution and local development only.
+  const backendMode = (process.env.EXPO_PUBLIC_BACKEND_MODE ?? 'mock').toLowerCase();
+  const isLive = ['live', 'backend', 'real'].includes(backendMode);
+  if (process.env.EAS_BUILD_PROFILE === 'production' && !isLive) {
+    throw new Error(
+      `Production builds require EXPO_PUBLIC_BACKEND_MODE=live (got '${backendMode}').`,
+    );
+  }
+
   return {
     ...root,
     version,
@@ -31,6 +42,7 @@ module.exports = ({ config } = {}) => {
     extra: {
       ...(root.extra ?? {}),
       appEnv: process.env.EXPO_PUBLIC_APP_ENV || 'production',
+      backendMode,
     },
   };
 };

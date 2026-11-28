@@ -71,7 +71,14 @@ Options: `--env=preview|production`, `--aab`, `--arch=arm64-v8a`, `--skip-build`
   - after upload the object is re-downloaded and its sha256, signer and package
     are checked again before pruning.
 - Release builds in mock mode are refused; set `ALLOW_MOCK_RELEASE=1` only for
-  demo builds.
+  demo builds. `npm run check:release` evaluates `EXPO_PUBLIC_BACKEND_MODE`
+  and fails unless it is `live` (or `backend`/`real`), so run it with the same
+  environment as the build:
+  ```sh
+  EXPO_PUBLIC_BACKEND_MODE=live npm run check:release
+  ```
+  An EAS build with `EAS_BUILD_PROFILE=production` also fails in
+  `app.config.js` when the mode is not live.
 - The release APK embeds the JS bundle — no Metro server is needed.
 
 ## In-app upgrade

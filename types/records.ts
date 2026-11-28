@@ -3,6 +3,8 @@ export type RecordType =
   | 'campaign' | 'campaign-update' | 'pledge' | 'campaign-milestone' | 'payment-request'
   | 'subscription-plan' | 'subscription' | 'kyc-attestation' | 'profile' | 'space-access'
   | 'project-application' | 'dai-task' | 'group-create' | 'group-invite' | 'post-anchor'
+  | 'follow' | 'unfollow'
+  | 'block' | 'unblock'
   | 'group-join' | 'group-join-request' | 'group-leave';
 
 export type ChainStatus = 'pending' | 'confirmed' | 'rejected';
@@ -13,7 +15,7 @@ export type MilestoneStatus = 'open' | 'reached' | 'approved' | 'released' | 're
 export type WorklogStatus = 'submitted' | 'settled';
 export type TeamRole = 'Owner' | 'Maintainer' | 'Contributor' | 'Viewer';
 export type ApplicationStatus = 'submitted' | 'accepted' | 'declined' | 'withdrawn';
-export type TaskStatus = 'open' | 'in-progress' | 'done';
+export type TaskStatus = 'open' | 'in-progress' | 'done' | 'blocked' | 'archived';
 export type SpaceAccess = 'private' | 'acl' | 'public';
 
 /** Roles a person can have in the people directory */
@@ -46,9 +48,9 @@ export interface PayloadMap {
   };
   worklog: { projectId: string; hours: number; desc: string; periodStart: string; periodEnd: string; status: WorklogStatus; memberDid: string; description?: string };
   payout: { projectId: string; toDid: string; amount: number; token: string; worklogIds: string[]; txRef: string; settlementVerified: boolean; payoutId?: string };
-  campaign: { projectId: string; title: string; model: CampaignModel; goal: number; currency: string; valueUsd: number; deadline: string; termsCid: string; status: 'open' | 'closed'; story?: string; coverUrl?: string; receiveAddress?: string; tokenId?: string; campaignId?: string };
+  campaign: { projectId: string; title: string; model: CampaignModel; goal: number; currency: string; valueUsd: number; deadline: string; termsCid: string; status: 'open' | 'closed'; story?: string; coverUrl?: string; receiveAddress?: string; tokenId?: string; campaignId?: string; equityStatus?: string; tokenApproved?: boolean };
   'campaign-update': { campaignId: string; updateId: string; title: string; body: string; ts: string };
-  pledge: { campaignId: string; amount: number; currency: string; txRef?: string; anon?: boolean; settlementVerified?: boolean; units?: number; backerDid?: string; anonymous?: boolean; escrowAddress?: string };
+  pledge: { campaignId: string; amount: number; currency: string; txRef?: string; anon?: boolean; settlementVerified?: boolean; units?: number; distributedUnits?: number; backerDid?: string; anonymous?: boolean; escrowAddress?: string };
   'campaign-milestone': { campaignId: string; index: number; title: string; amount: number; status: MilestoneStatus; evidenceCid?: string };
   'payment-request': {
     requestId: string;
@@ -94,16 +96,25 @@ export interface PayloadMap {
     rateExpectation?: number; // BIG per hour, optional
     status: ApplicationStatus;
     agreedRate?: number; // set on accept
+    /** Owner decision records name the applicant explicitly. */
+    applicant?: string;
+    applyRole?: TeamRole;
+    description?: string;
   };
   'dai-task': {
     taskId: string;
-    projectId: string;
+    projectId?: string;
     title: string;
-    description: string;
-    assignee: string; // DID
+    description?: string;
+    /** Chain board field; falls back to `description`. */
+    spec?: string;
+    assignee?: string; // DID
     status: TaskStatus;
-    due: string; // ISO date
-    createdBy: string; // DID
+    due?: string; // ISO date
+    createdBy?: string; // DID
+    priority?: number;
+    tags?: string[];
+    result?: string;
   };
   'group-create': { groupId: string; title: string; ownerDid: string };
   'group-invite': {
@@ -121,7 +132,17 @@ export interface PayloadMap {
     body: string;           // 1–5000 chars
     attachmentCids?: string[];
     linkedIpId?: string;    // must be an IP the author owns
+    /** Live mode: the body is stored as a blob at this CID. */
+    cid?: string;
+    mime?: string;
+    images?: string[];
+    fileName?: string;
+    text?: string;
   };
+  follow: { targetDid: string };
+  unfollow: { targetDid: string };
+  block: { targetDid: string };
+  unblock: { targetDid: string };
 }
 
 export type RecordPayload<T extends RecordType = RecordType> = T extends RecordType ? PayloadMap[T] : never;

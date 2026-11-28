@@ -20,4 +20,7 @@ export interface StoredFile {
   uploadedAt: string;
   status: 'encrypted' | 'sealed' | 'signed' | 'attested';
   projectId: string | null;
+  /** Live uploads: content-gateway CID and mime. */
+  cid?: string;
+  mime?: string;
 }

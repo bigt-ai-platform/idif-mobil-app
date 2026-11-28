@@ -305,17 +305,35 @@ change.
 The validated live path is onboarding → device-key sign-in → publish/protect →
 `social.ip-register` + group/project → projection → dashboard/projects/
 certificate. Wallet-file creation, export/import and device-credential unlock
-are live. Campaign discovery, detail and pledges read live. Three steps of the
-original web demo still need work before the mobile app covers them end-to-end:
+are live. Accepted records are anchored to L1-SOCIAL (deployed from
+`../blockchain`) by an asynchronous relay with automatic retries. Campaign
+discovery, detail and pledges read live. Identity verification is live through
+the KYC service (dev uses the deterministic stub provider). Remaining gaps:
 
 - **Space ACL / encrypted item** — the `Space` screen is still a workspace mock;
   the real `space/access` + encrypted envelope flow is not wired.
-- **Worklog → verified payout** — the worklog screen is a design stub and the
-  payout flow hardcodes a project/txRef; the indexer-verified non-custodial
-  path is not wired.
+- **Worklog → verified payout** — the worklog screen now selects a real project
+  and reads the payout amount from the form; the payout is still recorded with
+  `settlementVerified: false` until the indexer's reconciliation confirms the
+  transfer.
 - **Campaign creation** — plan-gated in live mode; a fresh identity is `FREE`,
   so seed or subscribe a plan (or demo with a subscribed key).
 - **BIG / ETH payment handoff** — the wallet file (PQ + EC) and its unlock are
-  live; the pledge/subscription screens still hand the transfer to the companion
-  wallet, and the Ethereum rail lives there. Attaching the returned transaction
-  reference to the IDIF record is the remaining wiring step.
+  live. The pledge screen now asks for the wallet's actual transaction ID,
+  verifies that transfer on chain, and anchors the pledge with it; the pledge
+  stays pending until the indexer's reconciliation confirms amount/recipient.
+  Subscriptions still hand the transfer to the companion wallet, and the
+  Ethereum rail lives there.
+- **Equity tokens:** equity campaigns create the campaign first, then mint one
+  fixed-supply token on L1 order through the KYC-gated issuer service. The
+  owner signs the exact terms under a dedicated proof domain, the issuer
+  transaction digest is persisted before submission, the order-chain domain key
+  validates that exact proposal before co-signing, campaign terms are immutable
+  after issuance, and confirmed tokens are verified from their creation block.
+  Funding stays closed until approval; delivered shares are tracked per backer
+  so later transfers do not reappear as pending. Enable with
+  `EXPO_PUBLIC_EQUITY_CAMPAIGNS=1` and `IDIF_EQUITY_MINTING=1`.
+- **Still unimplemented:** encrypted Space ACLs/items, encrypted DM/MLS chat,
+  and Play Billing. On-chain project chat and native push registration/sending
+  are wired. Remote maintenance/config gates already ship through
+  `EXPO_PUBLIC_CONFIG_URL`.

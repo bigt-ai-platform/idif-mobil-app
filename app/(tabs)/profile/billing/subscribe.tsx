@@ -24,8 +24,12 @@ import {
 } from "../../../../constants/config";
 import { useAuthStore } from "../../../../store/authStore";
 import { nextPeriodEnd } from "../../../../utils/entitlements";
+import { useSubmissionStatus } from '@/hooks/useSubmissionStatus';
 import { walletService } from "../../../../services/walletService";
 import { chainService } from "../../../../services/chainService";
+import { settlementService } from "../../../../services/settlementService";
+import { verifyPlanPayment } from "../../../../services/backend/api";
+import { isBackendLive } from "../../../../services/backend/config";
 import { shortenHash } from "../../../../utils/format";
 import { useT } from "@/hooks/useT";
 import { Icon } from "../../../../components/ui/Icon";
@@ -40,6 +44,23 @@ export default function SubscribeScreen() {
   }>();
   const activeDid = useAuthStore((s) => s.activeDid) || "did:idif:local-user";
 
+  const plan = PLANS[planId as string] ?? PLANS.Creator;
+  const billingPeriod = (period === "yearly" ? "yearly" : "monthly") as
+    | "monthly"
+    | "yearly";
+  const price =
+    billingPeriod === "yearly" ? plan.priceYearly : plan.priceMonthly;
+  const amountBig = Math.round(price / USD_PER_BIG);
+  const memo = `${SUBSCRIPTION_MEMO_PREFIX}:${plan.id}`;
+
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [txRef, setTxRef] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { submission, setSubmission } = useSubmissionStatus();
+  const [resultError, setResultError] = useState<string | undefined>();
+
+  // Hooks must run before this early return (plan purchases are hidden in the
+  // Play build, but the route can still be opened by a deep link).
   if (PLAN_PURCHASE_MODE === 'none') {
     return (
       <SafeAreaView className="flex-1 bg-[#14110C]">
@@ -60,21 +81,6 @@ export default function SubscribeScreen() {
       </SafeAreaView>
     );
   }
-
-  const plan = PLANS[planId as string] ?? PLANS.Creator;
-  const billingPeriod = (period === "yearly" ? "yearly" : "monthly") as
-    | "monthly"
-    | "yearly";
-  const price =
-    billingPeriod === "yearly" ? plan.priceYearly : plan.priceMonthly;
-  const amountBig = Math.round(price / USD_PER_BIG);
-  const memo = `${SUBSCRIPTION_MEMO_PREFIX}:${plan.id}`;
-
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [txRef, setTxRef] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [resultSuccess, setResultSuccess] = useState(false);
-  const [resultError, setResultError] = useState<string | undefined>();
 
   const handleOpenWallet = async () => {
     try {
@@ -100,6 +106,30 @@ export default function SubscribeScreen() {
     setLoading(true);
     setResultError(undefined);
     try {
+      if (isBackendLive) {
+        const verification = await settlementService.verify({
+          txRef: txRef.trim(),
+          toAddress: PLATFORM_ADDRESS,
+          token: "BIG",
+          amount: amountBig,
+          memo,
+        });
+        if (!verification.settled) {
+          setSubmission(null);
+          setResultError(verification.reason);
+          setStep(3);
+          return;
+        }
+        // The backend owns the entitlement gate: it only activates a plan
+        // whose payment reference is verified for this DID and plan.
+        await verifyPlanPayment({
+          txRef: txRef.trim(),
+          planId: plan.id,
+          amount: amountBig,
+          period: billingPeriod,
+        });
+      }
+
       const res = await chainService.anchor("subscription", {
         subscriber: activeDid,
         tier: plan.id,
@@ -111,17 +141,17 @@ export default function SubscribeScreen() {
 
       if (res.status === "rejected") {
         const record = chainService.getStatus(res.txid);
-        setResultSuccess(false);
+        setSubmission(null);
         setResultError(
           record?.rejectReason ||
             "Subscription record rejected by chain validator.",
         );
       } else {
-        setResultSuccess(true);
+        setSubmission(res);
       }
       setStep(3);
     } catch (err: any) {
-      setResultSuccess(false);
+      setSubmission(null);
       setResultError(err?.message || "Failed to anchor subscription.");
       setStep(3);
     } finally {
@@ -274,7 +304,8 @@ export default function SubscribeScreen() {
 
         {step === 3 && (
           <SubscribeResult
-            success={resultSuccess}
+            success={submission?.status === 'confirmed'}
+            pending={submission?.status === 'pending'}
             planName={plan.name}
             errorMessage={resultError}
             txRef={txRef}

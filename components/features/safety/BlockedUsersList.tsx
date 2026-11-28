@@ -7,11 +7,33 @@ import React from 'react';
 import { View, Text, FlatList, TouchableOpacity } from 'react-native';
 import { UserX, Shield } from 'lucide-react-native';
 import { useT } from '@/hooks/useT';
+import { useToast } from '@/hooks/useToast';
 import { useBlockedStore } from '@/store/blockedStore';
+import { chainService } from '@/services/chainService';
+import { isBackendLive } from '@/services/backend/config';
+import { isValidDidKey } from '@/services/backend/did';
 
 export function BlockedUsersList() {
   const { t } = useT();
+  const toast = useToast();
   const { blockedDids, unblock } = useBlockedStore();
+
+  async function handleUnblock(did: string) {
+    unblock(did);
+    if (isBackendLive && isValidDidKey(did)) {
+      try {
+        await chainService.anchor('unblock', { targetDid: did }, { to: did });
+      } catch (error) {
+        useBlockedStore.getState().block(did);
+        toast.show(
+          error instanceof Error && error.message === 'WALLET_LOCKED'
+            ? 'Unlock your wallet to unblock on-chain.'
+            : 'Could not record the unblock on-chain.',
+          'error',
+        );
+      }
+    }
+  }
 
   if (blockedDids.length === 0) {
     return (
@@ -45,7 +67,7 @@ export function BlockedUsersList() {
           </View>
 
           <TouchableOpacity
-            onPress={() => unblock(item)}
+            onPress={() => void handleUnblock(item)}
             className="px-3 py-1.5 rounded-lg bg-stone-800 border border-stone-700 active:bg-stone-700"
             accessibilityRole="button"
           >

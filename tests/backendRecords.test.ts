@@ -1,6 +1,7 @@
 import {
   buildSocialRecord,
   canonicalRecordJson,
+  projectGroupDisplayName,
 } from '@/services/backend/records';
 import {
   base58Decode,
@@ -15,6 +16,28 @@ import {
 
 const SEED = new Uint8Array(32).fill(9);
 const DID = 'did:key:z6MkwVDfCg9LbbY6xjH3EZk8YSFQZujV5Y4y1ZWeER9tDiN3';
+
+describe('project group privacy', () => {
+  const groupId = 'ab'.repeat(32);
+
+  it('keeps a public project title on its group', () => {
+    expect(
+      projectGroupDisplayName({ visibility: 'public' }, 'Open project', groupId),
+    ).toBe('Open project');
+  });
+
+  it('does not publish a private or invite-only project title', () => {
+    for (const visibility of ['private', 'invite'] as const) {
+      const label = projectGroupDisplayName(
+        { visibility },
+        'Secret acquisition target',
+        groupId,
+      );
+      expect(label).not.toContain('Secret');
+      expect(label).toContain(groupId.slice(0, 8));
+    }
+  });
+});
 
 describe('did:key crypto', () => {
   it('derives the dai-compatible Ed25519 did:key', () => {
@@ -78,8 +101,82 @@ describe('social record mapping', () => {
     expect(record.authors).toEqual([DID]);
   });
 
-  it('omits invalid ISO worklog periods', () => {
+  it('maps dai board tasks to the chain lifecycle shape', () => {
+    const taskId = 'd'.repeat(64);
+    const created = buildSocialRecord(
+      'dai-task',
+      {
+        taskId,
+        title: 'Audit circuit constraints',
+        description: 'Check the prover',
+        status: 'open',
+        tags: ['project:p1'],
+      } as never,
+      from,
+      taskId,
+    );
+    expect(created).toMatchObject({
+      type: 'social.dai-task',
+      to: taskId,
+      title: 'Audit circuit constraints',
+      spec: 'Check the prover',
+      status: 'pending',
+      tags: ['project:p1'],
+    });
+    const done = buildSocialRecord(
+      'dai-task',
+      { taskId, title: '', status: 'done' } as never,
+      from,
+      taskId,
+    );
+    expect(done.status).toBe('done');
+    expect(done.title).toBeUndefined();
+  });
+
+  it('maps blocks to the target DID', () => {
+    const target = 'did:key:z6MkwVDfCg9LbbY6xjH3EZk8YSFQZujV5Y4y1ZWeER9tDiN3';
+    expect(buildSocialRecord('block', { targetDid: target }, from, target)).toMatchObject({
+      type: 'social.block',
+      to: target,
+    });
+  });
+
+  it('maps follows to the target DID', () => {
+    const target = 'did:key:z6MkwVDfCg9LbbY6xjH3EZk8YSFQZujV5Y4y1ZWeER9tDiN3';
+    expect(buildSocialRecord('follow', { targetDid: target }, from, target)).toMatchObject({
+      type: 'social.follow',
+      from,
+      to: target,
+    });
+    expect(buildSocialRecord('unfollow', { targetDid: target }, from, target)).toMatchObject({
+      type: 'social.unfollow',
+      from,
+      to: target,
+    });
+  });
+
+  it('anchors a live post to its content cid, not a post id', () => {    const cid = 'c'.repeat(64);
     const record = buildSocialRecord(
+      'post-anchor',
+      {
+        postId: cid,
+        cid,
+        body: 'hello world',
+        mime: 'text/plain',
+        images: [cid, 'not-a-cid'],
+      } as never,
+      from,
+      cid,
+    );
+    expect(record.type).toBe('social.post-anchor');
+    expect(record.to).toBe(cid);
+    expect(record.mime).toBe('text/plain');
+    expect(record.images).toEqual([cid]);
+    // The body lives at the content blob; it is not duplicated on chain.
+    expect(record.body).toBeUndefined();
+  });
+
+  it('omits invalid ISO worklog periods', () => {    const record = buildSocialRecord(
       'worklog',
       {
         projectId: 'b'.repeat(64),
@@ -107,6 +204,21 @@ describe('social record mapping', () => {
         'project-1',
       ),
     ).toThrow(/group id/i);
+  });
+
+  it('keeps project visibility in the signed record', () => {
+    const record = buildSocialRecord(
+      'project',
+      {
+        groupId: 'b'.repeat(64),
+        title: 'Public project',
+        stage: 'idea',
+        visibility: 'public',
+      } as never,
+      from,
+      'b'.repeat(64),
+    );
+    expect(record.visibility).toBe('public');
   });
 
   it('does not anchor "open" milestone plans', () => {

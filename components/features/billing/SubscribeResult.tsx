@@ -6,6 +6,7 @@ import { CheckCircle2, AlertCircle } from 'lucide-react-native';
 
 interface SubscribeResultProps {
   success: boolean;
+  pending?: boolean;
   planName: string;
   errorMessage?: string;
   txRef?: string;
@@ -15,6 +16,7 @@ interface SubscribeResultProps {
 
 export function SubscribeResult({
   success,
+  pending,
   planName,
   errorMessage,
   txRef,
@@ -22,6 +24,14 @@ export function SubscribeResult({
   onRetry,
 }: SubscribeResultProps) {
   const { t } = useT();
+
+  if (pending) return (
+    <View className="p-6 gap-4">
+      <Text className="text-white text-xl font-bold">Subscription submitted</Text>
+      <Text className="text-stone-300">Awaiting ledger confirmation. Your plan has not been activated yet.</Text>
+      <TouchableOpacity onPress={onFinish}><Text className="text-primary">{t('common.close', 'Close')}</Text></TouchableOpacity>
+    </View>
+  );
 
   return (
     <View className="p-6 items-center justify-center">

@@ -12,7 +12,7 @@ const items = [
   { key: 'openTasks', labelKey: 'home.tasks', Icon: ListTodo, route: '/tasks' },
   { key: 'campaigns', labelKey: 'home.campaigns', Icon: Megaphone, route: '/(tabs)/funding' },
   { key: 'investments', labelKey: 'home.investments', Icon: HandCoins, route: '/(tabs)/funding' },
-  { key: 'notifications', labelKey: 'home.notifications', Icon: Bell, route: '/notifications' },
+  { key: 'notifications', labelKey: 'home.notifications', Icon: Bell, route: '/(tabs)/profile/notifications' },
 ] as const;
 
 export function StatStrip({ summary }: { summary?: DashboardSummary }): React.JSX.Element | null {
