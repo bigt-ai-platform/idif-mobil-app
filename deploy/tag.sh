@@ -217,13 +217,6 @@ if [ "$PUSH" = 1 ]; then
   IMAGE_REF="$WEB_BASE:latest"
   API_REF="$API_BASE:latest"
   pass "pushed $IMAGE_REF and $API_REF"
-  if [ "$GIT_TAG_CREATE" = 1 ] && [ "$GIT_PUSH" = 1 ]; then
-    info "Pushing git tag $GIT_TAG…"
-    git push origin "$GIT_TAG" || die "git push origin $GIT_TAG failed"
-    pass "pushed $GIT_TAG"
-  elif [ "$GIT_TAG_CREATE" = 1 ]; then
-    warn "git tag $GIT_TAG created locally; not pushed (--no-git-push)"
-  fi
 else
   WEB_TAR="$SCRIPT_DIR/.image/idif-web.latest.tar"
   API_TAR="$SCRIPT_DIR/.image/idif-api.latest.tar"
@@ -262,6 +255,14 @@ pass "manifest: deploy/.image/release-manifest.json"
 [ "$(docker run --rm --entrypoint cat idif-api:latest /app/BUILD_INFO 2>/dev/null | tr -d '[:space:]')" = "$SOURCE_COMMIT" ] \
   || die "api image BUILD_INFO does not match $SOURCE_COMMIT"
 pass "image commit stamps match ${SOURCE_COMMIT:0:12}"
+
+if [ "$PUSH" = 1 ] && [ "$GIT_TAG_CREATE" = 1 ] && [ "$GIT_PUSH" = 1 ]; then
+  info "Pushing git tag $GIT_TAG…"
+  git push origin "$GIT_TAG" || die "git push origin $GIT_TAG failed"
+  pass "pushed $GIT_TAG"
+elif [ "$GIT_TAG_CREATE" = 1 ]; then
+  warn "git tag $GIT_TAG created locally; not pushed"
+fi
 
 if [ "${KEEP_LOCAL_VERSIONS:-0}" != "1" ]; then
   info "Pruning local version tags (keep :latest)…"
