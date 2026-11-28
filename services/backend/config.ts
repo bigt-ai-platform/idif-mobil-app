@@ -9,13 +9,19 @@
  * simulator to the real services. Every URL can be overridden individually.
  * On an Android emulator the host loopback is `10.0.2.2`; on a physical device
  * point these at the machine running `./scripts/dev.sh` in `../dai`.
+ *
+ * Production safety: in a live, non-dev build every service URL is mandatory
+ * and must be HTTPS. There is deliberately no loopback fallback there — a
+ * missing variable fails loudly instead of silently sending user traffic to
+ * the device itself.
  */
 import { Platform } from 'react-native';
-
-const MODE = (process.env.EXPO_PUBLIC_BACKEND_MODE ?? 'mock').toLowerCase();
+import { isBackendLive } from '@/constants/config';
 
 /** True when the app talks to the dai backend instead of the mock services. */
-export const isBackendLive = MODE === 'live' || MODE === 'backend' || MODE === 'real';
+export { isBackendLive };
+
+const IS_PRODUCTION = !__DEV__;
 
 function localHost(port: number): string {
   // Android emulators reach the host machine through 10.0.2.2.
@@ -23,20 +29,47 @@ function localHost(port: number): string {
   return `http://${host}:${port}`;
 }
 
-function url(value: string | undefined, port: number): string {
-  const base = (value ?? '').trim() || localHost(port);
-  return base.replace(/\/+$/, '');
+function serviceUrl(name: string, value: string | undefined, port: number): string {
+  const base = (value ?? '').trim();
+  if (base) {
+    if (IS_PRODUCTION && isBackendLive && !base.startsWith('https://')) {
+      throw new Error(`${name} must use HTTPS in a production build (got '${base}').`);
+    }
+    return base.replace(/\/+$/, '');
+  }
+  if (IS_PRODUCTION && isBackendLive) {
+    throw new Error(
+      `Missing ${name}. Production live builds must set every backend URL ` +
+        `(see RELEASE.md); refusing to fall back to a loopback address.`,
+    );
+  }
+  return localHost(port);
 }
 
 export const backendUrls = {
-  auth: url(process.env.EXPO_PUBLIC_AUTH_URL, 8101),
-  gateway: url(process.env.EXPO_PUBLIC_GATEWAY_URL, 8102),
-  indexer: url(process.env.EXPO_PUBLIC_INDEXER_URL, 8103),
-  feed: url(process.env.EXPO_PUBLIC_FEED_URL, 8104),
-  kyc: url(process.env.EXPO_PUBLIC_KYC_URL, 8110),
-  dai: url(process.env.EXPO_PUBLIC_DAI_URL, 8106),
+  /** Getters keep the check lazy: only the service actually used can fail. */
+  get auth() {
+    return serviceUrl('EXPO_PUBLIC_AUTH_URL', process.env.EXPO_PUBLIC_AUTH_URL, 8101);
+  },
+  get gateway() {
+    return serviceUrl('EXPO_PUBLIC_GATEWAY_URL', process.env.EXPO_PUBLIC_GATEWAY_URL, 8102);
+  },
+  get indexer() {
+    return serviceUrl('EXPO_PUBLIC_INDEXER_URL', process.env.EXPO_PUBLIC_INDEXER_URL, 8103);
+  },
+  get feed() {
+    return serviceUrl('EXPO_PUBLIC_FEED_URL', process.env.EXPO_PUBLIC_FEED_URL, 8104);
+  },
+  get kyc() {
+    return serviceUrl('EXPO_PUBLIC_KYC_URL', process.env.EXPO_PUBLIC_KYC_URL, 8110);
+  },
+  get dai() {
+    return serviceUrl('EXPO_PUBLIC_DAI_URL', process.env.EXPO_PUBLIC_DAI_URL, 8106);
+  },
   /** IDIF-owned backend: IP/projects/campaigns/billing/KYC projections. */
-  idif: url(process.env.EXPO_PUBLIC_IDIF_URL, 8110),
+  get idif() {
+    return serviceUrl('EXPO_PUBLIC_IDIF_URL', process.env.EXPO_PUBLIC_IDIF_URL, 8110);
+  },
 } as const;
 
 export type BackendRole = keyof typeof backendUrls;

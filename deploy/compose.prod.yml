@@ -1,0 +1,46 @@
+# IDIF production web + API (run via deploy/region.sh).
+#
+# The web service is a static expo export served by nginx. The api service is
+# idif-backend (Fastify + pg), using the region Postgres via POSTGRES_URL from
+# the VM's /srv/idif/.env. Caddy on the host routes:
+#   /api/*  -> api:8110 (prefix stripped)
+#   /l1/*   -> the existing L1 order server on 127.0.0.1:8086
+#   /*      -> web:80
+#
+# Images are built by deploy/tag.sh — nothing is compiled on the VM.
+#   REGION=europa WEB_PORT=8085 API_IMAGE=idif-api:latest \
+#     docker compose -f deploy/compose.prod.yml up -d
+
+name: idif-${REGION:-europa}
+
+services:
+  web:
+    image: ${APP_IMAGE:-idif-web:latest}
+    container_name: idif-${REGION:-europa}-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8085}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  api:
+    image: ${API_IMAGE:-idif-api:latest}
+    container_name: idif-${REGION:-europa}-api
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - ${IDIF_ENV_FILE:-../.env}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - fetch('http://127.0.0.1:8110/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 10s

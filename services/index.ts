@@ -22,6 +22,7 @@ import { homeService } from './homeService';
 import { chainService } from './chainService';
 import { mockDelay, setSimulateFailure, getSimulateFailure } from './mockDelay';
 import { isBackendLive, backendUrls } from './backend/config';
+import { USE_MOCK_API as CONFIG_USE_MOCK_API } from '@/constants/config';
 import { syncBackendState } from './backend/sync';
 
 /**
@@ -29,7 +30,7 @@ import { syncBackendState } from './backend/sync';
  * Defaults to true for phase testing and development; `EXPO_PUBLIC_BACKEND_MODE=live`
  * switches the app to the dai backend (see BACKEND_INTEGRATION.md).
  */
-export const USE_MOCK_API = !isBackendLive;
+export const USE_MOCK_API = CONFIG_USE_MOCK_API;
 
 export interface ApiClientConfig {
   baseUrl: string;

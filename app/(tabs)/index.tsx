@@ -71,9 +71,12 @@ export default function HomeScreen() {
   }, [feedTab, activeDid, ledgerState.posts]);
 
   useEffect(() => {
-    if (homeMode === "Discover") {
-      loadFeed();
-    }
+    if (homeMode !== "Discover") return;
+    // Defer one microtask so the feed fetch cannot set state synchronously
+    // inside the effect (React Compiler's cascading-render check).
+    void Promise.resolve()
+      .then(loadFeed)
+      .catch(() => undefined);
   }, [homeMode, feedTab, loadFeed]);
 
   const handleRefresh = async () => {

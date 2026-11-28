@@ -9,8 +9,17 @@ import {
 import { fastForward, resetClock, getClockOffsetMs } from "@/utils/clock";
 import { useT } from "@/hooks/useT";
 import { APP_LOCALES, LOCALE_META } from "@/constants/config";
+import { DevOnly } from "@/components/features/dev/DevOnly";
 
 export default function SettingsScreen(): React.JSX.Element {
+  return (
+    <DevOnly>
+      <LegacySettingsScreen />
+    </DevOnly>
+  );
+}
+
+function LegacySettingsScreen(): React.JSX.Element {
   const router = useRouter();
   const { t } = useT();
 

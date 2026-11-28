@@ -13,6 +13,7 @@ import { useProfileStore } from "@/store/profileStore";
 import { getEntitlements } from "@/utils/entitlements";
 import { useMatches } from "@/hooks/useMatches";
 import { useT } from "@/hooks/useT";
+import { useNow } from "@/hooks/useNow";
 
 interface ProfileRowProps {
   label: string;
@@ -75,8 +76,9 @@ export default function ProfileScreen() {
   const kycRecord = state.kyc.find(
     (k) => k.from === activeDid || k.to === activeDid,
   );
+  const now = useNow();
   const kycStatus = kycRecord
-    ? Date.parse(kycRecord.payload.expiresAt) > Date.now()
+    ? Date.parse(kycRecord.payload.expiresAt) > now
       ? kycRecord.payload.tier === "accredited"
         ? t('profile.accredited', 'Accredited')
         : t('profile.basic', 'Basic')

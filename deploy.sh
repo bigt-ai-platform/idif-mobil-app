@@ -1,18 +1,22 @@
 #!/usr/bin/env bash
 # deploy.sh — publish the IDIF demo guide PDF and the Android release.
 #
-#   ./deploy.sh                     # publish PDF + build/sign/upload the live APK
+#   ./deploy.sh                     # production: publish PDF + build/sign/upload the live APK
 #   ./deploy.sh --pdf-only          # only upload out/idif-demo-guide.pdf
 #   ./deploy.sh --apk-only          # only run ./deploy.apk.sh
 #   ./deploy.sh --demo              # mock/demo build (ALLOW_MOCK_RELEASE=1)
 #   ./deploy.sh --dry-run           # show what would be uploaded
 #   ./deploy.sh --arch=arm64-v8a    # forwarded to deploy.apk.sh
+#   ./deploy.sh --env=preview       # forward a non-production OTA channel
 #
-# Live URLs are loaded from ../dai/deploy/env/.env.<region>
-# (NEXT_PUBLIC_{AUTH,GATEWAY,INDEXER,FEED,DAI}_URL → EXPO_PUBLIC_*).
+# The default channel is production. All live parameters are loaded from
+# ../dai/deploy/env/.env.<region>
+# (NEXT_PUBLIC_{AUTH,GATEWAY,INDEXER,FEED,IDIF,KYC,DAI,L1_ORDER,CRASH_REPORT}_URL
+# → EXPO_PUBLIC_*); an explicit EXPO_PUBLIC_* environment value wins.
 #
 # PDF: out/idif-demo-guide.pdf -> s3://apps/idif/docs/demo/idif.pdf
 # APK: delegates to ./deploy.apk.sh (same flags and environment).
+# Web: ./deploy/web.sh (static Expo export → nginx image → region Caddy).
 #
 # The guide PDF is generated from IDIF_DEMO.md with:
 #   cd ../dai && npx tsx scripts/docs-pdf.mts \
@@ -23,6 +27,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 
+APP_ENV="${APP_ENV:-production}"
 REGION="${REGION:-europa}"
 S3_BUCKET="${S3_BUCKET:-apps}"
 S3_PREFIX="${S3_PREFIX:-idif}"
@@ -43,50 +48,17 @@ for a in "$@"; do
     --apk-only) PUBLISH_PDF=0 ;;
     --demo) DEPLOY_MODE="demo" ;;
     --live) DEPLOY_MODE="live" ;;
+    --env=*) APP_ENV="${a#--env=}"; PASSTHRU+=("$a") ;;
     --dry-run) DRY_RUN=1; PASSTHRU+=("$a") ;;
     *) PASSTHRU+=("$a") ;;
   esac
 done
 
 # ── live backend env (prod release) ─────────────────────────────────────────
-# Build from the region's public dai endpoints instead of mock/loopback. The
-# deploy env carries NEXT_PUBLIC_* for the web build; the mobile build uses the
-# same URLs under EXPO_PUBLIC_*. `--demo` keeps the seeded mock ledger.
-load_live_env() {
-  if [ -n "${EXPO_PUBLIC_BACKEND_MODE:-}" ] && [ "${EXPO_PUBLIC_BACKEND_MODE}" != "mock" ]; then
-    return 0
-  fi
-  local file="../dai/deploy/env/.env.$REGION"
-  [ -f "$file" ] || file="deploy/env/.env.$REGION"
-  [ -f "$file" ] || { echo "live env: missing deploy env for $REGION" >&2; return 1; }
-
-  local auth gateway indexer feed kyc dai idif
-  auth="$(sed -n 's/^NEXT_PUBLIC_AUTH_URL=//p' "$file" | head -1)"
-  gateway="$(sed -n 's/^NEXT_PUBLIC_GATEWAY_URL=//p' "$file" | head -1)"
-  indexer="$(sed -n 's/^NEXT_PUBLIC_INDEXER_URL=//p' "$file" | head -1)"
-  feed="$(sed -n 's/^NEXT_PUBLIC_FEED_URL=//p' "$file" | head -1)"
-  dai="$(sed -n 's/^NEXT_PUBLIC_DAI_URL=//p' "$file" | head -1)"
-  idif="$(sed -n 's/^NEXT_PUBLIC_IDIF_URL=//p' "$file" | head -1)"
-  kyc="$(sed -n 's/^NEXT_PUBLIC_KYC_URL=//p' "$file" | head -1)"
-  [ -n "$idif" ] || idif="${EXPO_PUBLIC_IDIF_URL:-}"
-  [ -n "$kyc" ] || kyc="${EXPO_PUBLIC_KYC_URL:-$idif}"
-
-  [ -n "$auth" ] && [ -n "$gateway" ] && [ -n "$indexer" ] && [ -n "$feed" ] && [ -n "$idif" ] || {
-    echo "live env: $file is missing NEXT_PUBLIC_{AUTH,GATEWAY,INDEXER,FEED,IDIF}_URL" >&2
-    echo "    EXPO_PUBLIC_IDIF_URL must point at the production IDIF backend (:8110)." >&2
-    return 1
-  }
-
-  export EXPO_PUBLIC_BACKEND_MODE=live
-  export EXPO_PUBLIC_AUTH_URL="$auth"
-  export EXPO_PUBLIC_GATEWAY_URL="$gateway"
-  export EXPO_PUBLIC_INDEXER_URL="$indexer"
-  export EXPO_PUBLIC_FEED_URL="$feed"
-  export EXPO_PUBLIC_IDIF_URL="$idif"
-  export EXPO_PUBLIC_KYC_URL="$kyc"
-  [ -n "$dai" ] && export EXPO_PUBLIC_DAI_URL="$dai"
-  echo "live env: $file (idif: $idif)"
-}
+# Build from the region's public dai endpoints instead of mock/loopback.
+# `--demo` keeps the seeded mock ledger.
+# shellcheck source=scripts/live-env.sh
+source "$ROOT/scripts/live-env.sh"
 
 # ── S3 credentials (same precedence as deploy.apk.sh) ───────────────────────
 load_s3_creds() {
@@ -175,6 +147,8 @@ publish_apk() {
     echo "apk: refusing to build without a live backend (use --demo for a mock build)" >&2
     exit 1
   fi
+  export APP_ENV
+  echo "apk: channel $APP_ENV"
   "$ROOT/deploy.apk.sh" "${PASSTHRU[@]}"
 }
 

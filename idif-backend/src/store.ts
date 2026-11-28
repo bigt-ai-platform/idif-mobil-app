@@ -7,6 +7,7 @@
  */
 import type pg from 'pg';
 import { ChainFundingError, type ChainSubmitter } from './chain.ts';
+import type { CrashReportInput } from './crash.ts';
 import { anchorPayload } from './anchor.ts';
 import { platformPriceBig, type BillingPeriod } from './pricing.ts';
 import {
@@ -350,6 +351,61 @@ export class IdifStore {
       errors: row.errors ?? 0,
       lastError: row.last_error ?? null,
     };
+  }
+
+  /** Persist one validated mobile crash report. */
+  async recordCrashReport(report: CrashReportInput): Promise<{ id: string }> {
+    const result = await this.pool.query(
+      `INSERT INTO crash_reports
+         (message, stack, component_stack, source, client_ts, app_version, build, platform, app_env)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)
+       RETURNING id`,
+      [
+        report.message,
+        report.stack,
+        report.componentStack,
+        report.source,
+        report.ts,
+        report.appVersion,
+        report.build,
+        report.platform,
+        report.appEnv,
+      ],
+    );
+    return { id: String(result.rows[0]?.id ?? '') };
+  }
+
+  /** Operator view of recent crash reports (newest first). */
+  async crashReports(limit = 50): Promise<
+    Array<
+      CrashReportInput & {
+        id: string;
+        receivedAt: string;
+      }
+    >
+  > {
+    const bounded = Math.min(Math.max(Math.trunc(limit) || 50, 1), 200);
+    const result = await this.pool.query(
+      `SELECT id, message, stack, component_stack, source, client_ts,
+              app_version, build, platform, app_env, received_at
+         FROM crash_reports
+        ORDER BY received_at DESC, id DESC
+        LIMIT $1`,
+      [bounded],
+    );
+    return result.rows.map((row) => ({
+      id: String(row.id),
+      message: row.message,
+      stack: row.stack ?? null,
+      componentStack: row.component_stack ?? null,
+      source: row.source,
+      ts: new Date(row.client_ts).toISOString(),
+      appVersion: row.app_version,
+      build: row.build ?? null,
+      platform: row.platform,
+      appEnv: row.app_env,
+      receivedAt: new Date(row.received_at).toISOString(),
+    }));
   }
 
   private async project(

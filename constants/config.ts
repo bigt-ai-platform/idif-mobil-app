@@ -29,17 +29,51 @@ export function resolveLocale(code: string | undefined | null): AppLocale {
 }
 
 // ── Phase 9: Build flags ──────────────────────────────────────────────────────
+/**
+ * Backend selection. Only the exact value `live` talks to the real services;
+ * everything else (unset, `mock`, or a typo such as `backend`) runs the seeded
+ * local simulator. Keep this in sync with `services/backend/config.ts`,
+ * `app.config.js` and `scripts/release-check.ts`.
+ */
+const BACKEND_MODE = (process.env.EXPO_PUBLIC_BACKEND_MODE ?? 'mock').trim().toLowerCase();
+export const isBackendLive = BACKEND_MODE === 'live';
 /** True while using mock services. Must be false in production release. */
-export const USE_MOCK_API = process.env.EXPO_PUBLIC_BACKEND_MODE?.toLowerCase() !== 'live';
+export const USE_MOCK_API = !isBackendLive;
 /** Demo mode: shown in UI as a banner. Must match USE_MOCK_API. */
 export const DEMO_MODE = USE_MOCK_API;
+
+/**
+ * Developer-only routes and tools (fake clock, failure injection, state
+ * gallery, UI kit). Never shown in a production live build.
+ */
+export function resolveDevToolsEnabled(isDev: boolean, demo: boolean): boolean {
+  return isDev || demo;
+}
+export const DEV_TOOLS_ENABLED = resolveDevToolsEnabled(__DEV__, DEMO_MODE);
+
+/**
+ * Distribution channel. Play builds must not self-update (Google Play policy),
+ * while the S3 APK channel keeps the in-app updater. `EXPO_PUBLIC_DISTRIBUTION`
+ * is injected by `deploy.apk.sh` (apk) and `eas.json` (play).
+ */
+const DISTRIBUTION = (process.env.EXPO_PUBLIC_DISTRIBUTION ?? 'play').trim().toLowerCase();
+export const APP_DISTRIBUTION: 'play' | 'apk' = DISTRIBUTION === 'apk' ? 'apk' : 'play';
+/** True when this build may download and install an APK update. */
+export const UPDATER_ENABLED = APP_DISTRIBUTION === 'apk' || __DEV__;
+
+/**
+ * HTTPS collector that receives the crash reports defined in
+ * `services/crashReporter.ts` (the IDIF backend's `POST /crashes` route).
+ * Required for a production live build; the release audit fails when unset.
+ */
+export const CRASH_REPORT_URL = (process.env.EXPO_PUBLIC_CRASH_REPORT_URL ?? '').trim();
 
 // ── Phase 9: Legal ────────────────────────────────────────────────────────────
 /** Bump this integer whenever legal documents change. Stored consent version
  *  is compared to this; if lower, the "Updated terms" screen is shown. */
 export const LEGAL_VERSION = 1;
 
-/** Public URLs for each legal document (replace with real URLs before launch). */
+/** Public URLs for each legal document (live on idif.app). */
 export const LEGAL_URLS = {
   privacy: 'https://idif.app/privacy',
   terms: 'https://idif.app/terms',

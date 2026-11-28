@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useState, useMemo, useRef } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { useRouter } from "expo-router";
 import { BottomSheetModal } from "@gorhom/bottom-sheet";
@@ -22,6 +22,7 @@ import { PremiumLock } from "@/components/features/billing";
 import { KycLock } from "@/components/features/identity";
 import { RiskAckSheet } from "@/components/features/legal/RiskAckSheet";
 import { useSettingsStore } from "@/store/settingsStore";
+import { useNow } from "@/hooks/useNow";
 
 const STEPS = [
   { id: 1, label: "Basics" },
@@ -38,6 +39,7 @@ export default function CreateCampaignScreen(): React.JSX.Element {
   const state = useIdifState();
   const activeDid = useAuthStore((s) => s.activeDid);
   const walletLocked = useAuthStore((s) => s.walletLocked);
+  const now = useNow();
 
   const myProjects = useMemo(() => {
     const owned = state.projects.filter((p) => p.ownerDid === activeDid);
@@ -49,7 +51,7 @@ export default function CreateCampaignScreen(): React.JSX.Element {
     (k) =>
       (k.to === activeDid || k.from === activeDid) &&
       k.status === "confirmed" &&
-      Date.parse(k.payload.expiresAt) > Date.now(),
+      Date.parse(k.payload.expiresAt) > now,
   );
 
   const sheetRef = useRef<BottomSheetModal>(null);
@@ -57,10 +59,8 @@ export default function CreateCampaignScreen(): React.JSX.Element {
   const riskAcknowledged = useSettingsStore((s) => s.riskAcknowledged);
   const [step, setStep] = useState<Step>(1);
   const [projectId, setProjectId] = useState(myProjects[0]?.id || "");
-
-  useEffect(() => {
-    if (!projectId && myProjects.length > 0) setProjectId(myProjects[0].id);
-  }, [myProjects, projectId]);
+  // Fall back to the first project without a state-sync effect.
+  const activeProjectId = projectId || myProjects[0]?.id || "";
 
   const [title, setTitle] = useState("");
   const [model, setModel] = useState<CampaignModel>("reward");
@@ -79,7 +79,7 @@ export default function CreateCampaignScreen(): React.JSX.Element {
 
   // Per-step validation
   const stepErrors: Record<Step, string | null> = {
-    1: !projectId
+    1: !activeProjectId
       ? "Select a project to continue."
       : title.trim().length === 0
         ? "Add a campaign title."
@@ -141,7 +141,7 @@ export default function CreateCampaignScreen(): React.JSX.Element {
       ).toISOString();
       await campaignService.createCampaign(
         {
-          projectId,
+          projectId: activeProjectId,
           title: title.trim(),
           model,
           goal,
@@ -250,7 +250,7 @@ export default function CreateCampaignScreen(): React.JSX.Element {
             {step === 1 && (
               <CreateStep1Basics
                 projects={myProjects}
-                selectedProjectId={projectId}
+                selectedProjectId={activeProjectId}
                 onSelectProject={setProjectId}
                 title={title}
                 onChangeTitle={setTitle}

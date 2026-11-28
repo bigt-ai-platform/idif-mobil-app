@@ -1,14 +1,16 @@
 /**
  * components/ui/ErrorBoundary.tsx
  * Production-ready React Error Boundary.
- * Catches unhandled runtime crashes, writes error and stack to local storage log (no network),
- * and provides a user-friendly dark warm fallback screen with a "Restart" button.
+ * Catches unhandled runtime crashes, writes a local storage log and forwards the
+ * crash to the configured collector, and provides a user-friendly dark warm
+ * fallback screen with a "Restart" button.
  */
 
 import React, { Component, type ErrorInfo, type ReactNode } from 'react';
 import { View, Text, Pressable, ScrollView } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AlertTriangle, RefreshCw } from 'lucide-react-native';
+import { captureCrash } from '@/services/crashReporter';
 
 interface Props {
   children: ReactNode;
@@ -33,6 +35,9 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     void this.logLocalCrash(error, errorInfo);
+    void captureCrash(error, 'error-boundary', {
+      componentStack: errorInfo.componentStack ?? undefined,
+    });
   }
 
   private async logLocalCrash(error: Error, errorInfo: ErrorInfo) {

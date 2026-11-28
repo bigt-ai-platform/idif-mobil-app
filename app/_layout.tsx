@@ -14,7 +14,7 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/store/authStore';
 import { useWalletStore } from '@/store/walletStore';
@@ -23,16 +23,23 @@ import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { OfflineBanner } from '@/components/features/offline/OfflineBanner';
 import { TermsUpdatedScreen } from '@/components/features/legal/TermsUpdatedScreen';
 import { MaintenanceScreen, UpdateRequiredScreen } from '@/components/features/system';
-import { LEGAL_VERSION } from '@/constants/config';
+import { DEV_TOOLS_ENABLED, LEGAL_VERSION } from '@/constants/config';
 import { isBackendLive } from '@/services/backend/config';
 import { syncBackendState } from '@/services/backend/sync';
 import { useAutoUpdatePrompt } from '@/hooks/useAppUpdate';
 import { usePushRegistration } from '@/hooks/usePushRegistration';
+import { useQueryNetworkSync } from '@/hooks/useQueryNetworkSync';
 import { configService } from '@/services/configService';
+import { installCrashHandlers } from '@/services/crashReporter';
+import { createQueryClient } from '@/lib/queryClient';
 import { compareVersions } from '@/utils/version';
 import '../global.css';
 
-const queryClient = new QueryClient();
+const queryClient = createQueryClient();
+
+// Chain the fatal-error handler before any screen renders so a startup crash is
+// still reported (the ErrorBoundary only covers render errors below it).
+installCrashHandlers();
 
 function remoteGate(config: Awaited<ReturnType<typeof configService.fetchConfig>>): 'none' | 'maintenance' | 'update' {
   if (config.underMaintenance) return 'maintenance';
@@ -60,10 +67,11 @@ export default function RootLayout() {
   const segments = useSegments();
   const pathname = usePathname();
   const router = useRouter();
-  const [isReady, setIsReady] = useState(false);
+  const isReady = fontsLoaded;
   const [gate, setGate] = useState<'none' | 'maintenance' | 'update'>('none');
   useAutoUpdatePrompt(isReady && hasHydrated && isAuthenticated);
   usePushRegistration();
+  useQueryNetworkSync();
 
   const checkRemoteConfig = useCallback(async () => {
     try {
@@ -114,17 +122,11 @@ export default function RootLayout() {
   }, [isAuthenticated, hasHydrated]);
 
   useEffect(() => {
-    if (fontsLoaded) {
-      setIsReady(true);
-    }
-  }, [fontsLoaded]);
-
-  useEffect(() => {
     if (!isReady || !hasHydrated) return;
 
     const inAuthGroup = segments[0] === '(auth)';
     const inOnboardingGroup = segments[0] === '(onboarding)';
-    const isUiKit = segments[0] === 'ui-kit';
+    const isUiKit = segments[0] === 'ui-kit' && DEV_TOOLS_ENABLED;
     const isLegal = segments[0] === 'legal';
     const isSplash = pathname === '/';
 

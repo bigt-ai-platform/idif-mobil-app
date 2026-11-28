@@ -75,10 +75,10 @@ async function fetchOrderBalances(file: WalletFile): Promise<OrderBalancesPayloa
   if (hashes.length === 0) return null;
 
   // BIG and project tokens live on the L1 order-match chain.
-  const baseUrl = defaultL1OrderUrl().replace(/\/+$/, '');
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8_000);
   try {
+    const baseUrl = defaultL1OrderUrl().replace(/\/+$/, '');
     const response = await fetch(`${baseUrl}/getBalances`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

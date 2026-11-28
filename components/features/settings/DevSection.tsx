@@ -13,12 +13,18 @@ import {
 } from "../../../utils/clock";
 import { useT } from "@/hooks/useT";
 import { useRouter } from "expo-router";
+import { DEV_TOOLS_ENABLED } from "@/constants/config";
 import { SettingsGroup } from "./SettingsGroup";
 import { SwitchRow } from "./SwitchRow";
 import { Icon } from "../../ui/Icon";
 import { FastForward, RotateCcw, AlertTriangle, Layers, Trash2, Languages } from "lucide-react-native";
 
 export function DevSection() {
+  if (!DEV_TOOLS_ENABLED) return null;
+  return <DevSectionBody />;
+}
+
+function DevSectionBody() {
   const { t } = useT();
   const {
     simulateFailure,

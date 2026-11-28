@@ -120,6 +120,11 @@ The E2E runner (`../e2e/infra.sh up`) starts it automatically.
   `POST /equity/:tokenId/distributions` records an operator-verified share
   delivery for one backer. Campaign funding stays closed until the confirmed
   creation block, profile and approval status all agree.
+- `POST /crashes` — public, bounded crash-report ingestion for the mobile
+  reporter (`services/crashReporter.ts`). Requires no user identifiers.
+- `GET /crashes?limit=50` — operator view of recent reports; requires
+  `X-IDIF-Confirm-Token` matching `IDIF_CONFIRM_TOKEN`. This is the production
+  crash collector, so no third-party crash vendor or DSN is needed.
 - `POST /billing/receipt` — trusted verifier callback that binds a verified
   plan payment to a DID, plan, amount and period (confirmation token required).
 - `POST /pledges/:campaignId/settle` — trusted verifier callback that matches a

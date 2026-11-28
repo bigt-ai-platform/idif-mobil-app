@@ -20,23 +20,15 @@ interface ConsentBlockProps {
   onChange: (next: ConsentState) => void;
 }
 
-export function ConsentBlock({ value, onChange }: ConsentBlockProps) {
-  const { t } = useT();
-  const router = useRouter();
+interface CheckRowProps {
+  checked: boolean;
+  onPress: () => void;
+  children: React.ReactNode;
+}
 
-  const toggle = (field: keyof ConsentState) => {
-    onChange({ ...value, [field]: !value[field] });
-  };
-
-  const CheckRow = ({
-    checked,
-    onPress,
-    children,
-  }: {
-    checked: boolean;
-    onPress: () => void;
-    children: React.ReactNode;
-  }) => (
+/** Module scope: defining components inside render remounts them every pass. */
+function CheckRow({ checked, onPress, children }: CheckRowProps) {
+  return (
     <TouchableOpacity
       onPress={onPress}
       className="flex-row items-start gap-3 py-2"
@@ -53,6 +45,15 @@ export function ConsentBlock({ value, onChange }: ConsentBlockProps) {
       <View className="flex-1">{children}</View>
     </TouchableOpacity>
   );
+}
+
+export function ConsentBlock({ value, onChange }: ConsentBlockProps) {
+  const { t } = useT();
+  const router = useRouter();
+
+  const toggle = (field: keyof ConsentState) => {
+    onChange({ ...value, [field]: !value[field] });
+  };
 
   return (
     <View className="mt-4 p-4 rounded-2xl bg-stone-900 border border-stone-800">

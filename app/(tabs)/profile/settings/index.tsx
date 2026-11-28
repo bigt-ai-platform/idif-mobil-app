@@ -30,9 +30,10 @@ import {
 } from "lucide-react-native";
 import { AiActivityList } from "@/components/features/search/AiActivityList";
 import { LegalLinksGroup } from "@/components/features/legal/LegalLinksGroup";
+import { DEV_TOOLS_ENABLED, UPDATER_ENABLED } from "@/constants/config";
 import {
   DEFAULT_PAYMENT_CHAIN_ID,
-  defaultL1OrderUrl,
+  displayL1OrderUrl,
   isTestnetWallet,
 } from "@/constants/chains";
 
@@ -150,33 +151,36 @@ export default function SettingsScreen() {
             icon={Layers}
             label={t("settings.l1OrderChain", "L1 order chain")}
             value={DEFAULT_PAYMENT_CHAIN_ID}
-            subtitle={defaultL1OrderUrl()}
+            subtitle={displayL1OrderUrl()}
             showChevron={false}
           />
         </SettingsGroup>
+
+        {/* App updates — only the S3 APK channel self-updates (Play policy). */}
+        {UPDATER_ENABLED ? (
+          <SettingsGroup title={t("updates.title", "App updates")}>
+            <SettingsRow
+              icon={Download}
+              label={t("updates.current", "Installed version")}
+              value={`${current.versionName} (${current.versionCode})`}
+              showChevron={false}
+            />
+            <SettingsRow
+              icon={RefreshCw}
+              label={
+                checking
+                  ? t("updates.checking", "Checking…")
+                  : installing
+                    ? t("updates.installing", "Installing…")
+                    : t("updates.check", "Check for updates")
+              }
+              onPress={() => void check(true)}
+              showChevron={!checking && !installing}
+            />
+          </SettingsGroup>
+        ) : null}
 
         {/* Privacy & AI Activity */}
-        <SettingsGroup title={t("updates.title", "App updates")}>
-          <SettingsRow
-            icon={Download}
-            label={t("updates.current", "Installed version")}
-            value={`${current.versionName} (${current.versionCode})`}
-            showChevron={false}
-          />
-          <SettingsRow
-            icon={RefreshCw}
-            label={
-              checking
-                ? t("updates.checking", "Checking…")
-                : installing
-                  ? t("updates.installing", "Installing…")
-                  : t("updates.check", "Check for updates")
-            }
-            onPress={() => void check(true)}
-            showChevron={!checking && !installing}
-          />
-        </SettingsGroup>
-
         <SettingsGroup title={t("settings.privacySection", "Privacy")}>
           <SettingsRow
             icon={UserX}
@@ -193,8 +197,8 @@ export default function SettingsScreen() {
           <LegalLinksGroup />
         </View>
 
-        {/* Developer Section */}
-        <DevSection />
+        {/* Developer Section — dev/demo builds only */}
+        {DEV_TOOLS_ENABLED ? <DevSection /> : null}
 
         {/* Sign Out */}
         {/* <LogoutRow /> */}

@@ -4,6 +4,7 @@ import { ProjectedPaymentRequest } from "../../../domain/projectors";
 import { USD_PER_BIG } from "../../../constants/config";
 import { shortenHash } from "../../../utils/format";
 import { useT } from "@/hooks/useT";
+import { useNow } from "@/hooks/useNow";
 import { Icon } from "../../ui/Icon";
 import { QrCode, XCircle, ExternalLink } from "lucide-react-native";
 
@@ -28,7 +29,7 @@ export function PaymentRequestRow({
     request.token === "BIG" ? request.amount * USD_PER_BIG : request.amount;
 
   const dueTime = new Date(request.due).getTime();
-  const now = Date.now();
+  const now = useNow();
   const diffDays = Math.ceil((dueTime - now) / (1000 * 60 * 60 * 24));
   const isOverdue = diffDays < 0;
 

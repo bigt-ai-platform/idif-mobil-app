@@ -23,6 +23,7 @@ import {
 import * as Clipboard from "expo-clipboard";
 import QRCode from "react-native-qrcode-svg";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import { useNow } from "@/hooks/useNow";
 
 import {
   Card,
@@ -219,10 +220,11 @@ export function CampaignScreen() {
       (r.payload as { campaignId: string }).campaignId === campaign?.id &&
       r.status === "confirmed",
   );
+  const now = useNow();
   const kycValid = ledgerState.kyc.some(
     (item) =>
       item.from === activeDid &&
-      Date.parse(item.payload.expiresAt) > Date.now(),
+      Date.parse(item.payload.expiresAt) > now,
   );
 
   const copy = async (value: string, label: string) => {

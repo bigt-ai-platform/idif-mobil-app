@@ -4,6 +4,7 @@ import { SignedRecord } from "../../../types/records";
 import { SYSTEM_ISSUER_DID } from "../../../constants/config";
 import { formatDate, shortenHash } from "../../../utils/format";
 import { useT } from "@/hooks/useT";
+import { useNow } from "@/hooks/useNow";
 import { Icon } from "../../ui/Icon";
 import { CopyRow } from "../../ui/CopyRow";
 import { ShieldCheck, ShieldAlert, Shield } from "lucide-react-native";
@@ -17,8 +18,9 @@ export function KycStatusBlock({ attestation }: KycStatusBlockProps) {
 
   const tier = attestation?.payload?.tier ?? "unverified";
   const isVerified = Boolean(attestation);
+  const now = useNow();
   const isExpired = attestation
-    ? Date.parse(attestation.payload.expiresAt) <= Date.now()
+    ? Date.parse(attestation.payload.expiresAt) <= now
     : false;
 
   const badgeColor =

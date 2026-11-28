@@ -408,3 +408,22 @@ UPDATE equity_issuances
    SET approved_at=NULL, status='requested', updated_at=now()
  WHERE approved_at IS NOT NULL
    AND proposal_digest IS NULL;
+
+-- Self-hosted crash collector. The mobile reporter posts the vendor-neutral
+-- `CrashReport` body; operators read recent reports through the authenticated
+-- GET /crashes route. No third-party crash vendor or DSN is required.
+CREATE TABLE IF NOT EXISTS crash_reports (
+  id              BIGSERIAL PRIMARY KEY,
+  message         TEXT NOT NULL,
+  stack           TEXT,
+  component_stack TEXT,
+  source          TEXT NOT NULL,
+  client_ts       TIMESTAMPTZ NOT NULL,
+  app_version     TEXT NOT NULL,
+  build           TEXT,
+  platform        TEXT NOT NULL,
+  app_env         TEXT NOT NULL,
+  received_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS crash_reports_received_idx
+  ON crash_reports (received_at DESC, id DESC);

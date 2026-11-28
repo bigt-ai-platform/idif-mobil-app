@@ -8,10 +8,19 @@ import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Header } from '@/components/ui/Header';
 import { ModerationQueueDev } from '@/components/features/safety/ModerationQueueDev';
+import { DevOnly } from '@/components/features/dev/DevOnly';
 import { useSafeBack } from '@/hooks/useSafeBack';
 import { useT } from '@/hooks/useT';
 
 export default function ModerationDevScreen() {
+  return (
+    <DevOnly>
+      <ModerationQueueScreen />
+    </DevOnly>
+  );
+}
+
+function ModerationQueueScreen() {
   const { t } = useT();
   const onBack = useSafeBack('/(tabs)/profile/settings');
 

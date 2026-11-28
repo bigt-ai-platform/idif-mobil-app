@@ -17,8 +17,6 @@
     "android": {
       "package": "com.idif.app",
       "versionCode": 1000004,
-      "compileSdkVersion": 36,
-      "targetSdkVersion": 36,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/logo.png",

@@ -10,6 +10,12 @@ const { withAndroidManifest, withDangerousMod } = require('@expo/config-plugins'
 const fs = require('fs');
 const path = require('path');
 
+function isProductionBuild() {
+  const profile = (process.env.EAS_BUILD_PROFILE ?? '').trim().toLowerCase();
+  const appEnv = (process.env.EXPO_PUBLIC_APP_ENV ?? '').trim().toLowerCase();
+  return profile === 'production' || appEnv === 'production';
+}
+
 function withAndroidSecurity(config) {
   // 1. Modify AndroidManifest.xml
   config = withAndroidManifest(config, (config) => {
@@ -63,10 +69,19 @@ function withAndroidSecurity(config) {
       fs.writeFileSync(path.join(resXmlDir, 'data_extraction_rules.xml'), dataRulesContent);
 
       // network_security_config.xml
-      // HTTPS is required for all public traffic, but local development must
-      // reach the dai services over plain HTTP (adb reverse / emulator host).
-      // Whitelisting the loopback hosts keeps production HTTPS-only while
-      // allowing `npx expo run:android` against ./scripts/dev.sh.
+      // HTTPS is required for all public traffic. Local development must reach
+      // the dai services over plain HTTP (adb reverse / emulator host), so the
+      // loopback exception is only written for non-production builds. A
+      // production prebuild (EAS_BUILD_PROFILE=production or
+      // EXPO_PUBLIC_APP_ENV=production) keeps every domain HTTPS-only.
+      const loopbackException = isProductionBuild()
+        ? ''
+        : `    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+`;
       const networkConfigContent = `<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">
@@ -74,12 +89,7 @@ function withAndroidSecurity(config) {
             <certificates src="system" />
         </trust-anchors>
     </base-config>
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">localhost</domain>
-        <domain includeSubdomains="false">127.0.0.1</domain>
-        <domain includeSubdomains="false">10.0.2.2</domain>
-    </domain-config>
-</network-security-config>
+${loopbackException}</network-security-config>
 `;
       fs.writeFileSync(path.join(resXmlDir, 'network_security_config.xml'), networkConfigContent);
 
@@ -91,3 +101,4 @@ function withAndroidSecurity(config) {
 }
 
 module.exports = withAndroidSecurity;
+module.exports.isProductionBuild = isProductionBuild;

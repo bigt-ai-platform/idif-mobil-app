@@ -23,10 +23,19 @@ import {
 import { useToast, useConfirm } from '@/hooks';
 import { Settings, User, Wallet } from 'lucide-react-native';
 import { Colors } from '@/constants/theme';
+import { DevOnly } from '@/components/features/dev/DevOnly';
 
 export default function UIKitScreen() {
+  return (
+    <DevOnly>
+      <UIKitGallery />
+    </DevOnly>
+  );
+}
+
+function UIKitGallery() {
   const toast = useToast();
-  const confirm = useConfirm();
+  const { sheetRef, present, dismiss } = useConfirm();
   const [activeTab, setActiveTab] = useState('tab1');
   const [chipSelected, setChipSelected] = useState(false);
   const [stepperIndex, setStepperIndex] = useState(1);
@@ -173,19 +182,19 @@ export default function UIKitScreen() {
             label="Show Sheet"
             size="sm"
             variant="secondary"
-            onPress={confirm.present}
+            onPress={present}
           />
         </View>
       </View>
 
       <ConfirmSheet
-        ref={confirm.sheetRef}
+        ref={sheetRef}
         title="Publish Project"
         description="Are you sure you want to publish this project to the blockchain?"
         summary="A digital fingerprint of your files will be permanently timestamped."
         confirmLabel="Publish"
         onConfirm={() => {
-          confirm.dismiss();
+          dismiss();
           setTimeout(() => toast.show('Published successfully', 'success'), 500);
         }}
       />

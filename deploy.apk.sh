@@ -76,6 +76,14 @@ case "$BUILD_TYPE" in
   *) echo "BUILD_TYPE must be debug|release|aab (got '$BUILD_TYPE')" >&2; exit 1 ;;
 esac
 
+# Play AABs must not request REQUEST_INSTALL_PACKAGES; S3 APKs self-update.
+# Export before the release audit so the audit evaluates the real flavour.
+if [ "$BUILD_TYPE" = "aab" ]; then
+  export EXPO_PUBLIC_DISTRIBUTION=play
+else
+  export EXPO_PUBLIC_DISTRIBUTION=apk
+fi
+
 # ── version ────────────────────────────────────────────────────────────────
 TAG="$(git tag --list 'v*' --sort=-v:refname 2>/dev/null | head -1 || true)"
 TAG_VERSION="${TAG#v}"
@@ -106,7 +114,11 @@ if [ "$BUILD_TYPE" = "release" ] || [ "$BUILD_TYPE" = "aab" ]; then
   fi
   if [ "${EXPO_PUBLIC_BACKEND_MODE:-}" = "live" ]; then
     [ -n "${EXPO_PUBLIC_KYC_URL:-}" ] || export EXPO_PUBLIC_KYC_URL="${EXPO_PUBLIC_IDIF_URL:-}"
-    for var in EXPO_PUBLIC_AUTH_URL EXPO_PUBLIC_GATEWAY_URL EXPO_PUBLIC_INDEXER_URL EXPO_PUBLIC_FEED_URL EXPO_PUBLIC_IDIF_URL EXPO_PUBLIC_KYC_URL; do
+    # The IDIF backend is the crash collector; default to its /crashes route.
+    if [ -z "${EXPO_PUBLIC_CRASH_REPORT_URL:-}" ] && [ -n "${EXPO_PUBLIC_IDIF_URL:-}" ]; then
+      export EXPO_PUBLIC_CRASH_REPORT_URL="${EXPO_PUBLIC_IDIF_URL%/}/crashes"
+    fi
+    for var in EXPO_PUBLIC_AUTH_URL EXPO_PUBLIC_GATEWAY_URL EXPO_PUBLIC_INDEXER_URL EXPO_PUBLIC_FEED_URL EXPO_PUBLIC_IDIF_URL EXPO_PUBLIC_KYC_URL EXPO_PUBLIC_DAI_URL EXPO_PUBLIC_L1_ORDER_URL EXPO_PUBLIC_CRASH_REPORT_URL; do
       value="${!var:-}"
       if [ -z "$value" ]; then
         echo "refusing to publish: $var is unset (the APK would fall back to a loopback URL)." >&2
@@ -161,6 +173,10 @@ if [ "$SKIP_BUILD" = "0" ]; then
   if [ ! -d node_modules ]; then
     npm install --no-audit --no-fund
   fi
+  # Metro's transform cache is keyed by source files, not EXPO_PUBLIC_* values.
+  # CI=1 disables expo's automatic cache reset, so a mock -> live build can
+  # otherwise embed the previous environment. Clear it before every release.
+  rm -rf "${TMPDIR:-/tmp}/metro-cache"
   npx expo prebuild -p android --clean
   if [ -z "${ANDROID_HOME:-}" ] && [ -d "$HOME/android-sdk" ]; then
     export ANDROID_HOME="$HOME/android-sdk"
@@ -171,6 +187,8 @@ if [ "$SKIP_BUILD" = "0" ]; then
       [ -x "$candidate/bin/javac" ] && export JAVA_HOME="$candidate" && break
     done
   fi
+  # apksigner's launcher resolves `java` from PATH, not JAVA_HOME.
+  [ -n "${JAVA_HOME:-}" ] && export PATH="$JAVA_HOME/bin:$PATH"
   TASK="assembleRelease"
   [ "$BUILD_TYPE" = "aab" ] && TASK="bundleRelease"
   [ "$BUILD_TYPE" = "debug" ] && TASK="assembleDebug"

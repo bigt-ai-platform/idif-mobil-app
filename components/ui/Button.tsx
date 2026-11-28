@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability -- Reanimated shared values are intentionally mutable. */
 import React from 'react';
 import { Pressable, Text, ActivityIndicator, View } from 'react-native';
 import * as Haptics from 'expo-haptics';

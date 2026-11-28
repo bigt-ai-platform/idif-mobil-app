@@ -14,6 +14,7 @@ import { IdifStore } from './store.ts';
 import { isValidDid, IP_KINDS, verifyMessageSignature } from './records.ts';
 import { bearerDid } from './session.ts';
 import { chainRelayFromEnv } from './chain.ts';
+import { parseCrashReport } from './crash.ts';
 import {
   approveEquityToken,
   equityIssueMessage,
@@ -71,6 +72,31 @@ export function buildServer(store: IdifStore) {
   });
 
   app.get('/healthz', async () => ({ ok: true, records: await store.recordCount() }));
+
+  /**
+   * Self-hosted crash collector for the mobile app. The endpoint is public
+   * because the app has no secret it could attach; validation bounds every
+   * field and reports never contain user identifiers. Operators read them with
+   * the shared confirmation token.
+   */
+  app.post('/crashes', async (request, reply) => {
+    const parsed = parseCrashReport(request.body);
+    if (!parsed.ok) return reply.code(400).send({ error: parsed.error });
+    try {
+      const saved = await store.recordCrashReport(parsed.report);
+      return reply.code(202).send({ accepted: true, id: saved.id });
+    } catch {
+      return reply.code(503).send({ error: 'crash store unavailable' });
+    }
+  });
+
+  app.get<{ Querystring: { limit?: string } }>('/crashes', async (request, reply) => {
+    const expected = process.env.IDIF_CONFIRM_TOKEN;
+    if (!expected || request.headers['x-idif-confirm-token'] !== expected) {
+      return reply.code(401).send({ error: 'invalid confirmation token' });
+    }
+    return { items: await store.crashReports(limitOf(request.query.limit)) };
+  });
 
   const expectationFor = async (issuance: {
     campaignId: string;

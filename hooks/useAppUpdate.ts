@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 import { useT } from '@/hooks/useT';
+import { UPDATER_ENABLED } from '@/constants/config';
 import {
   checkForUpdate,
   downloadAndInstall,
@@ -109,7 +110,7 @@ export function useAutoUpdatePrompt(enabled: boolean): void {
   const started = useRef(false);
 
   useEffect(() => {
-    if (!enabled || started.current || Platform.OS !== 'android') return;
+    if (!enabled || !UPDATER_ENABLED || started.current || Platform.OS !== 'android') return;
     // Dev builds point at a dev Metro bundle and must not nag about APKs.
     if (__DEV__ && process.env.EXPO_PUBLIC_UPDATE_CHECK !== '1') return;
     started.current = true;

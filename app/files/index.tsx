@@ -56,6 +56,11 @@ import type { StoredFile } from "@/types/files";
 
 type TabKey = "all" | "files" | "folders" | "ip";
 
+/** Random size for the seeded/mock upload path; never used in live mode. */
+function mockUploadSize(): number {
+  return Math.floor(1024 * 1024 * (1.5 + Math.random() * 5));
+}
+
 function formatBytes(bytes: number) {
   const mb = bytes / (1024 * 1024);
   if (mb < 1) return `${(bytes / 1024).toFixed(0)} KB`;
@@ -111,16 +116,13 @@ export default function FilesScreen() {
   const [uploadFolderId, setUploadFolderId] = useState("");
   const [isUploading, setIsUploading] = useState(false);
 
+  // Default to the first folder without a state-sync effect (which would
+  // trigger a second render on every load).
+  const activeUploadFolderId = uploadFolderId || folders[0]?.id || "";
+
   useEffect(() => {
     fetchAll();
   }, [fetchAll]);
-
-  // Set default upload folder once folders are loaded
-  useEffect(() => {
-    if (folders.length > 0 && !uploadFolderId) {
-      setUploadFolderId(folders[0].id);
-    }
-  }, [folders, uploadFolderId]);
 
   // Filtered files
   const filteredFiles = useMemo(() => {
@@ -234,10 +236,9 @@ export default function FilesScreen() {
       await handlePickDocument();
       return;
     }
-    const targetFolder = uploadFolderId || folders[0]?.id || "folder_default";
+    const targetFolder = activeUploadFolderId || "folder_default";
     const name = customName || uploadFileName.trim() || "New_Asset_Spec.pdf";
-    const size =
-      customSize || Math.floor(1024 * 1024 * (1.5 + Math.random() * 5));
+    const size = customSize || mockUploadSize();
 
     setIsUploading(true);
     try {
@@ -264,7 +265,7 @@ export default function FilesScreen() {
         const doc = res.assets[0];
         if (isBackendLive) {
           const targetFolder =
-            uploadFolderId || folders[0]?.id || "folder_default";
+            activeUploadFolderId || "folder_default";
           setIsUploading(true);
           try {
             await fileService.uploadPicked(targetFolder, {
@@ -1537,17 +1538,17 @@ export default function FilesScreen() {
                       paddingVertical: 8,
                       borderRadius: 10,
                       backgroundColor:
-                        uploadFolderId === f.id ? "#FFBB39" : "#26211A",
+                        activeUploadFolderId === f.id ? "#FFBB39" : "#26211A",
                       borderWidth: 1,
                       borderColor:
-                        uploadFolderId === f.id ? "#FFBB39" : "#352D21",
+                        activeUploadFolderId === f.id ? "#FFBB39" : "#352D21",
                     }}
                   >
                     <Text
                       style={{
                         fontFamily: "Inter_600SemiBold",
                         fontSize: 12,
-                        color: uploadFolderId === f.id ? "#16130E" : "#D5C4AE",
+                        color: activeUploadFolderId === f.id ? "#16130E" : "#D5C4AE",
                       }}
                     >
                       {f.name}

@@ -3,13 +3,13 @@ appId: com.idif.app
 # Flow: Content reporting and blocking (Google Play safety requirement)
 - launchApp
 
-# Navigate to the feed
-- tapOn: "Dashboard"
-- assertVisible: "Dashboard"
+# The feed lives behind the Discover segment on the home tab.
+- tapOn: "Discover"
+- assertVisible: "For You"
 
-# Open overflow menu on first visible post
+# Open the overflow menu on the first visible post.
 - tapOn:
-    id: "overflow-menu-button"
+    text: "More options"
 
 # Verify report and block options visible
 - assertVisible: "Report"
@@ -23,11 +23,12 @@ appId: com.idif.app
 - assertVisible: "Illegal content"
 - tapOn: "Spam or scam"
 - tapOn: "Submit report"
-- assertVisible: "Thanks"
+# The success toast is short-lived; the closed sheet is the stable signal.
+- assertNotVisible: "Report this"
 
 # --- Block Flow ---
 - tapOn:
-    id: "overflow-menu-button"
+    text: "More options"
 - tapOn: "Block"
 - assertVisible: "Block this person?"
 - tapOn: "Block"
@@ -35,5 +36,10 @@ appId: com.idif.app
 # Verify blocked users list
 - tapOn: "Profile"
 - tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Blocked users"
+    direction: DOWN
+    timeout: 20000
 - tapOn: "Blocked users"
 - assertVisible: "Blocked users"

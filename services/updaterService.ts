@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 import * as Application from 'expo-application';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as IntentLauncher from 'expo-intent-launcher';
+import { UPDATER_ENABLED } from '@/constants/config';
 import {
   APP_PACKAGE,
   isUpdateAvailable,
@@ -94,6 +95,9 @@ function updateFilePath(versionCode: number): string {
 export async function downloadAndInstall(manifest: OtaManifest): Promise<void> {
   if (Platform.OS !== 'android') {
     throw new Error('APK installation is only available on Android.');
+  }
+  if (!UPDATER_ENABLED) {
+    throw new Error('This build is distributed through Google Play and cannot install APKs.');
   }
   const fileUri = updateFilePath(manifest.versionCode);
   await FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => undefined);

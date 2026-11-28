@@ -12,7 +12,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { dirname, delimiter, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -129,8 +129,14 @@ function artifactFingerprint(file) {
   if (apksigner) {
     let out = '';
     try {
+      // The apksigner launcher resolves `java` from PATH, not JAVA_HOME.
+      const env = { ...process.env };
+      if (process.env.JAVA_HOME) {
+        env.PATH = `${join(process.env.JAVA_HOME, 'bin')}${delimiter}${env.PATH ?? ''}`;
+      }
       out = execFileSync(apksigner, ['verify', '--print-certs', file], {
         encoding: 'utf8',
+        env,
         stdio: ['ignore', 'pipe', 'pipe'],
       });
     } catch (error) {

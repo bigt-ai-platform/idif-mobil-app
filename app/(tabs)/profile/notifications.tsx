@@ -13,6 +13,7 @@ import { useIdifState } from "@/hooks/useIdifState";
 import { useAuthStore } from "@/store/authStore";
 import { useProfileStore } from "@/store/profileStore";
 import type { NotificationItem } from "@/domain/projectors";
+import { useNow } from "@/hooks/useNow";
 import { useT } from "@/hooks/useT";
 import { listNotifications, type NotificationDto } from "@/services/backend/api";
 import { isBackendLive } from "@/services/backend/config";
@@ -101,7 +102,8 @@ export default function NotificationsScreen() {
   }, [activeNotifications, filter]);
 
   // Split into Today vs Earlier (last 24 hours vs before)
-  const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+  const now = useNow();
+  const oneDayAgo = now - 24 * 60 * 60 * 1000;
   const todayItems: NotificationItem[] = [];
   const earlierItems: NotificationItem[] = [];
 

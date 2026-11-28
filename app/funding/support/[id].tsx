@@ -16,6 +16,7 @@ import { RiskAckSheet } from "@/components/features/legal/RiskAckSheet";
 import { useSettingsStore } from "@/store/settingsStore";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useT } from "@/hooks/useT";
+import { useNow } from "@/hooks/useNow";
 
 export default function SupportCampaignScreen(): React.JSX.Element {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -25,6 +26,7 @@ export default function SupportCampaignScreen(): React.JSX.Element {
   const activeDid = useAuthStore((s) => s.activeDid);
   const walletLocked = useAuthStore((s) => s.walletLocked);
   const riskAcknowledged = useSettingsStore((s) => s.riskAcknowledged);
+  const now = useNow();
 
   const campaign = state.campaigns.find((c) => c.id === id);
 
@@ -62,7 +64,7 @@ export default function SupportCampaignScreen(): React.JSX.Element {
     (k) =>
       (k.to === activeDid || k.from === activeDid) &&
       k.status === "confirmed" &&
-      Date.parse(k.payload.expiresAt) > Date.now(),
+      Date.parse(k.payload.expiresAt) > now,
   );
 
   const equityUnits = isEquity ? Math.round(amount * 2) : 0;

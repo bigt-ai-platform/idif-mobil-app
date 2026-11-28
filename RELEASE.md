@@ -1,5 +1,19 @@
 # Android release, signing and in-app upgrades
 
+## Release scope
+
+This train targets **both Android distribution channels**:
+
+- **Google Play** — signed AAB, no self-updater and no
+  `REQUEST_INSTALL_PACKAGES` (`EXPO_PUBLIC_DISTRIBUTION=play`, the default).
+- **S3 APK** — signed APK with the in-app updater and OTA manifest
+  (`EXPO_PUBLIC_DISTRIBUTION=apk`, written by `deploy.apk.sh`).
+
+iOS stays configured through Continuous Native Generation, but iOS signing,
+store submission and device testing are **out of scope for this release**.
+Crash reporting uses the self-hosted `idif-backend` collector described below,
+so no third-party crash vendor or DSN is required.
+
 ## Keys
 
 One production signing key, kept **outside the repo**:
@@ -45,10 +59,20 @@ export EXPO_PUBLIC_INDEXER_URL=https://indexer.<host>
 export EXPO_PUBLIC_FEED_URL=https://feed.<host>
 export EXPO_PUBLIC_IDIF_URL=https://idif.<host>
 export EXPO_PUBLIC_KYC_URL=https://kyc.<host>
+export EXPO_PUBLIC_DAI_URL=https://dai.<host>
+export EXPO_PUBLIC_L1_ORDER_URL=https://l1.<host>/l1   # publicly trusted TLS host
+export EXPO_PUBLIC_CRASH_REPORT_URL=https://idif.<host>/crashes  # idif-backend collector
 
 ./deploy.apk.sh --no-upload        # build + sign + verify + manifest in ./out
 ./deploy.apk.sh                    # + upload to s3://apps/idif/apk
+./deploy.apk.sh --aab              # Play App Bundle (no self-updater)
 ```
+
+> **L1 order chain:** the historical default `https://92.5.34.128` serves a
+> Caddy local-CA certificate that Android does not trust. Production builds
+> therefore require `EXPO_PUBLIC_L1_ORDER_URL` with a publicly trusted host;
+> `scripts/release-check.ts` and `deploy.apk.sh` refuse to build without it.
+> `defaultL1OrderUrl()` keeps the raw IP only for local development.
 
 Options: `--env=preview|production`, `--aab`, `--arch=arm64-v8a`, `--skip-build`,
 `--no-latest`, `--no-prune`, `--no-upload`, `--region=asia`.
@@ -73,15 +97,102 @@ Options: `--env=preview|production`, `--aab`, `--arch=arm64-v8a`, `--skip-build`
   - after upload the object is re-downloaded and its sha256, signer and package
     are checked again before pruning.
 - Release builds in mock mode are refused; set `ALLOW_MOCK_RELEASE=1` only for
-  demo builds. `npm run check:release` evaluates `EXPO_PUBLIC_BACKEND_MODE`
-  and fails unless it is `live` (or `backend`/`real`), so run it with the same
-  environment as the build:
+  demo builds. Only the exact value `EXPO_PUBLIC_BACKEND_MODE=live` is accepted
+  by `app.config.js`, `deploy.apk.sh` and `scripts/release-check.ts`;
+  `backend`/`real` now count as mock. Run the audit with the same environment
+  as the build:
   ```sh
   EXPO_PUBLIC_BACKEND_MODE=live npm run check:release
   ```
+  The audit also requires `EXPO_PUBLIC_DAI_URL`,
+  `EXPO_PUBLIC_L1_ORDER_URL` and `EXPO_PUBLIC_CRASH_REPORT_URL`, checks all 12
+  language files, and verifies that the developer section and dev routes are
+  gated.
   An EAS build with `EAS_BUILD_PROFILE=production` also fails in
-  `app.config.js` when the mode is not live.
+  `app.config.js` when the mode is not live and drops the loopback
+  `domain-config` from `network_security_config.xml`.
+  `deploy.apk.sh` and the EAS post-install hook clear Metro's transform cache
+  before bundling: the cache is keyed by source files, not `EXPO_PUBLIC_*`
+  values, so a mock -> live build could otherwise embed the previous
+  environment when `CI=1` disables Expo's automatic cache reset.
+- CI (`.github/workflows/ci.yml`) runs typecheck, lint, unit tests, the
+  hard-coded-string check and positive/negative release audits on every PR.
+  EAS production builds run the same audit after install
+  (`eas-build-post-install` in `package.json`), so a missing EAS secret fails
+  the build instead of shipping a broken bundle.
 - The release APK embeds the JS bundle — no Metro server is needed.
+
+## Web deployment (wallet-style)
+
+The app is a normal Expo Router/React Native Web app: the same screens, wallet
+signing and API calls build to a static web bundle. The maintained Playwright
+suite already runs that bundle in Chromium (`npm run e2e`), so no rewrite is
+needed. `deploy/` mirrors the `../wallet` web release train: build on the host,
+package an nginx image and an `idif-backend` image, then deploy both to a region
+VM behind Caddy.
+
+```sh
+# Build locally, push :v<version> + :latest to GHCR, deploy europa.
+./deploy/web.sh
+
+# The same images are pushed to:
+#   ghcr.io/bigt-ai-platform/idif-web:v<version> + :latest
+#   ghcr.io/bigt-ai-platform/idif-api:v<version> + :latest
+
+# Build locally without a registry, then deploy the saved image tars.
+./deploy/web.sh --no-push
+
+# Push from an uncommitted tree (local/demo release).
+./deploy/web.sh --allow-dirty
+
+# Split the steps if needed.
+./deploy/tag.sh --region=europa --no-push
+APP_IMAGE= API_IMAGE= ./deploy/region.sh deploy europa
+
+./deploy/region.sh status europa
+./deploy/region.sh health europa
+./deploy/region.sh logs europa
+```
+
+Build inputs come from the same loader as the APK (`scripts/live-env.sh`):
+`../dai/deploy/env/.env.<region>` fills the auth/gateway/indexer/feed/dai URLs
+and explicit environment values win. The web build defaults the IDIF, KYC,
+crash and L1 URLs to same-origin paths on the region host:
+
+```text
+https://idif.bigt.ai/api          -> idif-backend :8110
+https://idif.bigt.ai/api/crashes  -> idif-backend crash collector
+https://idif.bigt.ai/l1           -> existing L1 order server :8086
+```
+
+`deploy/tag.sh` runs `expo export --platform web` with
+`EXPO_PUBLIC_APP_ENV=production` and the Android release audit, so production
+builds still require the live backend URLs to be complete.
+
+- `deploy/region.conf` holds the region VMs, SSH users/keys, hostnames and host
+  ports (web `8085`, API `8110`, L1 proxy `8086`). Point DNS at the matching VM
+  before deploying; the apex `idif.bigt.ai` is served by `APEX_REGION`
+  (europa by default).
+- `deploy/compose.prod.yml` runs the nginx web container on
+  `127.0.0.1:8085` and `idif-backend` on the host network at `:8110`. Caddy on
+  the host terminates TLS and routes `/api/*`, `/l1/*` and the SPA. Nothing is
+  compiled on the VM.
+- `idif-backend` needs `/srv/idif/.env` on the VM; see
+  `deploy/backend.env.example`. It must contain `POSTGRES_URL`, `AUTH_SECRET`,
+  `IDIF_CONFIRM_TOKEN` and `CORS_ORIGIN`. On startup it creates the `idif`
+  schema in that database and applies `idif-backend/migrations/001-idif.sql`.
+  The app/API images do not include a database; use the region PostgreSQL
+  (currently `dai-europa-pg`) or a dedicated `idif` database.
+- `deploy/.image/release-manifest.json` pins both image IDs. `region.sh`
+  refuses a stale tar or a tag that resolves to different bytes.
+- Set `CORS_ORIGIN` to every web origin, e.g.
+  `https://idif.bigt.ai,https://www.idif.bigt.ai`. The dai service URLs are
+  absolute; the IDIF/L1 calls are same-origin behind the Caddy vhost.
+- Native-only features degrade on web: biometrics/device auth, push
+  notifications, APK self-update and secure-store protection are unavailable
+  or fall back to browser storage. The wallet still works for read/sign flows,
+  but the web build stores its local wallet key in AsyncStorage rather than the
+  OS keystore, so treat it as a lower-security client.
 
 ## In-app upgrade
 
@@ -101,11 +212,47 @@ Options: `--env=preview|production`, `--aab`, `--arch=arm64-v8a`, `--skip-build`
 UI: **Profile → Settings → App updates** shows the installed version and a
 manual “Check for updates”. Release builds also check silently five seconds
 after the first authenticated paint and prompt only when a newer version exists.
-The permission `android.permission.REQUEST_INSTALL_PACKAGES` is declared;
-Android 8+ also requires the user to allow “Install unknown apps” for IDIF.
+
+The updater is **only** part of the S3 APK channel. `deploy.apk.sh` sets
+`EXPO_PUBLIC_DISTRIBUTION=apk`, which keeps
+`android.permission.REQUEST_INSTALL_PACKAGES` and the update UI. Play builds
+(`./deploy.apk.sh --aab`, `eas.json` production) set
+`EXPO_PUBLIC_DISTRIBUTION=play`: the permission is removed/blocked in
+`app.config.js`, the update UI is hidden and `downloadAndInstall` refuses to
+run. This avoids Google Play's policy against apps that install APKs from
+outside the store. Android 8+ still requires the user to allow “Install unknown
+apps” for APK builds.
 
 Dev builds never auto-prompt (`__DEV__`); force it with
 `EXPO_PUBLIC_UPDATE_CHECK=1`.
+
+## Crash reporting
+
+The collector is the IDIF backend itself: `POST /crashes` in `idif-backend`
+validates the mobile payload and stores it in `idif.crash_reports`; operators
+read recent reports with `GET /crashes` and the shared
+`X-IDIF-Confirm-Token`. No third-party crash vendor or DSN is required.
+
+Crashes are written to AsyncStorage (last 20) and queued for the collector.
+The reporter covers React render errors (`ErrorBoundary`), React Native's
+global fatal handler and production Hermes unhandled promise rejections.
+Reports include message, stack, component stack, app version/build, platform
+and channel — no user identifiers.
+
+`EXPO_PUBLIC_CRASH_REPORT_URL` is **required for production live builds**:
+`scripts/release-check.ts` fails the audit when it is unset or not HTTPS, so
+set it as an EAS secret (and in the local deploy environment) before a Play/AAB
+or S3 APK release. The value is the deployed IDIF backend URL plus `/crashes`:
+`deploy.sh` falls back to `${EXPO_PUBLIC_IDIF_URL}/crashes` when the deploy env
+does not set `NEXT_PUBLIC_CRASH_REPORT_URL`. Mock/demo and local builds stay
+silent. On a fatal error the report is persisted with a bounded wait before
+React Native's terminating handler runs; it is delivered on the next launch.
+Development builds leave React Native's own rejection tracker in place so
+LogBox warnings keep working.
+
+The collector contract lives in `idif-backend/src/crash.ts` and is covered by
+`idif-backend/src/crash.test.ts`; the mobile payload is defined in
+`services/crashReporter.ts`.
 
 ## Docs download
 

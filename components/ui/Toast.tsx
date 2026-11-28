@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability -- Reanimated shared values are intentionally mutable. */
 import React, { useEffect } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import Animated, {
