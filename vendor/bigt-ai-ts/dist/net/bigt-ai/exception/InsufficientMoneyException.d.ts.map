@@ -1,0 +1,1 @@
+{"version":3,"file":"InsufficientMoneyException.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/exception/InsufficientMoneyException.ts"],"names":[],"mappings":"AAAA,qBAAa,0BAA2B,SAAQ,KAAK;gBACrC,OAAO,CAAC,EAAE,MAAM;CAK/B"}

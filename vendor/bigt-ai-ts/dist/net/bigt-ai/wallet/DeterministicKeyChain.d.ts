@@ -1,0 +1,62 @@
+import { DeterministicSeed } from './DeterministicSeed';
+import { DeterministicKey } from '../crypto/DeterministicKey';
+import { ChildNumber } from '../crypto/ChildNumber';
+import { NetworkParameters } from '../params/NetworkParameters';
+import { KeyPurpose } from './KeyChain';
+import * as Protos from './Protos';
+export declare class DeterministicKeyChain {
+    private static readonly DEFAULT_PASSPHRASE_FOR_MNEMONIC;
+    static readonly ACCOUNT_ZERO_PATH: ChildNumber[];
+    static readonly EXTERNAL_SUBPATH: ChildNumber[];
+    static readonly INTERNAL_SUBPATH: ChildNumber[];
+    static readonly EXTERNAL_PATH: ChildNumber[];
+    static readonly INTERNAL_PATH: ChildNumber[];
+    static readonly BIP44_ACCOUNT_ZERO_PATH: ChildNumber[];
+    private hierarchy;
+    private rootKey;
+    private seed;
+    protected lookaheadSize: number;
+    private lookaheadThreshold;
+    private externalParentKey;
+    private internalParentKey;
+    private issuedExternalKeys;
+    private issuedInternalKeys;
+    private keyLookaheadEpoch;
+    private basicKeyChain;
+    private isFollowing;
+    protected sigsRequiredToSpend: number;
+    protected params: NetworkParameters;
+    constructor(params: NetworkParameters, seedOrKey: DeterministicSeed | DeterministicKey);
+    private calcDefaultLookaheadThreshold;
+    protected getAccountPath(): ChildNumber[];
+    private initializeHierarchyUnencrypted;
+    private addToBasicChain;
+    getKey(purpose: KeyPurpose): DeterministicKey;
+    getKeyByPath(path: ChildNumber[]): DeterministicKey;
+    maybeLookAhead(): void;
+    numLeafKeysIssued(): number;
+    getLeafKeys(): DeterministicKey[];
+    getWatchingKey(): DeterministicKey;
+    serializeMyselfToProtobuf(): Protos.Key[];
+    setLookaheadSize(lookaheadSize: number): void;
+    static watchAndFollow(key: DeterministicKey, params: NetworkParameters): DeterministicKeyChain;
+}
+export declare class DeterministicKeyChainBuilder<T extends DeterministicKeyChainBuilder<T>> {
+    protected _random: any;
+    protected _entropy: Uint8Array | null;
+    protected _seed: DeterministicSeed | null;
+    protected _watchingKey: DeterministicKey | null;
+    protected _passphrase: string;
+    protected _seedCreationTimeSecs: number;
+    protected _bits: number;
+    protected self(): T;
+    random(random: any): T;
+    entropy(entropy: Uint8Array): T;
+    seed(seed: DeterministicSeed): T;
+    watchingKey(watchingKey: DeterministicKey): T;
+    passphrase(passphrase: string): T;
+    seedCreationTimeSecs(seedCreationTimeSecs: number): T;
+    bits(bits: number): T;
+    build(params: NetworkParameters): DeterministicKeyChain;
+}
+//# sourceMappingURL=DeterministicKeyChain.d.ts.map

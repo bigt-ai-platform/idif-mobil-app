@@ -1,0 +1,1 @@
+{"version":3,"file":"LongResponse.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/response/LongResponse.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,gBAAgB,EAAE,MAAM,oBAAoB,CAAC;AAGtD,qBAAa,YAAa,SAAQ,gBAAgB;IAC9B,OAAO,CAAC,KAAK,CAAuB;WAEtC,MAAM,CAAC,KAAK,EAAE,MAAM,GAAG,YAAY;IAM1C,QAAQ,IAAI,MAAM,GAAG,IAAI;IAIzB,QAAQ,CAAC,KAAK,EAAE,MAAM,GAAG,IAAI,GAAG,IAAI;CAG9C"}

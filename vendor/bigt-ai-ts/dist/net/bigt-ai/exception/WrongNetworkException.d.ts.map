@@ -1,0 +1,1 @@
+{"version":3,"file":"WrongNetworkException.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/exception/WrongNetworkException.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,sBAAsB,EAAE,MAAM,0BAA0B,CAAC;AAElE,qBAAa,qBAAsB,SAAQ,sBAAsB;IAC7D,OAAO,EAAE,MAAM,CAAC;IAChB,kBAAkB,EAAE,MAAM,EAAE,CAAC;gBAEjB,OAAO,EAAE,MAAM,EAAE,kBAAkB,EAAE,MAAM,EAAE;CAO5D"}

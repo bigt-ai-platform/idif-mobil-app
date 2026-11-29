@@ -1,0 +1,40 @@
+import { Sha256Hash } from './Sha256Hash';
+import { Transaction } from './Transaction';
+import { ContractEventRecord } from './ContractEventRecord';
+import { Spent } from './Spent';
+import { DataInputStream } from '../utils/DataInputStream';
+export declare class ContractExecutionResult extends Spent {
+    contracttokenid: string | null;
+    prevblockhash: Sha256Hash | null;
+    chainlength: number;
+    referencedBlocks: Set<Sha256Hash>;
+    outputTxHash: Sha256Hash | null;
+    cancelRecords: Set<Sha256Hash>;
+    remainderRecords: Set<Sha256Hash>;
+    outputTx: Transaction | null;
+    remainderContractEventRecord: Set<ContractEventRecord> | null;
+    constructor(contractid?: string, outputTxHash?: Sha256Hash, outputTx?: Transaction, prevblockhash?: Sha256Hash, cancelRecords?: Set<Sha256Hash>, remainderRecords?: Set<Sha256Hash>, inserttime?: number, remainderContractEventRecord?: Set<ContractEventRecord>, referencedOrderBlocks?: Set<Sha256Hash>, chainlength?: number);
+    toByteArray(): Uint8Array;
+    parseDIS(dis: DataInputStream): ContractExecutionResult;
+    parseChecked(buf: Uint8Array): ContractExecutionResult;
+    parse(buf: Uint8Array): ContractExecutionResult;
+    getOutputTxHash(): Sha256Hash | null;
+    getOutputTx(): Transaction | null;
+    setOutputTx(outputTx: Transaction | null): void;
+    getContracttokenid(): string | null;
+    setContracttokenid(contracttokenid: string | null): void;
+    getPrevblockhash(): Sha256Hash | null;
+    setPrevblockhash(prevblockhash: Sha256Hash | null): void;
+    getCancelRecords(): Set<Sha256Hash>;
+    setCancelRecords(cancelRecords: Set<Sha256Hash>): void;
+    getRemainderRecords(): Set<Sha256Hash>;
+    setRemainderRecords(remainderRecords: Set<Sha256Hash>): void;
+    getRemainderContractEventRecord(): Set<ContractEventRecord> | null;
+    setRemainderContractEventRecord(remainderContractEventRecord: Set<ContractEventRecord> | null): void;
+    getReferencedBlocks(): Set<Sha256Hash>;
+    setReferencedBlocks(referencedBlocks: Set<Sha256Hash>): void;
+    getChainlength(): number;
+    setChainlength(chainlength: number): void;
+    toString(): string;
+}
+//# sourceMappingURL=ContractExecutionResult.d.ts.map

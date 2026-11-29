@@ -1,0 +1,1 @@
+{"version":3,"file":"PeerException.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/exception/PeerException.ts"],"names":[],"mappings":"AAAA,qBAAa,aAAc,SAAQ,KAAK;gBACxB,OAAO,CAAC,EAAE,MAAM,EAAE,KAAK,CAAC,EAAE,KAAK;IAQpC,KAAK,CAAC,EAAE,KAAK,CAAC;CACxB"}

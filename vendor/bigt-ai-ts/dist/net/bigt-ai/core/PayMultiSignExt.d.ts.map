@@ -1,0 +1,1 @@
+{"version":3,"file":"PayMultiSignExt.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/core/PayMultiSignExt.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,YAAY,EAAE,MAAM,gBAAgB,CAAC;AAG9C,qBAAa,eAAgB,SAAQ,YAAY;IAE7B,OAAO,CAAC,cAAc,CAAa;IAI5C,iBAAiB,IAAI,MAAM;IAI3B,iBAAiB,CAAC,cAAc,EAAE,MAAM,GAAG,IAAI;CAGzD"}

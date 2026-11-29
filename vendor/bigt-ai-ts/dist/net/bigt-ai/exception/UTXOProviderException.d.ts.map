@@ -1,0 +1,1 @@
+{"version":3,"file":"UTXOProviderException.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/exception/UTXOProviderException.ts"],"names":[],"mappings":"AAAA,qBAAa,qBAAsB,SAAQ,KAAK;gBAChC,OAAO,CAAC,EAAE,MAAM,EAAE,KAAK,CAAC,EAAE,KAAK;IAQpC,KAAK,CAAC,EAAE,KAAK,CAAC;CACxB"}

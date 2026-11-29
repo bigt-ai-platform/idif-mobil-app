@@ -1,0 +1,1 @@
+{"version":3,"file":"ScriptException.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/exception/ScriptException.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,qBAAqB,EAAE,MAAM,yBAAyB,CAAC;AAEhE,qBAAa,eAAgB,SAAQ,qBAAqB;gBAC1C,OAAO,CAAC,EAAE,MAAM,EAAE,KAAK,CAAC,EAAE,KAAK;CAK9C"}

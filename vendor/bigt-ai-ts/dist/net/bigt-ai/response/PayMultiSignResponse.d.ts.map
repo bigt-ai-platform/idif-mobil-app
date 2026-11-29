@@ -1,0 +1,1 @@
+{"version":3,"file":"PayMultiSignResponse.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/response/PayMultiSignResponse.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,gBAAgB,EAAE,MAAM,oBAAoB,CAAC;AAGtD,qBAAa,oBAAqB,SAAQ,gBAAgB;IACtC,OAAO,CAAC,OAAO,CAAkB;WAEnC,MAAM,CAAC,OAAO,EAAE,OAAO,GAAG,oBAAoB;IAMrD,SAAS,IAAI,OAAO;IAIpB,UAAU,CAAC,OAAO,EAAE,OAAO,GAAG,IAAI;CAG5C"}

@@ -1,0 +1,43 @@
+import { DataClass } from './DataClass';
+import { Side } from './Side';
+import { DataInputStream } from '../utils/DataInputStream';
+export declare class OrderOpenInfo extends DataClass {
+    private static readonly FROMTIME;
+    private targetValue;
+    private targetTokenid;
+    private beneficiaryPubKey;
+    private validToTime;
+    private validFromTime;
+    private beneficiaryAddress;
+    private orderBaseToken;
+    private price;
+    private offerValue;
+    private offerTokenid;
+    constructor(targetValue?: number, targetTokenid?: string | null, beneficiaryPubKey?: Uint8Array, validToTimeMilli?: number, validFromTimeMilli?: number, side?: Side, beneficiaryAddress?: string, orderBaseToken?: string, price?: number, offerValue?: number, offerTokenid?: string | null);
+    toByteArray(): Uint8Array;
+    parseDIS(dis: DataInputStream): this;
+    parse(buf: Uint8Array): this;
+    buy(): boolean;
+    toString(): string;
+    getValidToTime(): number | null;
+    setValidToTime(validToTime: number | null): void;
+    getValidFromTime(): number | null;
+    setValidFromTime(validFromTime: number | null): void;
+    getBeneficiaryAddress(): string | null;
+    setBeneficiaryAddress(beneficiaryAddress: string | null): void;
+    getOrderBaseToken(): string | null;
+    setOrderBaseToken(orderBaseToken: string | null): void;
+    getPrice(): number | null;
+    setPrice(price: number | null): void;
+    getBeneficiaryPubKey(): Uint8Array | null;
+    setBeneficiaryPubKey(beneficiaryPubKey: Uint8Array | null): void;
+    getTargetValue(): number;
+    setTargetValue(targetValue: number): void;
+    getTargetTokenid(): string | null;
+    setTargetTokenid(targetTokenid: string | null): void;
+    getOfferValue(): number;
+    setOfferValue(offerValue: number): void;
+    getOfferTokenid(): string | null;
+    setOfferTokenid(offerTokenid: string | null): void;
+}
+//# sourceMappingURL=OrderOpenInfo.d.ts.map

@@ -1,0 +1,1 @@
+{"version":3,"file":"ByteArrayInputStream.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/utils/ByteArrayInputStream.ts"],"names":[],"mappings":"AAEA,qBAAa,oBAAoB;IAC7B,OAAO,CAAC,MAAM,CAAa;IAC3B,OAAO,CAAC,QAAQ,CAAa;gBAEjB,MAAM,EAAE,UAAU;IAIvB,IAAI,CAAC,MAAM,EAAE,MAAM,GAAG,UAAU;IAMhC,QAAQ,IAAI,MAAM;IAMlB,SAAS,IAAI,MAAM;IAInB,KAAK,IAAI,IAAI;CAGvB"}

@@ -1,0 +1,43 @@
+import { Sha256Hash } from './Sha256Hash';
+import { Transaction } from './Transaction';
+import { OrderRecord } from './OrderRecord';
+import { Spent } from './Spent';
+import { TradePair } from '../ordermatch/TradePair';
+import { OrderBookEvents } from '../ordermatch/OrderBookEvents';
+import { DataInputStream } from '../utils/DataInputStream';
+export declare class OrderExecutionResult extends Spent {
+    prevblockhash: Sha256Hash | null;
+    chainlength: number;
+    referencedBlocks: Set<Sha256Hash>;
+    outputTxHash: Sha256Hash | null;
+    cancelRecords: Set<Sha256Hash>;
+    remainderRecords: Set<Sha256Hash>;
+    outputTx: Transaction | null;
+    remainderOrderRecord: OrderRecord[] | null;
+    tokenId2Events: Map<TradePair, OrderBookEvents.Event[]> | null;
+    constructor(outputTxHash?: Sha256Hash, outputTx?: Transaction, prevblockhash?: Sha256Hash, cancelRecords?: Set<Sha256Hash>, remainderRecords?: Set<Sha256Hash>, inserttime?: number, remainderOrderRecord?: OrderRecord[], referencedOrderBlocks?: Set<Sha256Hash>, tokenId2Events?: Map<TradePair, OrderBookEvents.Event[]>, chainlength?: number);
+    toByteArray(): Uint8Array;
+    parseDIS(dis: DataInputStream): OrderExecutionResult;
+    parseChecked(buf: Uint8Array): OrderExecutionResult;
+    parse(buf: Uint8Array): OrderExecutionResult;
+    getOutputTxHash(): Sha256Hash | null;
+    setOutputTxHash(outputTxHash: Sha256Hash | null): void;
+    getOutputTx(): Transaction | null;
+    setOutputTx(outputTx: Transaction | null): void;
+    getPrevblockhash(): Sha256Hash | null;
+    setPrevblockhash(prevblockhash: Sha256Hash | null): void;
+    getCancelRecords(): Set<Sha256Hash>;
+    setCancelRecords(cancelRecords: Set<Sha256Hash>): void;
+    getRemainderRecords(): Set<Sha256Hash>;
+    setRemainderRecords(remainderRecords: Set<Sha256Hash>): void;
+    getRemainderOrderRecord(): OrderRecord[] | null;
+    setRemainderOrderRecord(remainderOrderRecord: OrderRecord[] | null): void;
+    getReferencedBlocks(): Set<Sha256Hash>;
+    setReferencedBlocks(referencedBlocks: Set<Sha256Hash>): void;
+    getTokenId2Events(): Map<TradePair, OrderBookEvents.Event[]> | null;
+    setTokenId2Events(tokenId2Events: Map<TradePair, OrderBookEvents.Event[]> | null): void;
+    getChainlength(): number;
+    setChainlength(chainlength: number): void;
+    toString(): string;
+}
+//# sourceMappingURL=OrderExecutionResult.d.ts.map

@@ -1,0 +1,1 @@
+{"version":3,"file":"BlockStoreException.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/exception/BlockStoreException.ts"],"names":[],"mappings":"AAAA,qBAAa,mBAAoB,SAAQ,KAAK;gBAC9B,OAAO,CAAC,EAAE,MAAM,EAAE,KAAK,CAAC,EAAE,KAAK;IAQpC,KAAK,CAAC,EAAE,KAAK,CAAC;CACxB"}

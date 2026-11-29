@@ -1,0 +1,1 @@
+{"version":3,"file":"ProtocolException.d.ts","sourceRoot":"","sources":["../../../../src/net/bigt-ai/exception/ProtocolException.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,qBAAqB,EAAE,MAAM,yBAAyB,CAAC;AAEhE,qBAAa,iBAAkB,SAAQ,qBAAqB;gBAC5C,OAAO,CAAC,EAAE,MAAM,EAAE,KAAK,CAAC,EAAE,KAAK;CAK9C"}

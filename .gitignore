@@ -7,6 +7,10 @@ vendor/**/node_modules/
 # Expo
 .expo/
 dist/
+# ...except the vendored bigt-ai-ts build: vendor/bigt-ai-ts is a `file:`
+# dependency that ships only its compiled dist/, so CI's `npm ci` needs it
+# committed.
+!vendor/bigt-ai-ts/dist/
 web-build/
 expo-env.d.ts
 
