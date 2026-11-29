@@ -678,6 +678,10 @@
     "exportBody": "프로필, 프로젝트, 원장 레코드, 설정이 포함된 JSON 파일을 만듭니다. 비밀 정보와 복구 구문은 포함되지 않습니다.",
     "exportButton": "내보내기 생성",
     "exportAuthRequired": "데이터를 내보내려면 인증이 필요합니다.",
+    "exportCounts": "{{projects}}개 프로젝트 · {{records}}개 원장 기록",
+    "exportSuccess": "내보내기 준비 완료: {{file}}",
+    "exportCancelled": "내보내기가 취소되었습니다",
+    "exportFailed": "내보내기를 만들 수 없습니다. 다시 시도하세요.",
     "blockedByReason": "차단됨: {{reason}}"
   },
   "update": {

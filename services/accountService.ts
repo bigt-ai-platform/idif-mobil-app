@@ -19,6 +19,11 @@ import {
   listSubscriptions,
 } from './backend/api';
 import { deleteWalletContent } from '@/lib/wallet/storage';
+import {
+  buildAccountExportPayload,
+  type AccountExportPayload,
+  type AccountExportSelection,
+} from './accountExport';
 
 export interface DeletePrecheck {
   key:
@@ -41,13 +46,14 @@ export interface DeleteResult {
   failures: string[];
 }
 
-export interface ExportPayload {
-  exportedAt: string;
+export type ExportPayload = AccountExportPayload;
+
+export interface ExportInput {
+  did: string;
   profile: Record<string, unknown>;
-  projects: unknown[];
-  ledgerRecords: unknown[];
   settings: Record<string, unknown>;
-  note: string;
+  selection: AccountExportSelection;
+  now?: Date;
 }
 
 // Legacy keys from earlier builds. The signing seed, profile and session are
@@ -209,32 +215,10 @@ const accountService = {
 
   /**
    * Creates a data export payload.
-   * NEVER includes secrets, recovery phrases, or private keys.
+   * NEVER includes secrets, recovery phrases, private keys or session tokens.
    */
-  async export(
-    profile: Record<string, unknown>,
-    projects: unknown[],
-    ledgerRecords: unknown[],
-    settings: Record<string, unknown>,
-  ): Promise<ExportPayload> {
-    await mockDelay(null, 600, 1000);
-
-    // Strip any sensitive fields
-    const safeProfile = { ...profile };
-    delete (safeProfile as any).pin;
-    delete (safeProfile as any).mnemonic;
-    delete (safeProfile as any).recoveryPhrase;
-
-    const safeSettings = { ...settings };
-
-    return {
-      exportedAt: new Date().toISOString(),
-      profile: safeProfile,
-      projects,
-      ledgerRecords,
-      settings: safeSettings,
-      note: 'Export created by IDIF app. Does not include secrets, recovery phrases, or private keys.',
-    };
+  async export(input: ExportInput): Promise<ExportPayload> {
+    return buildAccountExportPayload(input);
   },
 };
 

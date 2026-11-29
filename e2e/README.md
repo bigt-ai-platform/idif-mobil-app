@@ -20,6 +20,7 @@ e2e/
   docker-compose.yml         # app + Playwright container
   Dockerfile.android         # APK builder image
   docker-build-apk.sh        # build APK in Docker
+  android-export-adb.sh      # verify the account export on a device
 ```
 
 ## Quick start (mock backend, no services)
@@ -136,6 +137,7 @@ Stop the backend with:
 | `19-pending-confirmation` | checkout and licensing stay pending until their transaction is confirmed |
 | `20-messages` | signed project group chat |
 | `21-chain-anchor` | accepted records drain, finalize and confirm on L1-SOCIAL with zero relay errors |
+| `22-account-export` | data export downloads a user-scoped JSON file with counts and no secrets |
 
 `07`, `08`, `10`, `11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`, `21` are
 live-only; `09` is mock-only; `19` requires the manual-confirmation
@@ -219,9 +221,44 @@ Or run only the Maestro journeys:
 ./e2e/maestro.sh e2e/maestro/smoke.yaml
 ```
 
-`EXPO_PUBLIC_E2E=1` also unlocks the wallet after registration so signing
+`EXPO_PUBLIC_E2E=1` also unlocks the wallet after registration and skips the
+device credential gate (`services/deviceAuth.ts`) so signing and export
 journeys do not need an OS biometric prompt. Do not ship that flag in
-production builds.
+production builds; `app.config.js` and `scripts/release-check.ts` reject it.
+
+### Android account export (adb)
+
+The export screen has its own Maestro navigation flow and an adb verifier that
+taps the real button, dismisses the OS share chooser and validates the written
+JSON:
+
+```sh
+./e2e/maestro.sh e2e/maestro/export_account_data.yaml
+./e2e/android-export-adb.sh --setup   # optional fresh native_setup first
+RUNS=2 ./e2e/android-export-adb.sh    # prove repeated exports stay valid
+```
+
+`android-export-adb.sh` opens `idif:///account/export` directly, asserts the
+`account-export-counts`/`account-export-btn` accessibility ids from a
+`uiautomator dump`, taps the button, confirms the share chooser, then:
+
+- **debug + Metro APK:** reads `cache/idif-export-*.json` through `run-as`,
+  validates schema/version/counts/DID, rejects secret keys and dev settings,
+  and reports `[OK]`.
+- **release APK (not debuggable):** verifies the screen, the tap and the share
+  sheet, then prints `[SKIP]` for the file contents.
+
+Build a self-contained release APK with:
+
+```sh
+BUILD_TYPE=release ./e2e/docker-build-apk.sh
+```
+
+The debug output still needs a running Metro server. The Docker builder forwards
+every exported `EXPO_PUBLIC_*` variable, so pass
+`EXPO_PUBLIC_BACKEND_MODE=mock EXPO_PUBLIC_E2E=1` in the environment. APKs must
+come from EAS or the Docker/Gradle path, never from a hand-edited `android/`
+directory.
 
 Native coverage note: `publish_idea`, `grant_license` and `apply_and_log_hours`
 verify that their current screens and seeded records open. They are navigation

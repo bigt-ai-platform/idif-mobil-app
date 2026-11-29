@@ -91,6 +91,7 @@
     "e2e:live": "bash e2e/e2etest.sh --live",
     "e2e:dai": "bash e2e/e2etest.sh --dai",
     "e2e:web": "bash e2e/e2etest.sh",
+    "e2e:android:export": "bash e2e/android-export-adb.sh",
     "e2e:report": "npx playwright show-report e2e/playwright-report",
     "idif": "npm --prefix idif-backend start",
     "idif:migrate": "npm --prefix idif-backend run migrate",

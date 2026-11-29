@@ -16,10 +16,29 @@ const localAuth = LocalAuthentication as unknown as {
   authenticateAsync: jest.Mock;
 };
 
+const originalE2E = process.env.EXPO_PUBLIC_E2E;
+
 describe('authenticateDevice', () => {
   beforeEach(() => {
     localAuth.getEnrolledLevelAsync.mockReset();
     localAuth.authenticateAsync.mockReset();
+    delete process.env.EXPO_PUBLIC_E2E;
+  });
+
+  afterAll(() => {
+    if (originalE2E === undefined) {
+      delete process.env.EXPO_PUBLIC_E2E;
+    } else {
+      process.env.EXPO_PUBLIC_E2E = originalE2E;
+    }
+  });
+
+  it('skips the OS prompt for E2E builds', async () => {
+    process.env.EXPO_PUBLIC_E2E = '1';
+
+    await expect(authenticateDevice('unlock')).resolves.toBe(true);
+    expect(localAuth.getEnrolledLevelAsync).not.toHaveBeenCalled();
+    expect(localAuth.authenticateAsync).not.toHaveBeenCalled();
   });
 
   it('only skips the prompt when the device has no secure lock', async () => {

@@ -1,0 +1,39 @@
+appId: com.idif.app
+---
+# Journey: open the account export screen from Settings.
+# The tap on "Create export" and the file/share assertions live in
+# e2e/android-export-adb.sh because the Android share chooser is OS- and
+# locale-dependent.
+- runFlow: native_setup.yaml
+
+- tapOn:
+    id: "tab-profile"
+
+- extendedWaitUntil:
+    visible: "Settings"
+    timeout: 30000
+
+- tapOn:
+    text: "Settings"
+
+- extendedWaitUntil:
+    visible:
+      id: "settings-export-row"
+    timeout: 30000
+
+- tapOn:
+    id: "settings-export-row"
+
+- extendedWaitUntil:
+    visible:
+      id: "account-export-counts"
+    timeout: 30000
+
+- assertVisible:
+    id: "account-export-btn"
+
+- assertVisible:
+    text: ".*projects · .*ledger records.*"
+
+- assertVisible:
+    text: "Authentication required to export your data."

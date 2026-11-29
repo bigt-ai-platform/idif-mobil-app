@@ -678,6 +678,10 @@
     "exportBody": "プロフィール、プロジェクト、台帳の記録、設定を含む JSON ファイルを作成します。シークレットやリカバリーフレーズは含まれません。",
     "exportButton": "エクスポートを作成",
     "exportAuthRequired": "データをエクスポートするには認証が必要です。",
+    "exportCounts": "{{projects}} 件のプロジェクト · {{records}} 件の台帳記録",
+    "exportSuccess": "エクスポートの準備ができました: {{file}}",
+    "exportCancelled": "エクスポートをキャンセルしました",
+    "exportFailed": "エクスポートを作成できませんでした。もう一度お試しください。",
     "blockedByReason": "ブロック中: {{reason}}"
   },
   "update": {

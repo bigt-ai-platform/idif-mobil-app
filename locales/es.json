@@ -678,6 +678,10 @@
     "exportBody": "Crea un archivo JSON con tu perfil, proyectos, registros del libro mayor y ajustes. Los secretos y las frases de recuperación nunca se incluyen.",
     "exportButton": "Crear exportación",
     "exportAuthRequired": "Se requiere autenticación para exportar tus datos.",
+    "exportCounts": "{{projects}} proyectos · {{records}} registros del libro mayor",
+    "exportSuccess": "Exportación lista: {{file}}",
+    "exportCancelled": "Exportación cancelada",
+    "exportFailed": "No se pudo crear la exportación. Inténtalo de nuevo.",
     "blockedByReason": "Bloqueado: {{reason}}"
   },
   "update": {

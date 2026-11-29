@@ -678,6 +678,10 @@
     "exportBody": "ينشئ ملف JSON يحتوي على ملفك الشخصي ومشاريعك وسجلات السجل وإعداداتك. لا تُضمَّن الأسرار وعبارات الاسترداد أبداً.",
     "exportButton": "إنشاء تصدير",
     "exportAuthRequired": "المصادقة مطلوبة لتصدير بياناتك.",
+    "exportCounts": "{{projects}} مشاريع · {{records}} سجلات دفتر الأستاذ",
+    "exportSuccess": "التصدير جاهز: {{file}}",
+    "exportCancelled": "تم إلغاء التصدير",
+    "exportFailed": "تعذّر إنشاء التصدير. حاول مرة أخرى.",
     "blockedByReason": "محظور: {{reason}}"
   },
   "update": {

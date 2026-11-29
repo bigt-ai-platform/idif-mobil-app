@@ -678,6 +678,10 @@
     "exportBody": "Erstellt eine JSON-Datei mit Ihrem Profil, Projekten, Ledger-Einträgen und Einstellungen. Geheimnisse und Wiederherstellungsphrasen sind nie enthalten.",
     "exportButton": "Export erstellen",
     "exportAuthRequired": "Authentifizierung erforderlich, um Ihre Daten zu exportieren.",
+    "exportCounts": "{{projects}} Projekte · {{records}} Ledger-Einträge",
+    "exportSuccess": "Export bereit: {{file}}",
+    "exportCancelled": "Export abgebrochen",
+    "exportFailed": "Export konnte nicht erstellt werden. Bitte erneut versuchen.",
     "blockedByReason": "Blockiert: {{reason}}"
   },
   "update": {

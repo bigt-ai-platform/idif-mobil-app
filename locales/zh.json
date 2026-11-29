@@ -678,6 +678,10 @@
     "exportBody": "生成一个包含你的个人资料、项目、账本记录和设置的 JSON 文件。机密信息和恢复短语绝不会包含在内。",
     "exportButton": "创建导出",
     "exportAuthRequired": "导出数据需要身份验证。",
+    "exportCounts": "{{projects}} 个项目 · {{records}} 条账本记录",
+    "exportSuccess": "导出已就绪：{{file}}",
+    "exportCancelled": "导出已取消",
+    "exportFailed": "无法创建导出，请重试。",
     "blockedByReason": "已阻止：{{reason}}"
   },
   "update": {

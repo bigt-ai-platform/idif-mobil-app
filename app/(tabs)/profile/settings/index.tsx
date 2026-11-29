@@ -87,6 +87,7 @@ export default function SettingsScreen() {
           <SettingsRow
             icon={Download}
             label={t("account.exportTitle", "Export my data")}
+            testID="settings-export-row"
             onPress={() => router.push("/account/export" as any)}
           />
           <SettingsRow

@@ -12,6 +12,7 @@ interface SettingsRowProps {
   destructive?: boolean;
   showChevron?: boolean;
   rightElement?: React.ReactNode;
+  testID?: string;
 }
 
 export function SettingsRow({
@@ -23,11 +24,13 @@ export function SettingsRow({
   destructive = false,
   showChevron = true,
   rightElement,
+  testID,
 }: SettingsRowProps) {
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={!onPress}
+      testID={testID}
       className="flex-row items-center justify-between p-4 min-h-[52px] active:bg-[#1D1A16]"
     >
       <View className="flex-row items-center gap-3 flex-1 pr-2">

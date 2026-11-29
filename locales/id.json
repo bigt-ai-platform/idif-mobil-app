@@ -678,6 +678,10 @@
     "exportBody": "Membuat file JSON berisi profil, proyek, catatan buku besar, dan pengaturan Anda. Rahasia dan frasa pemulihan tidak pernah disertakan.",
     "exportButton": "Buat ekspor",
     "exportAuthRequired": "Autentikasi diperlukan untuk mengekspor data Anda.",
+    "exportCounts": "{{projects}} proyek · {{records}} catatan buku besar",
+    "exportSuccess": "Ekspor siap: {{file}}",
+    "exportCancelled": "Ekspor dibatalkan",
+    "exportFailed": "Tidak dapat membuat ekspor. Coba lagi.",
     "blockedByReason": "Diblokir: {{reason}}"
   },
   "update": {

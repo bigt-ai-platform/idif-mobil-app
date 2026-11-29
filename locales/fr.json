@@ -678,6 +678,10 @@
     "exportBody": "Crée un fichier JSON avec votre profil, vos projets, vos enregistrements de registre et vos réglages. Les secrets et les phrases de récupération ne sont jamais inclus.",
     "exportButton": "Créer l'export",
     "exportAuthRequired": "Authentification requise pour exporter vos données.",
+    "exportCounts": "{{projects}} projets · {{records}} enregistrements du registre",
+    "exportSuccess": "Export prêt : {{file}}",
+    "exportCancelled": "Export annulé",
+    "exportFailed": "Impossible de créer l’export. Réessayez.",
     "blockedByReason": "Bloqué : {{reason}}"
   },
   "update": {
