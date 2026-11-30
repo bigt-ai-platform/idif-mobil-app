@@ -15,7 +15,8 @@ It also includes a second, **wallet-first demo** for the full wallet file
 from the companion wallet app (`../wallet`). See
 [Full-wallet demo](#full-wallet-demo--wallet-file-fees-and-payments). A separate
 section maps the rest of the build — social feed, search, collaboration, safety
-and account controls — that sits outside the AQUA-1 walkthrough. See
+and account controls — that sits outside the AQUA-1 walkthrough, and a
+[Role guide](#role-guide) expands the four demo actors. See
 [Features outside the AQUA-1 path](#features-outside-the-aqua-1-path).
 
 The screenshots come from a live run on a physical Android phone as the demo
@@ -42,33 +43,158 @@ needs:
 | **Inventor / owner** — Dr. Ada Okoye | Creates the sign-in key and the full wallet file, publishes the idea, signs the anchor, grants licences, opens the project and the campaign, reviews logged hours and approves the payout. |
 | **Engineer / collaborator** — Ben Iro | Accepts the project invitation, opens the shared workspace, adds the specification and CAD files, and logs hours against the project. |
 | **Investor / backer** — Talia Osei | Discovers the campaign under **Funding**, opens the pitch, pledges a transfer and follows the milestone progress. Pays with BIG from the wallet file or with ETH/ERC-20 on Ethereum. |
-| **Manufacturer / licensee** — NimbusWorks GmbH | Receives the licence on the claim, sees it under **My licences** and reads the sealed files it covers. |
+| **Manufacturer / licensee** — NimbusWorks GmbH | Receives the licence on the claim, sees it under **My licenses → Granted to me**, and reviews its scope. |
 
 **Inventor / owner.** Create the sign-in key and the full wallet file
 (**Profile → Wallet → Manage Keys**). Then **Profile → Publish** (payload,
 details, protection, review) → sign with the device credential → **View proof
-certificate**. Then **Projects → New Project** for the prototype, **Funding →
-My campaigns** for the raise, and **Profile → My Intellectual Property** to
+certificate**. **Projects → New Project** opens that same publish wizard; the
+project projection appears once the IP record is registered. Then **Funding →
+My campaigns** for the raise, and **Profile → My licenses** to
 grant a licence (`social.ip-license`) or transfer ownership
 (`social.ip-transfer`).
 
 **Engineer / collaborator.** Open the invitation, accept it, then use the
 project workspace: **Projects → AquaLoop → Files** to add the spec, and **Team →
-Log hours** to post a `social.worklog`. The owner sees it and records the
-payout; the worklog is marked settled only after the indexer verifies the
-transfer.
+secure workspace → End session & record worklog** (or the `/worklog` deep link)
+to post a `social.worklog`. The owner sees it and records the payout; the
+worklog is marked settled only after the indexer verifies the transfer.
 
 **Investor / backer.** **Funding** → filter/search → open the AquaLoop campaign →
-**Pledge**. Enter the amount and confirm the wallet transfer; pay from the
-full wallet file in BIG, or use the Ethereum (EC) rail for ETH/USDT. The pledge
-is shown as pending until the transfer is verified, then counts toward the goal
-and the milestone bar.
+**Support this project** → pledge. Enter the amount and confirm the wallet
+transfer; pay from the full wallet file in BIG, or use the Ethereum (EC) rail for
+ETH/USDT. The pledge is shown as pending until the transfer is verified, then
+counts toward the goal and the milestone bar.
 
-**Manufacturer / licensee.** Nothing to create: open the claim from the shared
-link, and the granted licence appears under **Profile → My licences** with its
-scope. The sealed files are downloadable through the licence; the underlying
-record stays private and zero-knowledge.
+**Manufacturer / licensee.** Nothing to create: the owner grants the licence to
+your DID, and it appears under **Profile → My licenses → Granted to me** with its
+scope, royalty, exclusivity, status and terms CID. Encrypted/sealed file delivery
+through the licence is still part of the Space ACL gap; the underlying record
+stays private and zero-knowledge. Each path is expanded, with prerequisites and
+verification steps, in the [Role guide](#role-guide).
 
+## Role guide
+
+The app has two role systems, and a full demo uses both:
+
+- **Profile role** — **Creator / Freelancer / Investor / Supporter**. It is
+  self-asserted and personalizes the workspace: the default home mode and the
+  kind of match recommendations. It does **not** grant on-chain permissions.
+- **Team role** — **Owner / Maintainer / Contributor / Viewer**. It is granted
+  per project by an invitation or by an accepted application and describes what
+  a collaborator can do inside that project.
+
+Plans and KYC are separate gates: a paid plan is required to create campaigns
+and for premium matching, and KYC is required for equity campaigns. None of that
+is implied by the profile role.
+
+| Cast member | Profile role | Home default | Typical path |
+| --- | --- | --- | --- |
+| Dr. Ada Okoye | **Creator** | Dashboard | Publish → project → campaign → licence/transfer |
+| Ben Iro | **Freelancer** | Dashboard | Join project → files → worklog → tasks/chat |
+| Talia Osei | **Investor** | Discover | Discover campaign → KYC → pledge → track |
+| NimbusWorks GmbH | **Supporter** | Discover | Receive licence → read scope → support |
+
+### Selecting or changing the profile role
+
+New accounts default to **Creator**. Change it in **Profile → Edit profile →
+Role → Save**; saving anchors a newer `social.profile`. The role is not part of
+the registration form, so choose it before walking a non-creator script. Match
+recommendations use the new value on the next refresh.
+
+### Creator — inventor / owner (Dr. Ada Okoye)
+
+**Prerequisites:** sign-in key; the full wallet file for fee-bearing records; a
+paid plan for campaign creation; KYC for equity.
+
+1. Register the idea: **Publish** → payload → details → protection → review →
+   sign → **View proof certificate** (`social.ip-register`).
+2. **Projects → New Project** opens the publish wizard; the project projection
+   (`social.project`) appears once the IP record is registered.
+3. **Funding → My campaigns → Start campaign** runs the four-step wizard. The
+   plan gate applies; equity also needs KYC.
+4. **Team** tab: accept or decline submitted applications, invite collaborators
+   with a team role, review logged hours and open **Contributor Compensation**.
+5. **Profile → My licenses**: grant a licence
+   (`social.ip-license`) or transfer ownership (`social.ip-transfer`). Revoke an
+   active licence from the project **Proof** tab's licence list.
+6. **Profile → Identity verification** for the KYC tier the raise needs.
+
+**Verify:** the proof certificate opens, the campaign appears under **My
+campaigns**, the licence appears under **Granted by me**, and the payout stays
+pending until the indexer confirms the transfer.
+
+### Freelancer — engineer / collaborator (Ben Iro)
+
+**Prerequisites:** a sign-in key. No campaign plan is needed to contribute.
+
+1. **Join.** Accept the project invitation from **Notifications** (a live invite
+   needs your `did:key:…`). Alternatively open a project you do not own and use
+   **Apply to join this project** with a pitch and optional rate; an owner or
+   maintainer accepts it from the project **Team** tab.
+2. **Files.** Add the specification/CAD through **Projects → AquaLoop → Files**
+   (the project tab opens the shared vault).
+3. **Log work.** Open **Team → secure workspace → End session & record worklog**,
+   or the `/worklog` deep link, and sign `social.worklog` against the project.
+4. **Tasks and chat.** Use the dai task board (`social.dai-task`) and the signed
+   project group chat (`/messages`, deep link).
+5. **Get paid.** The owner records `social.payout` from unsettled worklogs; it
+   stays pending until the indexer verifies the transfer.
+
+**Verify:** your name and hours appear on the Team roster, the worklog is in the
+ledger, and the payout flips from pending to verified.
+
+### Investor — backer (Talia Osei)
+
+**Prerequisites:** a full wallet file; KYC for equity (the private-equity model
+asks for accredited).
+
+1. **Set the role to Investor.** Home opens on **Discover**.
+2. **Find the raise:** **Funding → Discover** → filter/search → open the
+   campaign. Read the pitch, milestones, updates and backers.
+3. **Pledge:** **Support this project**, enter the amount, choose BIG from the
+   wallet file or the Ethereum (EC) rail for ETH/USDT, unlock and broadcast.
+   Copy the transaction ID back if the flow asks for it.
+4. **Equity raises:** wait for the token approval, confirm the equity-unit
+   estimate, complete the KYC/risk checkbox and optionally pledge anonymously;
+   funding is closed until the token is approved.
+5. **Track it:** **Funding → My investments**, the campaign's **Backers** tab,
+   and any **Plans & Billing → Payment requests** addressed to you. A pledge is
+   pending until the transfer is verified, then counts toward the goal.
+
+**Verify:** the pledge shows pending → confirmed with a transaction reference,
+and the campaign progress and backer count increase.
+
+### Supporter — manufacturer / licensee (NimbusWorks GmbH)
+
+**Prerequisites:** a DID for the licence grant. Nothing is published in this
+script.
+
+1. **Set the role to Supporter.** Home opens on **Discover**.
+2. **Receive the licence:** the owner grants it to your DID; no acceptance step
+   is required.
+3. **Read it:** **Profile → My licenses → Granted to me** shows the scope,
+   royalty, exclusivity, status, terms CID and chain status. A revoked licence
+   shows the revoked status; an ownership transfer changes who can grant future
+   licences.
+4. **Support:** you can still back campaigns and pay payment requests from the
+   wallet file.
+
+**Verify:** the licence appears under **Granted to me** with the expected scope,
+and its chain status matches the grant transaction. Encrypted/sealed file
+delivery is not wired yet (see **Live status**).
+
+### Team roles inside a project
+
+| Team role | Intended access |
+| --- | --- |
+| **Owner** | Full project control: applicant decisions, payouts, invites |
+| **Maintainer** | Manage the workspace and team, review applicants/payouts |
+| **Contributor** | Add files, log work, post in project chat, work tasks |
+| **Viewer** | Read-only access to the shared project |
+
+The profile role and the team role are independent: the same Freelancer can be
+Owner of one project and Viewer of another.
 
 ## Before you start
 
@@ -372,8 +498,8 @@ done; each change is a signed `social.dai-task`.
 **Worklog and payouts.** The standalone `/worklog` screen (deep link) and the
 secure-workspace **End session & record worklog** action both write
 `social.worklog` against the selected project. The owner pays selected unsettled
-worklogs from **Team → Pay collaborators** (`social.payout`); a payout stays
-pending until the indexer's reconciliation confirms the transfer.
+worklogs from **Team → Contributor Compensation** (`social.payout`); a payout
+stays pending until the indexer's reconciliation confirms the transfer.
 
 **Project chat.** `/messages` (deep link) lists signed project group chats from
 `social.message` and lets members post. Direct messages are deliberately
