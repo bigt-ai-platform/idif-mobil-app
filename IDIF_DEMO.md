@@ -5,12 +5,18 @@ This guide walks the reference demo — **AQUA-1 “AquaLoop”**, a solid-desic
 atmospheric water harvester — from a registered idea to a funded, licensed
 product, using the Android client against the **live** backend. Every step is a
 signed `social.*` record on the chain; the pages you see are rebuildable
-projections, never the source of truth. There is no mock mode in a demo build.
+projections, never the source of truth. The demo APK is built with
+`EXPO_PUBLIC_BACKEND_MODE=live`; the seeded mock simulator exists only in
+development and E2E builds (`EXPO_PUBLIC_BACKEND_MODE=mock`), never in a demo
+build.
 
 It also includes a second, **wallet-first demo** for the full wallet file
 (post-quantum + Ethereum keys), network fees and payments — the flow adapted
 from the companion wallet app (`../wallet`). See
-[Full-wallet demo](#full-wallet-demo--wallet-file-fees-and-payments).
+[Full-wallet demo](#full-wallet-demo--wallet-file-fees-and-payments). A separate
+section maps the rest of the build — social feed, search, collaboration, safety
+and account controls — that sits outside the AQUA-1 walkthrough. See
+[Features outside the AQUA-1 path](#features-outside-the-aqua-1-path).
 
 The screenshots come from a live run on a physical Android phone as the demo
 identity **Aurora Solitude** (`aurora.solitude`).
@@ -73,7 +79,7 @@ operators running their own stack find the endpoints and build flags in
 
 ## Install the Android client
 
-![Welcome carousel](assets/demo/01-welcome.jpg) ![Language sheet](assets/demo/02-language.jpg)
+![Welcome carousel](assets/demo/01-welcome.jpg) ![Language sheet](assets/demo/02-language.jpg) ![Sign in](assets/demo/03-sign-in.jpg)
 
 Install the signed APK from the download page (scan the QR code at
 `bigt.ai/app`) or from the link in your invitation. Open the app and confirm the
@@ -178,8 +184,9 @@ Start clean: **Profile → Wallet → Manage Keys → Remove wallet** (or load a
 backup), then **Create wallet** so the whole flow is visible. Removing a wallet
 deletes the local file; export it first if it holds funds.
 
-The **exported** full wallet file is plain JSON with one or more keys (the app
-stores it encrypted at rest):
+With no wallet password, the **exported** full wallet file is plain JSON with
+one or more keys (the app still stores it encrypted at rest). With a password it
+is the scrypt-encrypted layout from the companion wallet. The plain form is:
 
 ```json
 {
@@ -191,8 +198,11 @@ stores it encrypted at rest):
 ```
 
 New wallets are dual-key. A PQ-only wallet can add an Ethereum key later; an
-EC-only wallet can add a PQ key. The file is stored encrypted at rest and is
-only decrypted into memory after the device credential succeeds.
+EC-only wallet can add a PQ key. The file is stored encrypted at rest (a random
+device key seals it, and an optional wallet password additionally
+scrypt-encrypts it). It is only decrypted into memory after the device
+credential — and, for a password-protected file, the wallet password — succeeds.
+On web a wallet password is required.
 
 ### 1. Create the full wallet file
 
@@ -205,13 +215,18 @@ The screen shows the primary **Bigtangle (PQ)** address and the **Ethereum
 
 - **Export wallet file** writes `idif-wallet_<address>_<timestamp>.json` and
   opens the share sheet. This is the only backup: it contains every private key.
-- **Load wallet file** imports a plain wallet JSON (password-protected files
-  from the legacy wallet are rejected — this build has no master vault
-  password).
+- **Load wallet file** imports a plain or password-protected wallet JSON; a
+  protected file asks for its password. On web the password is required.
 - **Import PQ private key** / **Import Ethereum private key** adds a key to the
-  current file and replaces the key with the same role.
+  current file and replaces the key with the same role. **Add missing key** adds
+  the second role to a single-key wallet.
+- **Set wallet password** (optional on Android, required on web) scrypt-encrypts
+  the stored and exported file; from then on the wallet asks for that password
+  when it is unlocked.
 - **Lock wallet** clears the decrypted keys from memory. **Unlock with device**
-  asks for the OS PIN, fingerprint or face before loading them again.
+  asks for the OS PIN, fingerprint or face before loading them again; a
+  password-protected wallet also asks for its password (**Unlock with
+  password**).
 
 ![Wallet created](assets/demo/25-wallet-created.png)
 
@@ -283,16 +298,167 @@ The BIG rail is the in-app wallet file.
 ### What to verify
 
 - The wallet file contains **both** roles and exports/imports as one JSON file.
-- Lock/unlock clears and reloads the keys; no password prompt appears.
+- Lock/unlock clears and reloads the keys. An unprotected native wallet uses only
+  the device credential; a password-protected file and the web build ask for the
+  wallet password.
+- Setting a wallet password protects the stored file and the exported JSON, and
+  loading it again asks for that password.
 - An L0 payment shows the 0.001 BIG fee and a change output.
 - An ETH payment shows the gas fee in ETH and a receipt/explorer link.
 - Re-importing the exported file restores the same two addresses.
 
+## Features outside the AQUA-1 path
 
+The walkthrough above is the shortest proof that the ledger works. The same
+build also ships the social, collaboration, safety and account layers below.
+They use the same signed-record model; only the listed stubs and flags differ.
+
+### Home, Discover and the feed
+
+**Home** switches between two modes:
+
+- **Dashboard** — the identity summary: projects, tasks, campaigns, balance,
+  featured project, matches and recent activity. This is what Step 2 shows.
+- **Discover** — the social feed. It has **For you** and **Following** tabs, a
+  composer (text up to 5,000 characters, an image attachment and an optional link
+  to a protected idea), follow/unfollow, and a per-post menu with **report**,
+  **block** and content-warning review. The feed reads the live feed service and
+  filters authors on your block list.
+
+The post menu's **Message** action is a placeholder until encrypted DMs ship; it
+does not open a conversation yet.
+
+### Search and Ask IDIF
+
+Global search opens from the home header. It searches **All / Ideas / Projects /
+People / Campaigns**, keeps recent searches and deep-links people to their public
+profile.
+
+**Ask IDIF** in the same screen takes a free-text question, answers from the
+projected ledger with a source list, and can prepare a draft (for example a
+campaign story or IP registration). Drafts and tool proposals are never applied
+automatically: you review, then **use** or **discard** them, which prefills the
+publish or campaign wizard. Settings → Privacy keeps the AI activity log.
+In this build the assistant is a deterministic local implementation (no remote
+model call).
+
+### Matches and people
+
+**Matches** (`Profile → Matches`, and the home section) ranks recommended people,
+projects and campaigns with a score and reasons (skills, interests, activity,
+ending soon). Premium matching is plan-gated. Recommendations are computed
+locally from the projection; there is no server-side matcher yet.
+
+**People** opens the directory; a person page shows their public profile, public
+projects, follow state, block action and a link to a shared proof certificate.
+
+### Collaboration
+
+**Applications.** A project you do not own shows **Apply to join this project** on
+the overview. The application carries a pitch and an optional rate expectation
+and is anchored as `social.project-application`.
+
+**Invitations.** Team → **Invite collaborator** accepts a DID, username or e-mail
+address and an access role (Owner, Maintainer, Contributor, Viewer). A live invite
+needs a `did:key:…`; accept or decline it from **Notifications**.
+
+**Team.** The project **Team** tab shows the roster, roles and logged hours,
+suggested people, the invite action, the secure workspace and **Pay
+collaborators**.
+
+**Tasks.** The home task counter opens the dai board: create a task and mark it
+done; each change is a signed `social.dai-task`.
+
+**Worklog and payouts.** The standalone `/worklog` screen (deep link) and the
+secure-workspace **End session & record worklog** action both write
+`social.worklog` against the selected project. The owner pays selected unsettled
+worklogs from **Team → Pay collaborators** (`social.payout`); a payout stays
+pending until the indexer's reconciliation confirms the transfer.
+
+**Project chat.** `/messages` (deep link) lists signed project group chats from
+`social.message` and lets members post. Direct messages are deliberately
+read-only until encrypted DM/MLS chat is enabled.
+
+**Files.** **Profile → Files** is the vault: folders, upload, storage quota,
+search/filter/sort, rename, download, copy link, delete and a chain status per
+file. A project's **Files** tab is a shortcut into the same vault.
+
+**Ledger.** `/ledger` (deep link) lists the append-only signed records and can
+**rebuild** the projection from them, showing confirmed, pending and rejected
+entries side by side.
+
+### Funding and billing lifecycle
+
+**Campaign creation** is a four-step wizard: **Basics** (project, title, model),
+**Goals** (target, duration, destination address), **Story** (at least 50
+characters, optional cover) and **Milestones**. The reward model creates a normal
+campaign; `public-equity` and `private-equity` are shown only when
+`EXPO_PUBLIC_EQUITY_CAMPAIGNS=1`, and equity campaigns require KYC before they can
+be created.
+
+**Campaign detail** has **About / Milestones / Updates / Backers** tabs. The
+creator can post an update (`social.campaign-update`), submit a milestone with
+evidence (`social.campaign-milestone`) and open **Funds received**; backers have a
+supporters screen. Equity campaigns show the token ID and approval state, block
+funding until the order-chain token is approved, show the equity-unit estimate,
+require accredited KYC and a risk acknowledgement, and can mask the backer on the
+public list.
+
+**Subscriptions, invoices and payment requests.** **Profile → Plans & Billing**
+shows the current plan, monthly/yearly plan cards, invoices, renewal state and
+payment requests (create, pay, cancel, QR). Subscriptions activate through the
+same settlement handoff as pledges. In the Android release
+`EXPO_PUBLIC_PLAN_PURCHASE_MODE=none`, so prices and purchase buttons are hidden
+until Play Billing ships.
+
+### Safety, legal and account
+
+**Safety.** Posts expose report reasons (spam, harassment, illegal, stolen,
+impersonation, other); posts and person pages support block/unblock, and
+Settings holds the blocked-users list. The composer shows a content-warning
+review before publishing, and removed content shows a placeholder. The
+moderation queue is developer-only.
+
+**Legal.** Terms, privacy, guidelines, risk disclosure and open-source licences
+live under **Profile → Settings** and **Profile → Help**. A consent-version change
+shows the **Updated terms** gate; equity pledges require the risk
+acknowledgement sheet.
+
+**Profile.** **Edit profile** anchors a newer `social.profile` (name, role,
+skills, experience, interests). **Security & Keys** controls Smart ID/biometric
+unlock and the auto-lock timer. **Settings** also holds language, technical-details
+and escrow-preview toggles, network/payment-rail information, blocked users and
+the AI activity log.
+
+**Data controls.** **Export my data** writes a user-scoped JSON file after device
+authentication (counts and records, no private keys). **Delete account** checks
+for active campaigns, pending payouts, an active subscription and project
+ownership, requires typing `DELETE`, then removes local data and signs out.
+
+### Platform and operations
+
+- **Updates** — the APK channel self-updates and can check manually from
+  Settings; Play-distributed builds never self-update.
+- **Remote gates** — `EXPO_PUBLIC_CONFIG_URL` can force maintenance or a minimum
+  version (update-required screen); the offline banner warns that ledger
+  anchoring is disabled while the network is down.
+- **Push** — the app registers a signed device token per DID; delivery still
+  depends on the backend push configuration.
+- **Observability** — crash reports post to `EXPO_PUBLIC_CRASH_REPORT_URL`.
+
+### Feature state in this build
+
+| State | Features |
+| --- | --- |
+| **Live** | Feed, search, people, applications, invites, tasks, worklog, group chat, files, campaigns/updates/milestones, billing/payment requests, KYC, data export/deletion |
+| **Local implementation** | Ask IDIF assistant, match recommendations |
+| **Flagged** | Equity campaigns (`EXPO_PUBLIC_EQUITY_CAMPAIGNS=1`, `IDIF_EQUITY_MINTING=1`) |
+| **Stub / not wired** | Play Billing, encrypted DM/MLS, Space ACL + encrypted item envelopes |
+| **Deep link only** | `/worklog`, `/messages`, `/ledger`, `/application`, `/find-projects` |
 
 ## Help and the in-app guide
 
-![Help & support](assets/demo/20-help.jpg) ![In-app demo guide](assets/demo/21-guide.jpg)
+![Help & support](assets/demo/20-help.jpg) ![In-app demo guide](assets/demo/21-guide.jpg) ![Guide PDF](assets/demo/22-guide-pdf.jpg)
 
 **Profile → Help** carries the FAQ, the support contact, the PDF download and
 the **IDIF demo guide**: the AQUA-1 walkthrough plus the full-wallet demo, each
@@ -304,18 +470,25 @@ change.
 
 The validated live path is onboarding → device-key sign-in → publish/protect →
 `social.ip-register` + group/project → projection → dashboard/projects/
-certificate. Wallet-file creation, export/import and device-credential unlock
-are live. Accepted records are anchored to L1-SOCIAL (deployed from
-`../blockchain`) by an asynchronous relay with automatic retries. Campaign
-discovery, detail and pledges read live. Identity verification is live through
-the KYC service (dev uses the deterministic stub provider). Remaining gaps:
+certificate. Feed, applications, tasks, project chat, files and the campaign /
+billing projections read and write live. Wallet-file creation, export/import,
+the optional wallet password and device-credential unlock are live. Accepted
+records are anchored to L1-SOCIAL (deployed from `../blockchain`) by an
+asynchronous relay with automatic retries. Campaign discovery, detail and
+pledges read live. Identity verification is live through the KYC service (dev
+uses the deterministic stub provider). Remaining gaps:
 
-- **Space ACL / encrypted item** — the `Space` screen is still a workspace mock;
-  the real `space/access` + encrypted envelope flow is not wired.
-- **Worklog → verified payout** — the worklog screen now selects a real project
-  and reads the payout amount from the form; the payout is still recorded with
-  `settlementVerified: false` until the indexer's reconciliation confirms the
-  transfer.
+- **Space ACL / encrypted item** — the secure workspace seals a session and can
+  record a worklog, but the real `space/access` ACL and encrypted item envelopes
+  are not wired. The in-app guide's ACL step describes the intended flow, not
+  the current one.
+- **Worklog → verified payout** — the standalone worklog screen and the
+  secure-workspace session both select a real project and read the payout amount
+  from the form; the payout is still recorded with `settlementVerified: false`
+  until the indexer's reconciliation confirms the transfer.
+- **Local-only intelligence** — Ask IDIF is a deterministic local assistant and
+  matching is computed from the local projection; there is no remote model or
+  server-side matcher yet.
 - **Campaign creation** — plan-gated in live mode; a fresh identity is `FREE`,
   so seed or subscribe a plan (or demo with a subscribed key).
 - **BIG / ETH payment handoff** — the wallet file (PQ + EC) and its unlock are
@@ -334,6 +507,8 @@ the KYC service (dev uses the deterministic stub provider). Remaining gaps:
   so later transfers do not reappear as pending. Enable with
   `EXPO_PUBLIC_EQUITY_CAMPAIGNS=1` and `IDIF_EQUITY_MINTING=1`.
 - **Still unimplemented:** encrypted Space ACLs/items, encrypted DM/MLS chat,
-  and Play Billing. On-chain project chat and native push registration/sending
-  are wired. Remote maintenance/config gates already ship through
+  and Play Billing. Signed project group chat and native push **registration**
+  are wired; push delivery depends on the backend configuration. Group chat is
+  reachable by deep link (`/messages`); add a navigation entry before presenting
+  it as a tab-level feature. Remote maintenance/config gates already ship through
   `EXPO_PUBLIC_CONFIG_URL`.
