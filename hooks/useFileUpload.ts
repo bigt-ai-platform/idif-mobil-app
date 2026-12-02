@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 import { useToast } from '@/hooks';
 import { setSimulateFailure } from '@/services/mockDelay';
@@ -9,6 +11,56 @@ import { useSettingsStore } from '@/store/settingsStore';
 import type { DraftFile } from '@/types/publish';
 
 type PickedFile = { name: string; uri: string; mimeType?: string; size?: number };
+
+function guessMime(name: string): string {
+  const ext = name.toLowerCase().split('.').pop() ?? '';
+  const map: Record<string, string> = {
+    pdf: 'application/pdf',
+    doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    txt: 'text/plain',
+    md: 'text/markdown',
+    json: 'application/json',
+    zip: 'application/zip',
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    gif: 'image/gif',
+    mp4: 'video/mp4',
+    mov: 'video/quicktime',
+    webm: 'video/webm',
+    js: 'text/javascript',
+    ts: 'text/typescript',
+    tsx: 'text/typescript',
+    py: 'text/x-python',
+  };
+  return map[ext] ?? 'application/octet-stream';
+}
+
+/**
+ * Android system picker via expo-file-system.
+ *
+ * expo-document-picker returns `canceled` on some Huawei/EMUI builds even after
+ * a file is chosen. The FileSystem picker uses ACTION_OPEN_DOCUMENT directly
+ * and returns a content:// File. Single-file mode is deliberate: the
+ * multi-select DocumentsUI mode is what triggers the canceled result here.
+ */
+async function pickAndroidFile(mimeTypes?: string[]): Promise<PickedFile[]> {
+  const result = await File.pickFileAsync(
+    mimeTypes && mimeTypes.length ? { multipleFiles: false, mimeTypes } : { multipleFiles: false },
+  );
+  if (result.canceled || !result.result) return [];
+  const file = result.result;
+  const name = file.name || 'file';
+  return [
+    {
+      name,
+      uri: file.uri,
+      size: file.size ?? 0,
+      mimeType: file.type || guessMime(name),
+    },
+  ];
+}
 
 export function useFileUpload() {
   const toast = useToast();
@@ -70,11 +122,21 @@ export function useFileUpload() {
 
     if (!accepted.length) return;
     updateDraft({ files: [...usePublishStore.getState().draft.files, ...accepted] });
+    // The selected files render below the upload area; without this the
+    // picker appears to have done nothing on a small phone.
+    toast.show(
+      `${accepted.length} file${accepted.length === 1 ? '' : 's'} added.`,
+      'success',
+    );
     accepted.forEach((file) => void processFile(file));
   }
 
   async function pickDocuments() {
     try {
+      if (Platform.OS === 'android') {
+        addFiles(await pickAndroidFile());
+        return;
+      }
       const result = await DocumentPicker.getDocumentAsync({ multiple: true, copyToCacheDirectory: true });
       if (result.canceled) return;
       addFiles(result.assets.map((asset) => ({
@@ -120,10 +182,15 @@ export function useFileUpload() {
 
   async function pickCode() {
     try {
+      const types = ['application/json', 'text/plain', 'text/markdown', 'text/javascript', 'text/typescript', 'application/javascript', 'application/typescript'];
+      if (Platform.OS === 'android') {
+        addFiles(await pickAndroidFile(types));
+        return;
+      }
       const result = await DocumentPicker.getDocumentAsync({
         multiple: true,
         copyToCacheDirectory: true,
-        type: ['application/json', 'text/plain', 'text/markdown', 'text/javascript', 'text/typescript', 'application/javascript', 'application/typescript'],
+        type: types,
       });
       if (result.canceled) return;
       addFiles(result.assets.map((asset) => ({
