@@ -1,0 +1,44 @@
+appId: com.idif.app
+---
+# Regression: Android content:// URIs may expose a document id
+# (`msf:1000017921`) instead of the display name. A PDF must still be
+# accepted, and "New Project" must not inherit the previous draft.
+- runFlow: native_setup.yaml
+
+# Create a draft, then leave it.
+- tapOn:
+    id: "tab-publish"
+- tapOn: "Browse Files"
+- tapOn:
+    text: "Downloads"
+    optional: true
+- extendedWaitUntil:
+    visible: "idif-e2e-proof.pdf"
+    timeout: 15000
+- tapOn: "idif-e2e-proof.pdf"
+- extendedWaitUntil:
+    visible: "Encrypted & Ready"
+    timeout: 30000
+- assertNotVisible: "Unsupported file format"
+
+# A new project must start with an empty draft, not the previous file.
+- back
+- tapOn:
+    id: "tab-projects"
+- tapOn: "New Project"
+- assertVisible: "Select files above to begin your attestation."
+
+# Select the PDF again through the system picker.
+- tapOn: "Browse Files"
+- tapOn:
+    text: "Downloads"
+    optional: true
+- extendedWaitUntil:
+    visible: "idif-e2e-proof.pdf"
+    timeout: 15000
+- tapOn: "idif-e2e-proof.pdf"
+- extendedWaitUntil:
+    visible: "Encrypted & Ready"
+    timeout: 30000
+- assertVisible: "PDF"
+- assertNotVisible: "Unsupported file format"

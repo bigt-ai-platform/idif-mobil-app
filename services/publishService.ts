@@ -4,7 +4,10 @@ import { ensureIdentity } from '@/services/backend/identity';
 import { uploadBlob } from '@/services/backend/records';
 import { sha256Hex, utf8 } from '@/services/backend/did';
 import { hashDocuments, readFileBytes, sha256BytesHex } from '@/services/fileDigest';
+import { isSupportedFileType, isSupportedMimeType } from '@/utils/fileTypes';
 import type { DraftFile, PublishDraft, PublishProtection, PublishResult } from '@/types/publish';
+
+export { isSupportedFileType } from '@/utils/fileTypes';
 
 const MAX_FILE_SIZE = 100 * 1024 * 1024;
 
@@ -117,14 +120,14 @@ export function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export function isSupportedFileType(name: string): boolean {
-  const lower = name.toLowerCase();
-  const supported = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png', '.gif', '.mp4', '.mov', '.webm', '.txt', '.md', '.js', '.ts', '.tsx', '.py', '.json', '.zip'];
-  return supported.some((ext) => lower.endsWith(ext));
-}
-
-export function validateDraftFile(file: { name: string; sizeBytes: number }): string | null {
-  if (!isSupportedFileType(file.name)) return 'Unsupported file format.';
+export function validateDraftFile(file: {
+  name: string;
+  sizeBytes: number;
+  mimeType?: string;
+}): string | null {
+  if (!isSupportedFileType(file.name) && !isSupportedMimeType(file.mimeType)) {
+    return 'Unsupported file format.';
+  }
   if (file.sizeBytes > MAX_FILE_SIZE) return 'Files must be 100 MB or smaller.';
   return null;
 }

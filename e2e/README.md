@@ -112,6 +112,21 @@ Stop the backend with:
 ./e2e/infra.sh status
 ```
 
+## Native Android flow (Maestro)
+
+The web suite cannot exercise Android's system file picker. The native
+regression flow uploads `e2e/fixtures/proof.pdf` through DocumentsUI, checks
+that a Huawei-style document id (`msf:…`) is normalized instead of rejected,
+and verifies that **New Project** clears the persisted draft.
+
+```sh
+./e2e/maestro.sh e2e/maestro/publish_pdf.yaml
+```
+
+`e2e/maestro.sh` pushes the fixture to `/sdcard/Download/idif-e2e-proof.pdf`
+before running. The flow starts with `native_setup.yaml`, so the device must be
+able to complete the registration form with Maestro's `inputText`.
+
 ## Specs
 
 | Spec | Coverage |

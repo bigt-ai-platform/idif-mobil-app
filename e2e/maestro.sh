@@ -23,6 +23,12 @@ command -v maestro >/dev/null 2>&1 \
 adb devices | grep -qw device \
   || fail "no Android device/emulator attached (adb devices)"
 
+# The PDF picker flow selects this from the system Downloads folder.
+if [ -f "$ROOT/e2e/fixtures/proof.pdf" ]; then
+  adb push "$ROOT/e2e/fixtures/proof.pdf" /sdcard/Download/idif-e2e-proof.pdf >/dev/null \
+    && ok "Pushed PDF fixture to Downloads"
+fi
+
 ok "Running Maestro flow: $FLOW"
 maestro test "$FLOW"
 ok "Native flow passed"

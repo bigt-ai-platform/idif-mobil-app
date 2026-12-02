@@ -29,6 +29,7 @@ import {
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import { useProjects } from "@/hooks/useProjects";
+import { usePublishStore } from "@/store/publishStore";
 import type { Project } from "@/types";
 import { Screen } from "@/components/ui";
 import { HomeAppBar } from "@/components/features/home";
@@ -775,7 +776,12 @@ export default function ProjectsScreen() {
               </View>
 
               <Pressable
-                onPress={() => router.push("/publish")}
+                onPress={() => {
+                  // "New Project" must not inherit files or metadata left in
+                  // the persisted draft (the Publish tab still resumes it).
+                  usePublishStore.getState().resetDraft();
+                  router.push("/publish");
+                }}
                 style={{
                   flexDirection: "row",
                   alignItems: "center",

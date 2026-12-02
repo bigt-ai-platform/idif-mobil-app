@@ -8,33 +8,36 @@ import { setSimulateFailure } from '@/services/mockDelay';
 import { uploadFile, validateDraftFile } from '@/services/publishService';
 import { usePublishStore } from '@/store/publishStore';
 import { useSettingsStore } from '@/store/settingsStore';
+import {
+  extensionForMime,
+  isSupportedFileType,
+  mimeForName,
+  mimeFromHeader,
+  normalizeFileName,
+} from '@/utils/fileTypes';
 import type { DraftFile } from '@/types/publish';
 
 type PickedFile = { name: string; uri: string; mimeType?: string; size?: number };
 
-function guessMime(name: string): string {
-  const ext = name.toLowerCase().split('.').pop() ?? '';
-  const map: Record<string, string> = {
-    pdf: 'application/pdf',
-    doc: 'application/msword',
-    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    txt: 'text/plain',
-    md: 'text/markdown',
-    json: 'application/json',
-    zip: 'application/zip',
-    png: 'image/png',
-    jpg: 'image/jpeg',
-    jpeg: 'image/jpeg',
-    gif: 'image/gif',
-    mp4: 'video/mp4',
-    mov: 'video/quicktime',
-    webm: 'video/webm',
-    js: 'text/javascript',
-    ts: 'text/typescript',
-    tsx: 'text/typescript',
-    py: 'text/x-python',
-  };
-  return map[ext] ?? 'application/octet-stream';
+/** Read the leading bytes when Android exposes no MIME type or extension. */
+async function detectMimeType(uri: string): Promise<string | undefined> {
+  try {
+    const handle = new File(uri).open();
+    try {
+      return mimeFromHeader(handle.readBytes(16));
+    } finally {
+      handle.close();
+    }
+  } catch {
+    // Some content providers do not implement random-access handles; the
+    // whole-file read already powers hashing, so reuse it as a fallback.
+    try {
+      const bytes = await new File(uri).bytes();
+      return mimeFromHeader(bytes.slice(0, 16));
+    } catch {
+      return undefined;
+    }
+  }
 }
 
 /**
@@ -51,13 +54,20 @@ async function pickAndroidFile(mimeTypes?: string[]): Promise<PickedFile[]> {
   );
   if (result.canceled || !result.result) return [];
   const file = result.result;
-  const name = file.name || 'file';
+  const rawName = file.name || 'file';
+  let mimeType = file.type || mimeForName(rawName);
+  // Huawei's DocumentsUI returns a document id (`msf:1000017921`) rather than
+  // the display name. If both the name and MIME type are unusable, sniff the
+  // file header so a PDF is still accepted.
+  if (!isSupportedFileType(rawName) && !extensionForMime(mimeType)) {
+    mimeType = (await detectMimeType(file.uri)) ?? mimeType;
+  }
   return [
     {
-      name,
+      name: normalizeFileName(rawName, mimeType),
       uri: file.uri,
       size: file.size ?? 0,
-      mimeType: file.type || guessMime(name),
+      mimeType,
     },
   ];
 }
@@ -100,7 +110,11 @@ export function useFileUpload() {
     const accepted: DraftFile[] = [];
 
     for (const item of items) {
-      const validationError = validateDraftFile({ name: item.name, sizeBytes: item.size ?? 0 });
+      const validationError = validateDraftFile({
+        name: item.name,
+        sizeBytes: item.size ?? 0,
+        mimeType: item.mimeType,
+      });
       if (validationError) {
         toast.show(`${item.name}: ${validationError}`, 'info');
         continue;
@@ -142,7 +156,7 @@ export function useFileUpload() {
       addFiles(result.assets.map((asset) => ({
         name: asset.name,
         uri: asset.uri,
-        mimeType: asset.mimeType || 'application/octet-stream',
+        mimeType: asset.mimeType || mimeForName(asset.name),
         size: asset.size ?? 0,
       })));
     } catch (error) {
