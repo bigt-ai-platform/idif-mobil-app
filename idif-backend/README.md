@@ -30,7 +30,11 @@ Environment:
 | `KYC_PROVIDER_API_KEY` | unset (sent as `Authorization: Bearer …`) |
 | `KYC_CALLBACK_URL` / `PUBLIC_BASE_URL` | callback for provider sessions |
 | `KYC_DEV_COMPLETE` | unset (the `/kyc/complete` stub is disabled) |
-| `IDIF_AUTO_CONFIRM` | unset (records stay pending) |
+| `IDIF_AUTO_CONFIRM` | unset (dev-only shortcut; production refuses it) |
+| `IDIF_CONFIRM_SERVICE` | `1` in production (re-validates and projects accepted records) |
+| `IDIF_CONFIRM_REQUIRE_CHAIN` | unset (production must set `1`: wait for L1 finality) |
+| `IDIF_PAYMENT_VERIFIER_URL` | unset (trusted pledge/payout transfer verifier; required by `check:prod`) |
+| `IDIF_PAYMENT_VERIFIER_TOKEN` | unset (sent as `Authorization: Bearer …`) |
 | `IDIF_CONFIRM_TOKEN` | unset (trusted confirmation endpoint disabled) |
 | `BILLING_DEV_VERIFY` | unset (plan payments require a real verifier) |
 | `IDIF_CHAIN_ANCHOR` | unset (set `1` to submit records to L1-SOCIAL) |
@@ -70,8 +74,12 @@ The relay does **not** publish every record in full:
   envelope would leak the backer DID.
 
 Only records with `chain_status='confirmed'` are published. With
-`IDIF_AUTO_CONFIRM` off, a record stays `awaitingConfirmation` and is not
-anchored until a trusted confirmer runs the authorization/projection pass.
+`IDIF_AUTO_CONFIRM` off, `IDIF_CONFIRM_SERVICE=1` re-validates the stored author
+signature and projects the record; production also sets
+`IDIF_CONFIRM_REQUIRE_CHAIN=1` so the relay transaction must reach
+`chain_confirmed_at` first (anonymous pledges, which are deliberately
+off-chain, are the only exception). Invalid rows stay `awaitingConfirmation`
+with an error until an operator investigates.
 
 Submission is not finality: a separate pass polls L1-SOCIAL
 `getTransactionStatus` and only sets `chain_confirmed_at` on `CONFIRMED`.
@@ -89,12 +97,21 @@ The E2E runner (`../e2e/infra.sh up`) starts it automatically.
 ## API
 
 - `POST /events` — validate a signed `social.*` IDIF record and project it.
-  Returns `status: "pending"` unless `IDIF_AUTO_CONFIRM=1`.
+  Returns `status: "pending"` until the confirmation service or an operator
+  confirms it.
 - `POST /events/:txid/confirm` — trusted chain relay confirmation; requires
   `X-IDIF-Confirm-Token` matching `IDIF_CONFIRM_TOKEN`.
+- `POST /reports` (authenticated) and `GET /reports` (operator token) — content
+  reports from the app.
+- `POST /account/delete` — remove the caller's projections and push tokens and
+  return a persisted `DEL-…` reference.
 - `GET /ip`, `/ip/:id`, `/ip/:id/certificate`
 - `GET /events/:txid` — authenticated author's submission status
 - `GET /projects`, `/projects/:id`, `/project-applications` (visibility-aware)
+- `GET /invites` — pending `social.group-invite` records addressed to the
+  authenticated DID. Accepting/declining is a signed `social.group-invite`
+  response; the backend updates `projects.roles` only from the invitee's
+  response and reuses the role from the pending invitation.
 - `GET /campaigns`, `/campaigns/:id`, `/pledges` (anonymous backers masked)
 - `GET /plans`, `/subscriptions`, `/payment-requests`
 - `POST /billing/verify` — authenticated receipt check. With
@@ -130,8 +147,9 @@ The E2E runner (`../e2e/infra.sh up`) starts it automatically.
 - `POST /pledges/:campaignId/settle` — trusted verifier callback that matches a
   transfer to the campaign owner and marks the pledge settled. A client's
   `social.pledge` record can only request the payment (`status: "pending"`).
-  Campaign `raised` counts only settled pledges; pending commitments are
-  reported as `pendingRaised`.
+  Automatic settlement additionally requires `IDIF_PAYMENT_VERIFIER_URL` to
+  confirm the real transfer. Campaign `raised` counts only settled pledges;
+  pending commitments are reported as `pendingRaised`.
 - `GET /ip/:id/certificate` includes the event `txid` plus the actual L1
   `anchorTxid`/`chainConfirmedAt`; `anchoredAt` uses L1 confirmation time when
   available.
@@ -156,7 +174,8 @@ The E2E runner (`../e2e/infra.sh up`) starts it automatically.
 `social.ip-register`, `ip-license`, `ip-transfer`, `project`, `worklog`,
 `payout`, `project-application`, `campaign`, `campaign-update`,
 `campaign-milestone`, `pledge`, `payment-request`, `subscription-plan`,
-`subscription`, `kyc-attestation`, plus `group-create` for project groups.
+`subscription`, `kyc-attestation`, `group-create` for project groups and
+`group-invite` for pending/accepted/declined invitations.
 
 Signing format: Ed25519 over `sha256(canonical JSON)` with `sig`/`sigScheme`
 stripped, byte-compatible with the mobile client. PQ/ML-DSA signatures are not
@@ -169,8 +188,10 @@ npm run check:prod
 ```
 
 Fails when `IDIF_AUTO_CONFIRM`, `KYC_DEV_COMPLETE` or `BILLING_DEV_VERIFY`
-are enabled, or when the shared secrets/provider URL are missing or still set
-to their local defaults.
+are enabled, when `IDIF_CONFIRM_SERVICE=1`,
+`IDIF_CONFIRM_REQUIRE_CHAIN=1` or `IDIF_PAYMENT_VERIFIER_URL` is missing, or
+when the shared secrets/provider URL are missing or still set to their local
+defaults.
 
 ## Storage
 

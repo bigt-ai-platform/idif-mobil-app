@@ -16,8 +16,8 @@ export function useDashboard() {
   const fetchDashboard = useCallback(async () => {
     setLoading(true); setError(null);
     try {
-      if (isBackendLive) await syncBackendState(activeDid).catch(() => undefined);
-      if (simulateFailure) throw new Error('Simulated network failure.');
+      if (isBackendLive) await syncBackendState(activeDid).catch((error) => console.warn('backend sync failed', error));
+      if (simulateFailure) throw new Error('Mock network failure.');
       setRemoteData(await homeService.getDashboard());
     }
     catch (err) { setError(err instanceof Error ? err : new Error('Failed to load')); }

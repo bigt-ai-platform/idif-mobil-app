@@ -31,7 +31,11 @@ export function TransferForm({
 
   const [selectedPerson, setSelectedPerson] = useState<
     PersonSearchResult | undefined
-  >(PERSON_DIRECTORY.find((p) => p.did !== currentDid));
+  >(
+    isBackendLive
+      ? undefined
+      : PERSON_DIRECTORY.find((p) => p.did !== currentDid),
+  );
   const [manualDid, setManualDid] = useState("");
   const [confirmText, setConfirmText] = useState("");
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -68,8 +72,18 @@ export function TransferForm({
         { to: ipId },
       );
 
-      setTimelineStatus("confirmed");
-      toast.show("Ownership transfer confirmed on-chain", "success");
+      if (result.status === "confirmed") {
+        setTimelineStatus("confirmed");
+        toast.show("Ownership transfer confirmed on-chain", "success");
+      } else {
+        // The live backend accepts the record as pending; confirmation is a
+        // separate trusted step. Do not claim finality before it happens.
+        setTimelineStatus("recorded");
+        toast.show(
+          "Ownership transfer submitted; waiting for confirmation.",
+          "info",
+        );
+      }
     } catch (err: any) {
       setTimelineStatus(null);
       toast.show(err?.message || "Transfer failed", "error");

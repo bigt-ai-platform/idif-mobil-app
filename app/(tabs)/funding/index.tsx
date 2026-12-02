@@ -39,7 +39,7 @@ export default function FundingScreen(): React.JSX.Element {
 
   // Deadline closing check on mount and interval
   useEffect(() => {
-    if (isBackendLive) void syncBackendState(activeDid).catch(() => undefined);
+    if (isBackendLive) void syncBackendState(activeDid).catch((error) => console.warn('backend sync failed', error));
     void campaignService.closeExpired();
     const interval = setInterval(() => {
       void campaignService.closeExpired();

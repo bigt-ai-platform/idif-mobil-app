@@ -50,10 +50,10 @@ export function KeyFacts({ project }: KeyFactsProps): React.JSX.Element {
               Protection Framework
             </Text>
             <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, color: '#E9E1D8' }}>
-              Patent Prior Art
+              {project.ipKind ? project.ipKind.replace(/^./, (c) => c.toUpperCase()) : 'Not specified'}
             </Text>
             <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 12, color: '#D5C4AE', marginTop: 2 }}>
-              Defensive international disclosure threshold guaranteed
+              Registered IP kind; not a legal opinion
             </Text>
           </View>
         </View>
@@ -64,7 +64,7 @@ export function KeyFacts({ project }: KeyFactsProps): React.JSX.Element {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Fingerprint size={14} color="#FFBB39" />
                 <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#9D8F7A', textTransform: 'uppercase', letterSpacing: 1 }}>
-                  Merkle Root Hash
+                  SHA-256 Digest
                 </Text>
               </View>
               <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#61DE97' }}>SHA-256 Validated</Text>
@@ -109,11 +109,11 @@ export function KeyFacts({ project }: KeyFactsProps): React.JSX.Element {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Lock size={16} color="#9D8F7A" />
               <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#9D8F7A', textTransform: 'uppercase', letterSpacing: 1 }}>
-                Enclave
+                Storage
               </Text>
             </View>
             <Text numberOfLines={1} style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, color: '#E9E1D8', marginTop: 4 }}>
-              ZK-IPFS
+              Content gateway
             </Text>
           </View>
         </View>
@@ -125,13 +125,13 @@ export function KeyFacts({ project }: KeyFactsProps): React.JSX.Element {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#9D8F7A', textTransform: 'uppercase', letterSpacing: 1 }}>
-                Primary Inventor
+                Project Owner
               </Text>
               <Text numberOfLines={1} style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, color: '#E9E1D8' }}>
-                Aurora Solitude
+                {project.ownerId ?? 'Not linked'}
               </Text>
               <Text numberOfLines={1} style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#FFBB39' }}>
-                @aurora.solitude
+                {project.ownerId?.startsWith('did:') ? 'did:key identity' : '—'}
               </Text>
             </View>
           </View>

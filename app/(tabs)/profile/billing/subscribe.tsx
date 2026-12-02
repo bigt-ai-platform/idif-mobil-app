@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   TextInput,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -82,6 +83,7 @@ export default function SubscribeScreen() {
     );
   }
 
+  // Live wallet hand-off. A release build never fabricates a reference.
   const handleOpenWallet = async () => {
     try {
       setLoading(true);
@@ -91,9 +93,18 @@ export default function SubscribeScreen() {
         amount: amountBig,
         memo,
       });
-      if (!res.opened && res.simulated) {
+      if (res.opened) return;
+      if (res.simulated) {
         setTxRef(res.txRef);
+        return;
       }
+      Alert.alert(
+        t("billing.noWalletTitle", "No compatible wallet installed"),
+        t(
+          "billing.noWalletMsg",
+          "Install a compatible wallet app, or copy the payment details above and send the transfer manually.",
+        ),
+      );
     } catch (err: any) {
       setResultError(err?.message || "Wallet handoff failed");
     } finally {
@@ -266,7 +277,7 @@ export default function SubscribeScreen() {
               <TextInput
                 value={txRef}
                 onChangeText={setTxRef}
-                placeholder="0x... or SIM-..."
+                placeholder="0x… / transaction hash"
                 placeholderTextColor="#7A7265"
                 className="w-full bg-[#1D1A16] border border-[#35302A] rounded-xl px-3 py-2.5 text-white text-xs font-mono mb-2"
                 autoCapitalize="none"
@@ -274,7 +285,7 @@ export default function SubscribeScreen() {
               <Text className="text-[#7A7265] text-[11px]">
                 {t(
                   "billing.txRefHint",
-                  "Enter the reference returned by your wallet or use the simulated handoff above.",
+                  "Paste the transaction reference returned by your wallet after the transfer.",
                 )}
               </Text>
             </View>

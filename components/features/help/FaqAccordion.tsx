@@ -22,11 +22,11 @@ export function FaqAccordion() {
     },
     {
       q: t('help.faq4Q', 'How does milestone-based funding work?'),
-      a: t('help.faq4A', 'Campaign funds are held in escrow and released progressively as creators submit milestone proof records verified by backers.'),
+      a: t('help.faq4A', 'Campaign funds move directly between backers and creators. Milestone proof records are anchored on the ledger, but IDIF does not hold the funds in escrow.'),
     },
     {
       q: t('help.faq5Q', 'Where is my private data stored?'),
-      a: t('help.faq5A', 'Personal details are never held on-chain. Only cryptographic fingerprints (CIDs and zero-knowledge hashes) are anchored to ensure verifiable privacy.'),
+      a: t('help.faq5A', 'Personal details are never held on-chain. Only cryptographic fingerprints (CIDs and SHA-256 digests) are anchored; this proves integrity, not confidentiality.'),
     },
     {
       q: t('billing9.howPaymentsWork', 'How payments work'),

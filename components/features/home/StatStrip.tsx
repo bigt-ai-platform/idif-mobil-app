@@ -41,12 +41,14 @@ export function StatStrip({ summary }: { summary?: DashboardSummary }): React.JS
         >
           <View className="flex-row items-center justify-between" style={{ marginBottom: 6 }}>
             <Text
-              numberOfLines={1}
+              numberOfLines={2}
               style={{
                 color: Colors.outline,
                 fontFamily: 'Inter_500Medium',
-                fontSize: 12,
+                fontSize: 11,
+                lineHeight: 14,
                 flex: 1,
+                minHeight: 28,
               }}
             >
               {label}

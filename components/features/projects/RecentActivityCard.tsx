@@ -1,9 +1,27 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
+import { useRouter } from "expo-router";
 import { BadgeCheck, ExternalLink } from "lucide-react-native";
 import { colors, spacing, radius, typography } from "@/constants/token";
+import type { Project } from "@/types";
 
-export function RecentActivityCard() {
+function relativeTime(value: string | null | undefined): string {
+  if (!value) return "—";
+  const ts = Date.parse(value);
+  if (Number.isNaN(ts)) return "—";
+  const mins = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
+export function RecentActivityCard({ project }: { project: Project | null }) {
+  const router = useRouter();
+  const time = relativeTime(project?.publishedAt ?? project?.createdAt);
+  const confirmed = project?.status === "published";
+  const txId = project?.txId ?? null;
   return (
     <View style={{ gap: spacing.xs }}>
       {/* Header row: flex justify-between mb-1 */}
@@ -16,11 +34,11 @@ export function RecentActivityCard() {
         }}
       >
         <Text style={[typography.titleSm, { color: colors.onSurface }]}>
-          Recent Protocol Activity
+          Project Record
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
           <Text style={[typography.labelXs, { color: colors.primary }]}>
-            Live Sync
+            {confirmed ? "Confirmed" : "Pending"}
           </Text>
           <View
             style={{
@@ -78,10 +96,10 @@ export function RecentActivityCard() {
                   { color: colors.onSurface, flex: 1 },
                 ]}
               >
-                Notarization Deed Confirmed
+                {project?.title ?? "No project record"}
               </Text>
               <Text style={[typography.labelXs, { color: colors.outline }]}>
-                2h ago
+                {time}
               </Text>
             </View>
 
@@ -96,8 +114,11 @@ export function RecentActivityCard() {
                 },
               ]}
             >
-              Dual multi-signature notarization deed issued under cryptographic
-              ledger authority.
+              {project
+                ? confirmed
+                  ? "The project record is confirmed by the IDIF backend."
+                  : "The project record is accepted and awaiting confirmation."
+                : "Publish a project to create a signed ledger record."}
             </Text>
 
             <View
@@ -108,23 +129,35 @@ export function RecentActivityCard() {
                 marginTop: 10,
               }}
             >
-              <Pressable
-                style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
-              >
-                <Text style={[typography.labelMd, { color: colors.primary }]}>
-                  View Certificate
-                </Text>
-                <ExternalLink size={14} color={colors.primary} />
-              </Pressable>
-              <Text style={{ color: colors.outline, fontSize: 12 }}>•</Text>
-              <Text
-                style={[
-                  typography.mono,
-                  { fontSize: 11, color: colors.outline },
-                ]}
-              >
-                Tx #772b...189a
-              </Text>
+              {project && confirmed && (
+                <Pressable
+                  onPress={() =>
+                    router.push(`/(tabs)/projects/${project.id}/proof` as never)
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel="View certificate"
+                  style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
+                >
+                  <Text style={[typography.labelMd, { color: colors.primary }]}>
+                    View Certificate
+                  </Text>
+                  <ExternalLink size={14} color={colors.primary} />
+                </Pressable>
+              )}
+              {txId && (
+                <>
+                  <Text style={{ color: colors.outline, fontSize: 12 }}>•</Text>
+                  <Text
+                    numberOfLines={1}
+                    style={[
+                      typography.mono,
+                      { fontSize: 11, color: colors.outline, flexShrink: 1 },
+                    ]}
+                  >
+                    Tx {txId.slice(0, 10)}…{txId.slice(-6)}
+                  </Text>
+                </>
+              )}
             </View>
           </View>
         </View>

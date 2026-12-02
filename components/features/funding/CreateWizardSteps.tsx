@@ -17,14 +17,6 @@ export interface Step1Props {
   kycValid: boolean;
 }
 
-const DEFAULT_PROJECTS = [
-  { id: "project-aqualoop", title: "AquaLoop prototype build" },
-  { id: "project-greenwave", title: "GreenWave tidal energy system" },
-  { id: "project-quantumai", title: "QuantumAI inference chip" },
-  { id: "project-solarstream", title: "SolarStream rooftop grid" },
-  { id: "project-biomesh", title: "BioMesh neural interface" },
-];
-
 export function CreateStep1Basics({
   projects = [],
   selectedProjectId,
@@ -36,8 +28,7 @@ export function CreateStep1Basics({
   kycValid,
 }: Step1Props): React.JSX.Element {
   const router = useRouter();
-  const availableProjects =
-    projects && projects.length > 0 ? projects : DEFAULT_PROJECTS;
+  const availableProjects = projects;
 
   useEffect(() => {
     if (!selectedProjectId && availableProjects.length > 0) {
@@ -108,7 +99,7 @@ export function CreateStep1Basics({
       <TextInput
         value={title}
         onChangeText={onChangeTitle}
-        placeholder="e.g. AquaLoop atmospheric water harvester build"
+        placeholder="e.g. Campaign title"
         placeholderTextColor="#78716C"
         className="bg-stone-900 border border-stone-800 text-white rounded-xl px-4 py-3 mb-4 text-sm"
       />

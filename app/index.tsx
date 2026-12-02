@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { StatusBar, Text, View } from "react-native";
 import { useRouter, useRootNavigationState } from "expo-router";
+import * as Application from "expo-application";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LockKeyhole, ShieldCheck } from "lucide-react-native";
 import { useAuthStore } from "@/store/authStore";
@@ -23,7 +24,7 @@ export default function SplashScreen() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    // Simulate initial loading/verification delay for the splash
+    // Initial loading/verification delay for the splash
     const timer = setTimeout(() => setReady(true), 1500);
     return () => clearTimeout(timer);
   }, []);
@@ -97,7 +98,7 @@ export default function SplashScreen() {
               fontSize: 12,
             }}
           >
-            v1.0
+            v{Application.nativeApplicationVersion ?? Application.applicationId ?? "1.0"}
           </Text>
         </View>
       </View>

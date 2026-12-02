@@ -148,7 +148,8 @@ export const matchingService = {
           id: p.id,
           title: p.title,
           stage: p.stage,
-          rolesNeeded: ['CAD Modeler', 'Firmware Engineer', 'Research Analyst'],
+          // No open-role data is projected yet; do not fabricate requirements.
+          rolesNeeded: [],
           visibility: p.visibility,
           groupId: p.groupId,
         }));

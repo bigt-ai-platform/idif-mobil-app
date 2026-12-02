@@ -35,7 +35,10 @@ export function FilePickerArea({ onPickDocument, onPickImage, onPickVideo, onPic
           Tap to browse or choose files
         </Text>
         <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 6, textAlign: 'center' }}>
-          Up to 10 files • Max 100 MB each • Encrypted before upload
+          Up to 10 files • Max 100 MB each • Hashed locally before upload
+        </Text>
+        <Text style={{ color: '#E0A01B', fontFamily: 'Inter_500Medium', fontSize: 11, marginTop: 6, textAlign: 'center' }}>
+          Files are not encrypted client-side. Do not upload confidential material.
         </Text>
         <View style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 9, backgroundColor: '#38342E', alignItems: 'center', justifyContent: 'center', marginTop: 14 }}>
           <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>Browse Files</Text>

@@ -6,6 +6,11 @@ import { colors, spacing, radius, typography } from "@/constants/token";
 
 export function ProjectHeaderBlock({ project }: { project: Project }) {
   const status = deriveStatusChip(project.status);
+  const memberDids = [project.ownerId, ...(project.collaborators ?? [])].filter(
+    (did): did is string => Boolean(did),
+  );
+  const shownMembers = memberDids.slice(0, 3);
+  const extraMembers = Math.max(0, memberDids.length - shownMembers.length);
 
   return (
     <View style={{ gap: spacing.sm, marginBottom: spacing.lg }}>
@@ -97,6 +102,8 @@ export function ProjectHeaderBlock({ project }: { project: Project }) {
           flexDirection: "row",
           alignItems: "center",
           justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: spacing.sm,
           marginTop: spacing.xs,
           padding: spacing.sm,
           borderRadius: radius.xl,
@@ -108,13 +115,14 @@ export function ProjectHeaderBlock({ project }: { project: Project }) {
             flexDirection: "row",
             alignItems: "center",
             gap: spacing.sm,
+            flexShrink: 1,
           }}
         >
-          {/* Avatar stack: flex -space-x-2 overflow-hidden */}
+          {/* Avatar stack from the real member DIDs. */}
           <View style={{ flexDirection: "row" }}>
-            {[0, 1, 2].map((i) => (
+            {shownMembers.map((did, i) => (
               <View
-                key={i}
+                key={did}
                 style={{
                   width: 28,
                   height: 28,
@@ -133,38 +141,41 @@ export function ProjectHeaderBlock({ project }: { project: Project }) {
                     { color: colors.onSurfaceVariant },
                   ]}
                 >
-                  {String.fromCharCode(65 + i)}
+                  {did.slice(-2).toUpperCase()}
                 </Text>
               </View>
             ))}
-            {/* +1 badge: h-7 w-7 bg-surface-container-highest text-primary font-label-xs */}
-            <View
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: 14,
-                backgroundColor: colors.surfaceContainerHighest,
-                borderWidth: 2,
-                borderColor: colors.surfaceContainerLow,
-                marginLeft: -8,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Text style={[typography.labelXs, { color: colors.primary }]}>
-                +1
-              </Text>
-            </View>
+            {extraMembers > 0 ? (
+              <View
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: 14,
+                  backgroundColor: colors.surfaceContainerHighest,
+                  borderWidth: 2,
+                  borderColor: colors.surfaceContainerLow,
+                  marginLeft: -8,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Text style={[typography.labelXs, { color: colors.primary }]}>
+                  +{extraMembers}
+                </Text>
+              </View>
+            ) : null}
           </View>
 
           <Text
+            numberOfLines={1}
             style={[typography.labelMd, { color: colors.onSurfaceVariant }]}
           >
-            {project.collaborators.length + 1} Key Contributors
+            {memberDids.length} Member
+            {memberDids.length === 1 ? "" : "s"}
           </Text>
         </View>
 
-        {/* Escrow pill */}
+        {/* Ledger label — no invented escrow balance */}
         <View
           style={{
             flexDirection: "row",
@@ -173,8 +184,14 @@ export function ProjectHeaderBlock({ project }: { project: Project }) {
           }}
         >
           <Text style={[typography.labelMd, { color: colors.primary }]}>◈</Text>
-          <Text style={[typography.labelMd, { color: colors.primary }]}>
-            $120k Escrowed
+          <Text
+            numberOfLines={1}
+            style={[
+              typography.labelMd,
+              { color: colors.primary, flexShrink: 1 },
+            ]}
+          >
+            Bigt-AI Ledger
           </Text>
         </View>
       </View>

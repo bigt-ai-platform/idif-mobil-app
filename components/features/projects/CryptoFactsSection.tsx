@@ -1,7 +1,6 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import {
-  Gavel,
   Shield,
   Database,
   Fingerprint,
@@ -15,6 +14,40 @@ import * as Clipboard from "expo-clipboard";
 import type { Project } from "@/types";
 import { colors, spacing, radius, typography } from "@/constants/token";
 
+function protectionLabel(project: Project | null): string {
+  switch (project?.ipKind) {
+    case "patent":
+      return "Patent Prior Art (WIPO)";
+    case "trademark":
+      return "Trademark";
+    case "design":
+      return "Design";
+    case "tradesecret":
+      return "Trade Secret";
+    case "copyright":
+      return "Copyright";
+    default:
+      return "Not specified";
+  }
+}
+
+function shortDid(did: string | undefined): string {
+  if (!did) return "Not linked";
+  if (did.length <= 24) return did;
+  return `${did.slice(0, 14)}…${did.slice(-6)}`;
+}
+
+function attestedAt(project: Project | null): { date: string; time: string } {
+  const value = project?.publishedAt ?? project?.createdAt;
+  if (!value) return { date: "Not published", time: "—" };
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return { date: "Not published", time: "—" };
+  return {
+    date: parsed.toLocaleDateString(),
+    time: parsed.toLocaleTimeString(),
+  };
+}
+
 export function CryptoFactsSection({
   project,
   loading,
@@ -22,6 +55,7 @@ export function CryptoFactsSection({
   project: Project | null;
   loading: boolean;
 }) {
+  const attested = attestedAt(project);
   return (
     <View style={{ gap: spacing.md }}>
       {/* Section header: flex justify-between (icon+title | Immutable chip) */}
@@ -61,7 +95,7 @@ export function CryptoFactsSection({
               },
             ]}
           >
-            Immutable
+            {loading ? "Loading" : "Ledger record"}
           </Text>
         </View>
       </View>
@@ -71,8 +105,8 @@ export function CryptoFactsSection({
         <FactCard
           icon={<Shield size={20} color={colors.primary} />}
           label="Protection Framework"
-          title="Patent Prior Art (WIPO Rule 34)"
-          subtitle="Defensive international disclosure threshold guaranteed"
+          title={protectionLabel(project)}
+          subtitle="Registered IP kind; not a legal opinion"
         />
 
         <FactCard
@@ -80,7 +114,12 @@ export function CryptoFactsSection({
           label="Ledger Anchor"
           titleNode={
             <View
-              style={{ flexDirection: "row", alignItems: "center", gap: 6 }}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 6,
+              }}
             >
               <Text
                 numberOfLines={1}
@@ -89,7 +128,7 @@ export function CryptoFactsSection({
                   { color: colors.onSurface, flexShrink: 1 },
                 ]}
               >
-                Ethereum Mainnet
+                Bigt-AI · IDIF
               </Text>
               <View
                 style={{
@@ -105,37 +144,37 @@ export function CryptoFactsSection({
                     { fontSize: 11, color: colors.primary },
                   ]}
                 >
-                  #19,842,015
+                  {project?.status ?? "pending"}
                 </Text>
               </View>
             </View>
           }
-          subtitle="Finalized with 1,294 epoch confirmations"
-        />
-
-        <MerkleCard
-          hash={
-            project?.hash ?? "0x8f921f0a47eb38b939c89012a9cbf44d8b9e1150893b8e2"
+          subtitle={
+            project?.txId
+              ? `Record ${project.txId.slice(0, 10)}…${project.txId.slice(-6)}`
+              : "No ledger transaction yet"
           }
         />
+
+        <MerkleCard hash={project?.hash ?? ""} />
 
         {/* Bento grid: grid grid-cols-2 gap-space-sm */}
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           <BentoCard
             icon={<Clock size={16} color={colors.outline} />}
             label="Attested"
-            value="Oct 24, 2024"
-            sub="14:38:12 UTC"
+            value={attested.date}
+            sub={attested.time}
           />
           <BentoCard
             icon={<Lock size={16} color={colors.outline} />}
-            label="Enclave"
-            value="ZK-IPFS"
-            sub="Sharded (26.0 MB)"
+            label="File storage"
+            value="Gateway"
+            sub="Unencrypted"
           />
         </View>
 
-        {/* Primary Inventor block */}
+        {/* Project owner block */}
         <View
           style={{
             flexDirection: "row",
@@ -168,7 +207,7 @@ export function CryptoFactsSection({
               <Text
                 style={[typography.labelMd, { color: colors.onSurfaceVariant }]}
               >
-                A
+                {project?.ownerId?.slice(0, 1).toUpperCase() ?? "?"}
               </Text>
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -182,19 +221,19 @@ export function CryptoFactsSection({
                   },
                 ]}
               >
-                Primary Inventor
+                Project Owner
               </Text>
               <Text
                 numberOfLines={1}
                 style={[typography.titleSm, { color: colors.onSurface }]}
               >
-                Aurora Solitude
+                {shortDid(project?.ownerId)}
               </Text>
               <Text
                 numberOfLines={1}
                 style={[typography.labelXs, { color: colors.primary }]}
               >
-                @aurora.solitude
+                {project?.ownerId?.startsWith("did:") ? "did:key identity" : "—"}
               </Text>
             </View>
           </View>
@@ -332,11 +371,11 @@ function MerkleCard({ hash }: { hash: string }) {
               },
             ]}
           >
-            Merkle Root Hash
+            SHA-256 Digest
           </Text>
         </View>
         <Text style={[typography.labelXs, { color: colors.tertiary }]}>
-          SHA-256 Validated
+          {hash ? "SHA-256 digest" : "Not available"}
         </Text>
       </View>
 
@@ -364,7 +403,7 @@ function MerkleCard({ hash }: { hash: string }) {
             },
           ]}
         >
-          {hash}
+          {hash || "—"}
         </Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
           {copied ? (

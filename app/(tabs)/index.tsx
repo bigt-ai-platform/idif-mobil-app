@@ -31,25 +31,16 @@ import { MatchesSection } from "@/components/features/matching/MatchesSection";
 import { DemoModeBanner } from "@/components/features/system";
 import { useT } from "@/hooks/useT";
 import { isBackendLive } from "@/services/backend/config";
+import { AI_ASSIST_ENABLED } from "@/constants/config";
 
 export default function HomeScreen() {
   const { data, loading, error, refresh } = useDashboard();
   const router = useRouter();
   const { t } = useT();
   const ledgerState = useIdifState();
-  const setPersona = useAuthStore((s) => s.setPersona);
   const personaName = useAuthStore((s) => s.personaName);
   const activeDid = useAuthStore((s) => s.activeDid);
-  const storedRole = useAuthStore((s) => s.user?.role);
-  const role =
-    storedRole ??
-    (personaName === "Talia Osei"
-      ? "investor"
-      : personaName === "NimbusWorks GmbH"
-        ? "supporter"
-        : personaName === "Ben Iro"
-          ? "freelancer"
-          : "creator");
+  const role = useAuthStore((s) => s.user?.role) ?? "creator";
   const [homeMode, setHomeMode] = useState<"Dashboard" | "Discover">(
     role === "investor" || role === "supporter" ? "Discover" : "Dashboard",
   );
@@ -111,53 +102,9 @@ export default function HomeScreen() {
       <DemoModeBanner />
       <View className="px-5 pt-3 pb-32 gap-y-6">
         <Text className="text-xs uppercase tracking-widest text-muted">
-          {isBackendLive ? t("home.account", "Account") : t("home.persona", "Persona")} · {personaName}
+          {isBackendLive ? t("home.account", "Account") : t("home.persona", "Persona")}
+          {personaName ? ` · ${personaName}` : ""}
         </Text>
-        {!isBackendLive && (
-        <ScrollView horizontal className="flex-row gap-1 overflow-x-auto">
-          {[
-            {
-              name: "Dr. Ada Okoye",
-              role: "creator",
-              did: "did:idif:ada-okoye",
-            },
-            { name: "Ben Iro", role: "freelancer", did: "did:idif:ben-iro" },
-            {
-              name: "Talia Osei",
-              role: "investor",
-              did: "did:idif:talia-osei",
-            },
-            {
-              name: "NimbusWorks GmbH",
-              role: "supporter",
-              did: "did:idif:nimbusworks",
-            },
-            {
-              name: "Neelesh Chaudhary",
-              role: "creator",
-              did: "did:idif:neelesh-chaudhary",
-            },
-          ].map((p) => (
-            <Chip
-              key={p.did}
-              label={p.name}
-              selected={personaName === p.name}
-              onPress={() => {
-                setPersona(
-                  p.name,
-                  p.role as "creator" | "freelancer" | "investor" | "supporter",
-                  p.did,
-                );
-                setHomeMode(
-                  p.role === "investor" || p.role === "supporter"
-                    ? "Discover"
-                    : "Dashboard",
-                );
-              }}
-            />
-          ))}
-        </ScrollView>
-        )}
         <View className="flex-row gap-2">
           <Chip
             label={t("home.discover", "Discover")}
@@ -195,7 +142,7 @@ export default function HomeScreen() {
             ) : (
               <>
                 <FeaturedProjectCard project={data?.featuredProject} />
-                <MatchesSection />
+                {AI_ASSIST_ENABLED ? <MatchesSection /> : null}
                 <ProjectProgress state={ledgerState} compact />
                 {role === "creator" ? <ThreeClicksSection /> : null}
                 <ActivityList items={data?.activity || []} />

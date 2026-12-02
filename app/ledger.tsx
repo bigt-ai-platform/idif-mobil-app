@@ -13,6 +13,7 @@ import { useLedgerStore } from "@/store/ledgerStore";
 import { chainService } from "@/services/chainService";
 import { buildState } from "@/domain/projectors";
 import { useToast } from "@/hooks";
+import { DevOnly } from "@/components/features/dev/DevOnly";
 
 const colors = {
   background: "#16130E",
@@ -96,6 +97,14 @@ function shortHash(hash: string, head = 8, tail = 6) {
 }
 
 export default function LedgerDebugScreen() {
+  return (
+    <DevOnly>
+      <LedgerDebugScreenContent />
+    </DevOnly>
+  );
+}
+
+function LedgerDebugScreenContent() {
   const router = useRouter();
   const toast = useToast();
   const records = useLedgerStore((s) => s.records);

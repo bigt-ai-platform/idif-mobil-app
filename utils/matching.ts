@@ -6,6 +6,12 @@
  */
 
 import type { PersonSearchResult, CampaignSearchResult, ProjectSearchResult } from './search';
+import {
+  ACTIVITY_WEIGHT,
+  PERSONA_INTERESTS,
+  PERSONA_ROLES,
+  PERSONA_SKILLS,
+} from '@/data/demoProfiles';
 
 export interface MatchReason {
   /** i18n key e.g. "matching.reasonSkills" */
@@ -18,38 +24,6 @@ export interface MatchScore {
   score: number; // 0-1
   reasons: MatchReason[];
 }
-
-// ── Persona skills / interests fixture ───────────────────────────────────────
-const PERSONA_INTERESTS: Record<string, string[]> = {
-  'did:idif:ada-okoye':          ['water', 'climate', 'cleantech', 'fluid'],
-  'did:idif:ben-iro':            ['manufacturing', 'cad', 'hardware', 'prototyping'],
-  'did:idif:talia-osei':         ['cleantech', 'seed', 'fintech', 'sustainability'],
-  'did:idif:nimbusworks':        ['precision', 'manufacturing', 'logistics', 'iso'],
-  'did:idif:neelesh-chaudhary':  ['solar', 'climate', 'cleantech', 'grid'],
-  'did:idif:priya-sharma':       ['tidal', 'hydrodynamics', 'embedded', 'climate'],
-  'did:idif:kai-western':        ['deeptech', 'series-a', 'syndicate', 'seed'],
-};
-
-const PERSONA_SKILLS: Record<string, string[]> = {
-  'did:idif:ada-okoye':          ['Fluid Dynamics', 'Thermodynamics', 'IP Law'],
-  'did:idif:ben-iro':            ['CAD Modelling', 'SolidWorks', 'Prototyping'],
-  'did:idif:talia-osei':         ['CleanTech Seed', 'Term Sheets', 'Due Diligence'],
-  'did:idif:nimbusworks':        ['Precision Manufacturing', 'ISO 9001', 'Logistics'],
-  'did:idif:neelesh-chaudhary':  ['Solar Photovoltaics', 'Grid Integration'],
-  'did:idif:priya-sharma':       ['Tidal Hydrodynamics', 'Embedded C++'],
-  'did:idif:kai-western':        ['DeepTech Series A', 'Angel Syndicate'],
-};
-
-// Activity weights: personas with recent activity are ranked higher
-const ACTIVITY_WEIGHT: Record<string, number> = {
-  'did:idif:ada-okoye':          0.9,
-  'did:idif:neelesh-chaudhary':  1.0,
-  'did:idif:ben-iro':            0.8,
-  'did:idif:priya-sharma':       0.7,
-  'did:idif:talia-osei':         0.6,
-  'did:idif:nimbusworks':        0.5,
-  'did:idif:kai-western':        0.5,
-};
 
 function overlap(a: string[], b: string[]): number {
   if (!a.length || !b.length) return 0;
@@ -74,30 +48,13 @@ export function scorePersonMatch(
   const activity = ACTIVITY_WEIGHT[candidate.did] ?? 0.5;
 
   // Role fit: complementary roles score 1.0
-  const subjectRole = Object.values({
-    'did:idif:ada-okoye': 'creator',
-    'did:idif:ben-iro': 'freelancer',
-    'did:idif:talia-osei': 'investor',
-    'did:idif:nimbusworks': 'supporter',
-    'did:idif:neelesh-chaudhary': 'creator',
-    'did:idif:priya-sharma': 'creator',
-    'did:idif:kai-western': 'investor',
-  } as Record<string, string>)[0] ?? 'creator';
   const COMPLEMENTARY: Record<string, string[]> = {
     creator: ['freelancer', 'investor', 'supporter'],
     freelancer: ['creator'],
     investor: ['creator'],
     supporter: ['creator'],
   };
-  const roleKey = (Object.entries({
-    'did:idif:ada-okoye': 'creator',
-    'did:idif:ben-iro': 'freelancer',
-    'did:idif:talia-osei': 'investor',
-    'did:idif:nimbusworks': 'supporter',
-    'did:idif:neelesh-chaudhary': 'creator',
-    'did:idif:priya-sharma': 'creator',
-    'did:idif:kai-western': 'investor',
-  }).find(([did]) => did === subjectDid) ?? ['', 'creator'])[1] as string;
+  const roleKey = PERSONA_ROLES[subjectDid] ?? 'creator';
 
   const roleFit = (COMPLEMENTARY[roleKey] ?? []).includes(candidate.role) ? 1.0 : 0.2;
 

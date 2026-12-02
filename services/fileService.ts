@@ -6,15 +6,42 @@ import { isBackendLive } from './backend/config';
 import { ensureIdentity } from './backend/identity';
 import { uploadBlob } from './backend/records';
 import { readFileBytes } from './fileDigest';
+import {
+  loadUserState,
+  saveUserState,
+  USER_STATE_KEYS,
+} from './backend/userState';
 
 const STORAGE_KEY = 'idif-files-v1';
-const TOTAL_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB plan quota
+/** Fallback quota; the files screen replaces it with the user's plan quota. */
+const DEFAULT_TOTAL_BYTES = 5 * 1024 * 1024 * 1024;
+
+/**
+ * Default vault folders for a live account. They are a stable product default,
+ * not demo fixtures, so a reinstall starts from the same structure without
+ * importing the seeded project catalog.
+ */
+const DEFAULT_FOLDERS: StorageFolder[] = [
+  { id: 'folder_001', name: 'AI & Robotics', color: 'amber', iconName: 'Cpu', itemCount: 0, sizeBytes: 0, lastModified: new Date(0).toISOString() },
+  { id: 'folder_002', name: 'Hardware & HSM', color: 'green', iconName: 'Microchip', itemCount: 0, sizeBytes: 0, lastModified: new Date(0).toISOString() },
+  { id: 'folder_003', name: 'Protocols & EVM', color: 'orange', iconName: 'Network', itemCount: 0, sizeBytes: 0, lastModified: new Date(0).toISOString() },
+  { id: 'folder_004', name: 'Patents & Deeds', color: 'rose', iconName: 'Award', itemCount: 0, sizeBytes: 0, lastModified: new Date(0).toISOString() },
+];
 
 let mockFileRows = [...mockFiles];
 let liveRows: StoredFile[] | null = null;
 
 async function loadLive(): Promise<StoredFile[]> {
   if (liveRows) return liveRows;
+  try {
+    const remote = await loadUserState<StoredFile[]>(USER_STATE_KEYS.vaultFiles);
+    if (Array.isArray(remote)) {
+      liveRows = remote;
+      return liveRows;
+    }
+  } catch {
+    // Fall through to the local cache when the backend is unreachable.
+  }
   try {
     const raw = await AsyncStorage.getItem(STORAGE_KEY);
     liveRows = raw ? (JSON.parse(raw) as StoredFile[]) : [];
@@ -27,10 +54,11 @@ async function loadLive(): Promise<StoredFile[]> {
 async function saveLive(rows: StoredFile[]): Promise<void> {
   liveRows = rows;
   await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+  await saveUserState(USER_STATE_KEYS.vaultFiles, rows);
 }
 
 function withFolderCounts(files: StoredFile[]): StorageFolder[] {
-  return mockFolders.map((folder) => {
+  return DEFAULT_FOLDERS.map((folder) => {
     const inFolder = files.filter((file) => file.folderId === folder.id);
     return {
       ...folder,
@@ -160,7 +188,7 @@ export const fileService = {
   async storageUsed(): Promise<{ usedBytes: number; totalBytes: number }> {
     const rows = isBackendLive ? await loadLive() : mockFileRows;
     const used = rows.reduce((sum, f) => sum + f.sizeBytes, 0);
-    if (isBackendLive) return { usedBytes: used, totalBytes: TOTAL_BYTES };
-    return mockDelay({ usedBytes: used, totalBytes: TOTAL_BYTES });
+    if (isBackendLive) return { usedBytes: used, totalBytes: DEFAULT_TOTAL_BYTES };
+    return mockDelay({ usedBytes: used, totalBytes: DEFAULT_TOTAL_BYTES });
   },
 };

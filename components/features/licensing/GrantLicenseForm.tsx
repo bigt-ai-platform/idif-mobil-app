@@ -26,11 +26,11 @@ export function GrantLicenseForm({
 }: GrantLicenseFormProps) {
   const [selectedPerson, setSelectedPerson] = useState<
     PersonSearchResult | undefined
-  >(PERSON_DIRECTORY.find((p) => p.did !== currentDid));
-  const [scope, setScope] = useState("EU manufacturing");
-  const [royaltyStr, setRoyaltyStr] = useState("4.5");
+  >(isBackendLive ? undefined : PERSON_DIRECTORY.find((p) => p.did !== currentDid));
+  const [scope, setScope] = useState("");
+  const [royaltyStr, setRoyaltyStr] = useState("");
   const [exclusive, setExclusive] = useState(false);
-  const [terms, setTerms] = useState("cid:mock-license-terms-agreement");
+  const [terms, setTerms] = useState("");
   const [manualDid, setManualDid] = useState("");
   const [pickerVisible, setPickerVisible] = useState(false);
 
@@ -117,7 +117,7 @@ export function GrantLicenseForm({
         <TextInput
           value={scope}
           onChangeText={setScope}
-          placeholder="e.g. EU manufacturing and commercialization"
+          placeholder="e.g. Territory, field of use, or channel"
           placeholderTextColor="#A39B8F"
           multiline
           style={{ minHeight: 44 }}

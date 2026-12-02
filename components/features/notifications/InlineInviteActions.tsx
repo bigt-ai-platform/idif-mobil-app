@@ -2,16 +2,27 @@ import React, { useState } from "react";
 import { View, Text, Pressable, ActivityIndicator } from "react-native";
 import { useToast } from "@/hooks/useToast";
 import { chainService } from "@/services/chainService";
+import { useAuthStore } from "@/store/authStore";
+import type { TeamRole } from "@/types/records";
 
 interface InlineInviteActionsProps {
   notificationId: string;
   groupId?: string;
+  role?: string;
   onHandled?: () => void;
 }
 
+function appRole(value: string | undefined): TeamRole {
+  const role = (value ?? "contributor").toLowerCase();
+  if (role === "owner") return "Owner";
+  if (role === "maintainer") return "Maintainer";
+  if (role === "viewer") return "Viewer";
+  return "Contributor";
+}
+
 export function InlineInviteActions({
-  notificationId,
   groupId,
+  role,
   onHandled,
 }: InlineInviteActionsProps) {
   const toast = useToast();
@@ -20,33 +31,50 @@ export function InlineInviteActions({
     null,
   );
 
-  async function handleAccept() {
+  async function respond(status: "accepted" | "declined") {
+    if (!groupId) {
+      toast.show(
+        "This invitation is missing its project id. Ask the owner to resend it.",
+        "error",
+      );
+      return;
+    }
     setLoading(true);
     try {
-      if (groupId) {
-        await chainService.anchor(
-          "group-join",
-          { groupId, inviteId: notificationId },
-          { to: groupId },
-        );
-      }
-      setDecision("accepted");
+      const activeDid = useAuthStore.getState().activeDid;
+      const result = await chainService.anchor(
+        "group-invite",
+        {
+          groupId,
+          inviteeDid: activeDid,
+          role: appRole(role),
+          status,
+        },
+        { from: activeDid, to: groupId },
+      );
+      setDecision(status);
       toast.show(
-        "Invitation accepted. Access granted to project workspace.",
-        "success",
+        status === "accepted"
+          ? result.status === "confirmed"
+            ? "Invitation accepted. Access granted to project workspace."
+            : "Invitation accepted; waiting for confirmation."
+          : "Invitation declined",
+        status === "accepted" ? "success" : "info",
       );
       onHandled?.();
     } catch (err: any) {
-      toast.show(err?.message || "Failed to accept invitation", "error");
+      toast.show(err?.message || "Failed to respond to invitation", "error");
     } finally {
       setLoading(false);
     }
   }
 
-  function handleDecline() {
-    setDecision("declined");
-    toast.show("Invitation declined", "info");
-    onHandled?.();
+  async function handleAccept() {
+    await respond("accepted");
+  }
+
+  async function handleDecline() {
+    await respond("declined");
   }
 
   if (decision === "accepted") {

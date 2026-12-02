@@ -25,7 +25,7 @@ export default function ProjectDetailLayout() {
 
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 120 }}
+        contentContainerStyle={{ paddingBottom: 170 }}
       >
         <View
           style={{ paddingHorizontal: spacing.margin, paddingTop: spacing.md }}

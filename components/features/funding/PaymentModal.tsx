@@ -50,8 +50,8 @@ export function PaymentModal({
   const live = isBackendLive;
 
   const handleVerify = async () => {
-    // In mock mode the simulator accepts the memo as its reference; in live
-    // mode only the wallet's real transaction id can prove the transfer.
+    // In mock mode the local simulator accepts the memo as its reference; in
+    // live mode only the wallet's real transaction id can prove the transfer.
     const id = transactionId.trim() || (live ? "" : memo);
     if (!id) {
       setErrorMsg(
@@ -185,7 +185,7 @@ export function PaymentModal({
                   )
                 : t(
                     "funding.txIdHintMock",
-                    "Leave empty to use the simulated reference, or paste any reference for the demo.",
+                    "Leave empty to use the local mock reference, or paste any reference for the mock flow.",
                   )}
             </Text>
           </View>
@@ -248,7 +248,7 @@ export function PaymentModal({
                     ? "Try again"
                     : live
                       ? t("funding.verifyTransfer", "Verify transfer")
-                      : t("funding.simulateWallet", "Simulate payment")}
+                      : t("funding.simulateWallet", "Open wallet to pay")}
                 </Text>
               </TouchableOpacity>
             </View>

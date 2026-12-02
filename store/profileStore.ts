@@ -1,12 +1,20 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  saveUserState,
+  USER_STATE_KEYS,
+} from '@/services/backend/userState';
 
 interface ProfileState {
   followingDids: string[];
   readNotificationIds: string[];
   dismissedNotificationIds: string[];
   recentSearches: string[];
+  /** Invite code from a /join link opened before sign-in. */
+  pendingInviteCode: string | null;
+  /** Campaign id from a /c link opened before sign-in. */
+  pendingCampaignId: string | null;
   follow: (did: string) => void;
   unfollow: (did: string) => void;
   isFollowing: (did: string) => boolean;
@@ -15,12 +23,14 @@ interface ProfileState {
   dismissNotification: (id: string) => void;
   addRecentSearch: (query: string) => void;
   clearRecentSearches: () => void;
+  setPendingInviteCode: (code: string | null) => void;
+  setPendingCampaignId: (id: string | null) => void;
 }
 
 export const useProfileStore = create<ProfileState>()(
   persist(
     (set, get) => ({
-      followingDids: ['did:idif:ben-iro', 'did:idif:priya-sharma'],
+      followingDids: [],
       readNotificationIds: [],
       dismissedNotificationIds: [],
       recentSearches: [
@@ -28,39 +38,56 @@ export const useProfileStore = create<ProfileState>()(
         'Campaigns ending soon',
         'Patents in water technology',
       ],
+      pendingInviteCode: null,
+      pendingCampaignId: null,
 
       follow: (did: string) =>
-        set((state) => ({
-          followingDids: state.followingDids.includes(did)
+        set((state) => {
+          const followingDids = state.followingDids.includes(did)
             ? state.followingDids
-            : [...state.followingDids, did],
-        })),
+            : [...state.followingDids, did];
+          void saveUserState(USER_STATE_KEYS.follows, followingDids);
+          return { followingDids };
+        }),
 
       unfollow: (did: string) =>
-        set((state) => ({
-          followingDids: state.followingDids.filter((d) => d !== did),
-        })),
+        set((state) => {
+          const followingDids = state.followingDids.filter((d) => d !== did);
+          void saveUserState(USER_STATE_KEYS.follows, followingDids);
+          return { followingDids };
+        }),
 
       isFollowing: (did: string) => get().followingDids.includes(did),
 
       markNotificationRead: (id: string) =>
-        set((state) => ({
-          readNotificationIds: state.readNotificationIds.includes(id)
+        set((state) => {
+          const readNotificationIds = state.readNotificationIds.includes(id)
             ? state.readNotificationIds
-            : [...state.readNotificationIds, id],
-        })),
+            : [...state.readNotificationIds, id];
+          void saveUserState(USER_STATE_KEYS.readNotifications, readNotificationIds);
+          return { readNotificationIds };
+        }),
 
       markAllNotificationsRead: (ids: string[]) =>
-        set((state) => ({
-          readNotificationIds: Array.from(new Set([...state.readNotificationIds, ...ids])),
-        })),
+        set((state) => {
+          const readNotificationIds = Array.from(
+            new Set([...state.readNotificationIds, ...ids]),
+          );
+          void saveUserState(USER_STATE_KEYS.readNotifications, readNotificationIds);
+          return { readNotificationIds };
+        }),
 
       dismissNotification: (id: string) =>
-        set((state) => ({
-          dismissedNotificationIds: state.dismissedNotificationIds.includes(id)
+        set((state) => {
+          const dismissedNotificationIds = state.dismissedNotificationIds.includes(id)
             ? state.dismissedNotificationIds
-            : [...state.dismissedNotificationIds, id],
-        })),
+            : [...state.dismissedNotificationIds, id];
+          void saveUserState(
+            USER_STATE_KEYS.dismissedNotifications,
+            dismissedNotificationIds,
+          );
+          return { dismissedNotificationIds };
+        }),
 
       addRecentSearch: (query: string) => {
         const trimmed = query.trim();
@@ -72,6 +99,8 @@ export const useProfileStore = create<ProfileState>()(
       },
 
       clearRecentSearches: () => set({ recentSearches: [] }),
+      setPendingInviteCode: (pendingInviteCode) => set({ pendingInviteCode }),
+      setPendingCampaignId: (pendingCampaignId) => set({ pendingCampaignId }),
     }),
     {
       name: 'idif-profile-store',

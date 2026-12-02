@@ -58,8 +58,9 @@ attestations become `social.anchor` commitment envelopes, and anonymous
 pledges are skipped. Submission is not finality: a second pass polls
 `getTransactionStatus` and only sets `chain_confirmed_at` on `CONFIRMED`.
 
-Only confirmed (authorized/projected) records are published; with auto-confirm
-off they remain `awaitingConfirmation` until the trusted confirmer runs.
+Only confirmed (authorized/projected) records are published. With auto-confirm
+off, `IDIF_CONFIRM_SERVICE=1` re-validates the stored author signature and
+projects the record; invalid rows stay `awaitingConfirmation` with an error.
 `GET /chain/status` returns `pending`, `awaitingConfirmation`, `submitted`,
 `confirmed`, `skipped`, `errors` and the last error. Run one relay process per
 funding key: concurrent relays can select the same UTXO.
@@ -191,9 +192,31 @@ projection → dashboard, projects list, and certificate reflect the backend.
 
 ## Security / finality notes
 
-- IDIF `/events` accepts a signed record but reports it **pending** until a
-  trusted relay calls `POST /events/:txid/confirm` with `IDIF_CONFIRM_TOKEN`.
-  `IDIF_AUTO_CONFIRM=1` is a local-dev shortcut only.
+- IDIF `/events` accepts a signed record but reports it **pending** until the
+  confirmation service (`IDIF_CONFIRM_SERVICE=1`) re-validates the stored author
+  signature **and** (`IDIF_CONFIRM_REQUIRE_CHAIN=1`) the relay transaction has
+  reached CONFIRMED on L1-SOCIAL. Only records the anchor policy deliberately
+  keeps off-chain (anonymous pledges) skip the finality wait. A trusted relay
+  can still call `POST /events/:txid/confirm` with `IDIF_CONFIRM_TOKEN`.
+  `IDIF_AUTO_CONFIRM=1` is a local-dev shortcut only and production startup
+  refuses it. A record whose signature/shape can never validate is marked
+  `rejected`; transient failures back off so they cannot starve newer records.
+- A settlement worker asks `IDIF_PAYMENT_VERIFIER_URL` to confirm the actual
+  transfer before it settles a confirmed pledge or payout. Without a verifier
+  nothing settles automatically; the trusted operator endpoints remain. The
+  worker never treats the pledge/payout row's own `tx_ref`, amount or payee as
+  proof that money moved.
+- In-app content reports go to `POST /reports`; operators list them at
+  `GET /reports` with `x-idif-confirm-token`.
+- `POST /account/delete` removes the caller's serving projections (projects,
+  IP, licenses, transfers, worklogs, applications, subscriptions, KYC, push
+  tokens, owned campaigns/pledges/equity rows, membership roles and IP
+  co-authorship), deletes the DID's authored `idif_records` rows, redacts the
+  DID from other records, and persists a `DEL-…` reference in
+  `account_deletions` keyed only by the DID hash.
+- `GET/PUT /user-state/:key` stores the small preference blobs that must survive
+  a reinstall (follows, blocks, notification read state, file-vault index).
+  `GET /account/export` returns the server-side slice of the GDPR export.
 - IP registration, licensing and transfer enforce the current owner.
 - Paid subscriptions are activated only when the backend has a matching
   `payment_verifications` receipt (`POST /billing/verify`). Without a configured
@@ -272,6 +295,8 @@ projection → dashboard, projects list, and certificate reflect the backend.
   `/chain/status`.
 - **Trusted payments:** `/billing/receipt` accepts verifier-checked plan
   receipts; `/pledges/:campaignId/settle` accepts verified pledge transfers.
+  Automatic pledge/payout settlement additionally calls the configured
+  `IDIF_PAYMENT_VERIFIER_URL`; stored record values alone never settle anything.
   Clients can no longer self-declare a pledge settled, and campaign `raised`
   counts only settled pledges (`pendingRaised` is separate).
 - **Equity token minting is wired on L1 order:** the campaign is created first,
@@ -293,10 +318,12 @@ projection → dashboard, projects list, and certificate reflect the backend.
   the current balance. Campaign funding stays closed until the confirmed
   creation block, profile and approval status agree. Enable with
   `EXPO_PUBLIC_EQUITY_CAMPAIGNS=1` and `IDIF_EQUITY_MINTING=1`.
-- **Still unimplemented:** encrypted Space items / ACLs, encrypted DM/MLS chat,
-  and Play Billing. Group project chat and native push token
-  registration/sending are wired. A real KYC vendor and payment verifier still
-  need contracts and credentials.
+- **Still unimplemented / external:** encrypted Space items / ACLs, encrypted
+  DM/MLS chat, Play Billing, and the production contracts/credentials for a
+  KYC vendor and payment verifier. The KYC provider adapter and the payment
+  verifier callback are implemented; the release decision is whether to ship
+  identity verification and paid plans enabled or keep them off until those
+  vendors are signed.
 - The in-app key is Ed25519. `idif-backend` verifies Ed25519 `did:key`
   signatures; ML-DSA-87 PQ wallets (`did:key` PQ) remain the production wallet
   format in `../dai` and are not accepted by the IDIF record validator yet.
@@ -346,7 +373,7 @@ cd ../dai
 npx tsx scripts/docs-pdf.mts --md ../idif-mobile-app/IDIF_DEMO.md \
   --out /tmp/idif.pdf --lang en --mobile
 # upload with mc to the public bucket, keeping it cache-revalidating:
-#   up/apps/idif/docs/demo/idif.pdf  (Cache-Control: no-cache)
+#   up/apps/idif/docs/guide/idif.pdf  (Cache-Control: no-cache)
 ```
 
 `--mobile` renders a 100 × 177.8 mm page (9:16), stacks screenshots at full

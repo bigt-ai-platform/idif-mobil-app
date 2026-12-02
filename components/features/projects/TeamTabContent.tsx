@@ -18,6 +18,7 @@ import { chainService } from "@/services/chainService";
 import { isBackendLive } from "@/services/backend/config";
 import { chainTransactionStatus } from "@/services/backend/api";
 import { SuggestedPeopleSection } from "@/components/features/matching/SuggestedPeopleSection";
+import { AI_ASSIST_ENABLED } from "@/constants/config";
 
 interface TeamTabContentProps {
   projectId?: string;
@@ -32,117 +33,10 @@ interface MemberItem {
   joinedDate: string;
 }
 
-const KNOWN_PROFILES: Record<
-  string,
-  { name: string; handle: string; defaultRole: string; joined: string }
-> = {
-  "did:idif:ada-okoye": {
-    name: "Ada Okoye",
-    handle: "@ada",
-    defaultRole: "Owner",
-    joined: "Oct 2026",
-  },
-  "did:idif:ada-okoye-lead": {
-    name: "Ada Okoye",
-    handle: "@ada",
-    defaultRole: "Owner",
-    joined: "Oct 2026",
-  },
-  "did:idif:elena-vance": {
-    name: "Elena Vance",
-    handle: "@elena",
-    defaultRole: "Maintainer",
-    joined: "Nov 2026",
-  },
-  "did:idif:elena-vance-crypto": {
-    name: "Elena Vance",
-    handle: "@elena",
-    defaultRole: "Maintainer",
-    joined: "Nov 2026",
-  },
-  "did:idif:marcus-thorne": {
-    name: "Marcus Thorne",
-    handle: "@marcus",
-    defaultRole: "Contributor",
-    joined: "Dec 2026",
-  },
-  "did:idif:marcus-thorne-mesh": {
-    name: "Marcus Thorne",
-    handle: "@marcus",
-    defaultRole: "Contributor",
-    joined: "Dec 2026",
-  },
-  "did:idif:talia-osei": {
-    name: "Talia Osei",
-    handle: "@talia",
-    defaultRole: "Contributor",
-    joined: "Jan 2026",
-  },
-  "did:idif:talia-osei-invest": {
-    name: "Talia Osei",
-    handle: "@talia",
-    defaultRole: "Contributor",
-    joined: "Jan 2026",
-  },
-  "did:idif:ben-iro": {
-    name: "Ben Iro",
-    handle: "@ben",
-    defaultRole: "Contributor",
-    joined: "Jan 2026",
-  },
-  "did:idif:neelesh-chaudhary": {
-    name: "Neelesh Chaudhary",
-    handle: "@neelesh",
-    defaultRole: "Contributor",
-    joined: "Feb 2026",
-  },
-  "did:idif:priya-sharma": {
-    name: "Priya Sharma",
-    handle: "@priya",
-    defaultRole: "Maintainer",
-    joined: "Feb 2026",
-  },
-};
-
-const DEFAULT_MEMBERS: MemberItem[] = [
-  {
-    did: "did:idif:ada-okoye-lead",
-    name: "Ada Okoye",
-    handle: "@ada",
-    role: "Owner",
-    hours: 48.0,
-    joinedDate: "Joined Oct 2026",
-  },
-  {
-    did: "did:idif:elena-vance-crypto",
-    name: "Elena Vance",
-    handle: "@elena",
-    role: "Maintainer",
-    hours: 38.5,
-    joinedDate: "Joined Nov 2026",
-  },
-  {
-    did: "did:idif:marcus-thorne-mesh",
-    name: "Marcus Thorne",
-    handle: "@marcus",
-    role: "Contributor",
-    hours: 32.0,
-    joinedDate: "Joined Dec 2026",
-  },
-  {
-    did: "did:idif:talia-osei-invest",
-    name: "Talia Osei",
-    handle: "@talia",
-    role: "Contributor",
-    hours: 23.5,
-    joinedDate: "Joined Jan 2026",
-  },
-];
-
 type RosterFilter = "all" | "leads" | "contributors";
 
 export function TeamTabContent({
-  projectId = "project-aqualoop",
+  projectId = "",
 }: TeamTabContentProps): React.JSX.Element {
   const router = useRouter();
   const { t } = useT();
@@ -170,31 +64,27 @@ export function TeamTabContent({
   // Consolidated member roster
   const membersList: MemberItem[] = useMemo(() => {
     if (ledgerMembers.length === 0) {
-      return isBackendLive ? [] : DEFAULT_MEMBERS;
+      return [];
     }
 
     return ledgerMembers.map((m, idx) => {
-      const profile = KNOWN_PROFILES[m.did];
       const memberLogs = worklogs.filter((w) => w.from === m.did);
       const hours = memberLogs.reduce(
         (acc, curr) => acc + (curr.payload.hours || 0),
         0,
       );
 
-      const name = profile?.name ?? `Member ${m.did.slice(-4)}`;
-      const handle = profile?.handle ?? `@${m.did.slice(-4)}`;
-      const role =
-        m.role || profile?.defaultRole || (idx === 0 ? "Owner" : "Contributor");
-      const joinedDate = profile?.joined
-        ? `Joined ${profile.joined}`
-        : "Active member";
+      const name = `Member ${m.did.slice(-4)}`;
+      const handle = `@${m.did.slice(-4)}`;
+      const role = m.role || (idx === 0 ? "Owner" : "Contributor");
+      const joinedDate = "Active member";
 
       return {
         did: m.did,
         name,
         handle,
         role,
-        hours: hours > 0 ? hours : 30 + idx * 5.5,
+        hours,
         joinedDate,
       };
     });
@@ -215,16 +105,15 @@ export function TeamTabContent({
     return membersList;
   }, [membersList, filter]);
 
-  const totalHours = useMemo(() => {
-    const sum = membersList.reduce((acc, curr) => acc + curr.hours, 0);
-    return sum > 0 ? sum : 142.0;
-  }, [membersList]);
+  const totalHours = useMemo(
+    () => membersList.reduce((acc, curr) => acc + curr.hours, 0),
+    [membersList],
+  );
 
   const isLead = useMemo(() => {
     if (project?.ownerDid === activeDid) return true;
     const me = membersList.find((m) => m.did === activeDid);
-    if (me?.role === "Owner" || me?.role === "Maintainer") return true;
-    return !isBackendLive && activeDid === "did:idif:ada-okoye";
+    return me?.role === "Owner" || me?.role === "Maintainer";
   }, [membersList, activeDid, project?.ownerDid]);
 
   const applications = state.applications.filter(
@@ -268,6 +157,9 @@ export function TeamTabContent({
   const payouts = state.payouts.filter(
     (payout) => payout.payload.projectId === (groupId || projectId),
   );
+  const pendingPayout = payouts
+    .filter((payout) => !payout.payload.settlementVerified)
+    .reduce((sum, payout) => sum + (payout.payload.amount || 0), 0);
 
   async function checkPayout(txRef?: string) {
     if (!isBackendLive) {
@@ -305,35 +197,38 @@ export function TeamTabContent({
       }}
     >
       {/* Header with Title & Invite CTA */}
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
-        }}
-      >
-        <View style={{ gap: 2 }}>
-          <Text
-            style={{
-              fontFamily: "PlusJakartaSans_700Bold",
-              fontSize: 20,
-              color: "#E9E1D8",
-            }}
-          >
-            Team & Governance
-          </Text>
+      <View style={{ gap: 8 }}>
+        <Text
+          style={{
+            fontFamily: "PlusJakartaSans_700Bold",
+            fontSize: 20,
+            color: "#E9E1D8",
+          }}
+        >
+          Team & Governance
+        </Text>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 8,
+          }}
+        >
           <Text
             style={{
               fontFamily: "Inter_400Regular",
               fontSize: 13,
               color: "#9D8F7A",
+              flexShrink: 1,
             }}
           >
-            {membersList.length} active collaborators on this project
+            {membersList.length} active collaborator
+            {membersList.length === 1 ? "" : "s"} on this project
           </Text>
-        </View>
 
-        <TouchableOpacity
+          <TouchableOpacity
           onPress={() =>
             router.push({
               pathname: "/invite",
@@ -364,7 +259,8 @@ export function TeamTabContent({
           >
             {t("collaboration.invite", "Invite Member")}
           </Text>
-        </TouchableOpacity>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {/* Pending applications (owner/maintainer only) */}
@@ -588,7 +484,7 @@ export function TeamTabContent({
                 color: "#E9E1D8",
               }}
             >
-              Sprint Cycle 14
+              Project work
             </Text>
             <Text
               style={{
@@ -597,28 +493,7 @@ export function TeamTabContent({
                 color: "#9D8F7A",
               }}
             >
-              Multi-signature settlement escrow
-            </Text>
-          </View>
-
-          <View
-            style={{
-              backgroundColor: "rgba(255,187,57,0.12)",
-              borderWidth: 1,
-              borderColor: "rgba(255,187,57,0.25)",
-              paddingHorizontal: 9,
-              paddingVertical: 4,
-              borderRadius: 8,
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: "Inter_600SemiBold",
-                fontSize: 11,
-                color: "#FFBB39",
-              }}
-            >
-              3 days left
+              Recorded hours and pending settlements
             </Text>
           </View>
         </View>
@@ -637,6 +512,7 @@ export function TeamTabContent({
         >
           <View style={{ flex: 1, alignItems: "center", gap: 2 }}>
             <Text
+              numberOfLines={1}
               style={{
                 fontFamily: "Inter_400Regular",
                 fontSize: 11,
@@ -646,13 +522,16 @@ export function TeamTabContent({
               Roster
             </Text>
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
               style={{
                 fontFamily: "PlusJakartaSans_700Bold",
                 fontSize: 15,
                 color: "#E9E1D8",
               }}
             >
-              {membersList.length} Active
+              {membersList.length} Member
+              {membersList.length === 1 ? "" : "s"}
             </Text>
             <Text
               style={{
@@ -661,7 +540,7 @@ export function TeamTabContent({
                 color: "#61DE97",
               }}
             >
-              100% capacity
+              From ledger roles
             </Text>
           </View>
 
@@ -669,6 +548,7 @@ export function TeamTabContent({
 
           <View style={{ flex: 1, alignItems: "center", gap: 2 }}>
             <Text
+              numberOfLines={1}
               style={{
                 fontFamily: "Inter_400Regular",
                 fontSize: 11,
@@ -678,6 +558,8 @@ export function TeamTabContent({
               Contributed
             </Text>
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
               style={{
                 fontFamily: "PlusJakartaSans_700Bold",
                 fontSize: 15,
@@ -693,7 +575,7 @@ export function TeamTabContent({
                 color: "#D5C4AE",
               }}
             >
-              ~{(totalHours / membersList.length).toFixed(1)} h/person
+              ~{membersList.length ? (totalHours / membersList.length).toFixed(1) : "0.0"} h/person
             </Text>
           </View>
 
@@ -701,22 +583,26 @@ export function TeamTabContent({
 
           <View style={{ flex: 1, alignItems: "center", gap: 2 }}>
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
               style={{
                 fontFamily: "Inter_400Regular",
                 fontSize: 11,
                 color: "#9D8F7A",
               }}
             >
-              Escrow Due
+              Payouts
             </Text>
             <Text
+              numberOfLines={1}
+              adjustsFontSizeToFit
               style={{
                 fontFamily: "PlusJakartaSans_700Bold",
                 fontSize: 15,
                 color: "#FFBB39",
               }}
             >
-              4,730 IDIF
+              {pendingPayout.toLocaleString()} BIG
             </Text>
             <Text
               style={{
@@ -725,61 +611,15 @@ export function TeamTabContent({
                 color: "#9D8F7A",
               }}
             >
-              $14,200 USD
+              Recorded by the owner
             </Text>
           </View>
         </View>
 
-        {/* Cycle Progress Bar */}
-        <View style={{ gap: 6 }}>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: "Inter_400Regular",
-                fontSize: 11,
-                color: "#9D8F7A",
-              }}
-            >
-              Cycle Completion
-            </Text>
-            <Text
-              style={{
-                fontFamily: "Inter_600SemiBold",
-                fontSize: 11,
-                color: "#D5C4AE",
-              }}
-            >
-              Day 11 of 14 (78%)
-            </Text>
-          </View>
-          <View
-            style={{
-              height: 6,
-              backgroundColor: "#28221A",
-              borderRadius: 3,
-              overflow: "hidden",
-            }}
-          >
-            <View
-              style={{
-                width: "78%",
-                height: "100%",
-                backgroundColor: "#FFBB39",
-                borderRadius: 3,
-              }}
-            />
-          </View>
-        </View>
       </View>
 
       {/* Suggested People for Owners and Maintainers */}
-      {isLead && <SuggestedPeopleSection projectId={projectId} />}
+      {AI_ASSIST_ENABLED && isLead ? <SuggestedPeopleSection projectId={projectId} /> : null}
 
       {/* Quick Action Navigation Cards */}
       <View style={{ gap: 10 }}>
@@ -819,7 +659,7 @@ export function TeamTabContent({
                 color: "#9D8F7A",
               }}
             >
-              Encrypted drafts, design assets, and shared project repository
+              Shared drafts, design assets, and project repository
             </Text>
           </View>
           <View
@@ -883,7 +723,7 @@ export function TeamTabContent({
                 color: "#9D8F7A",
               }}
             >
-              Review logged work hours and disburse escrow settlements
+              Review logged work hours and record payouts
             </Text>
           </View>
           <View

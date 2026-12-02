@@ -1,4 +1,22 @@
 {
+  "join": {
+    "signedOutTitle": "Entre para aceitar este convite",
+    "signedOutBody": "Este convite está vinculado à sua chave de carteira IDIF. Entre e abra o link novamente para participar do projeto.",
+    "signIn": "Entrar",
+    "missingCode": "Este link de convite não tem código.",
+    "loading": "Carregando convite…",
+    "notFoundTitle": "Convite não encontrado",
+    "notFoundBody": "Este convite pode já ter sido usado ou foi enviado para outra chave de carteira.",
+    "openProjects": "Abrir projetos",
+    "acceptTitle": "Você foi convidado",
+    "acceptBody": "Aceite este convite para entrar no espaço de trabalho do projeto."
+  },
+  "push": {
+    "title": "Notificações",
+    "body": "O IDIF envia alertas quando um registro é confirmado, uma campanha é financiada ou um colaborador convida você. Você pode alterar isso depois nas configurações.",
+    "notNow": "Agora não",
+    "enable": "Ativar"
+  },
   "auth": {
     "signIn": "Entrar",
     "register": "Criar conta",
@@ -85,7 +103,10 @@
     "rejected": "Rejeitado",
     "versions": "Versões",
     "timestamp": "Carimbo de data/hora",
-    "certificate": "Certificado"
+    "certificate": "Certificado",
+    "title": "Prova e certificado",
+    "shareTitle": "IDIF",
+    "shareMessage": "Verificar esta prova IDIF: {{url}}"
   },
   "common": {
     "language": "Idioma",
@@ -164,7 +185,7 @@
     "pendingAlert": "Seu aporte de {{amount}} está aguardando liquidação. Os totais serão atualizados após a verificação.",
     "fundsReceived": "Fundos recebidos",
     "fundsReceivedDesc": "Os aportes são liquidados ponto a ponto na sua carteira. Não é preciso sacar.",
-    "simulateWallet": "Simular pagamento na carteira",
+    "simulateWallet": "Abrir carteira para pagar",
     "stepAwaiting": "Aguardando transferência...",
     "stepVerifying": "Verificando liquidação...",
     "stepConfirmed": "Confirmado na rede!",
@@ -206,7 +227,14 @@
       "pending": "Pendente",
       "verified": "Verificado",
       "failed": "Falhou"
-    }
+    },
+    "settlementConfirmed": "Transferência verificada e compromisso ancorado no livro-razão.",
+    "stepPendingIndexer": "Transferência confirmada — aguardando reconciliação do indexador",
+    "txIdHintLive": "Cole o ID da transação retornado pela sua carteira. Ele é verificado na cadeia antes de registrar o compromisso.",
+    "txIdHintMock": "Deixe vazio para usar a referência simulada local ou cole qualquer referência para o fluxo simulado.",
+    "txIdLabel": "ID da transação",
+    "txIdRequired": "Informe o ID da transação retornado pela sua carteira após a transferência.",
+    "verifyTransfer": "Verificar transferência"
   },
   "feed": {
     "forYou": "Para você",
@@ -307,7 +335,7 @@
     "dueInDays": "Vence em {{days}}d",
     "requestQR": "QR da solicitação de pagamento",
     "walletOpened": "Carteira externa aberta para pagamento.",
-    "paymentSent": "Pagamento simulado enviado",
+    "paymentSent": "Pagamento enviado pela carteira",
     "cancelConfirmTitle": "Cancelar solicitação de pagamento?",
     "cancelConfirmMsg": "Isso marcará a solicitação como cancelada.",
     "confirmCancel": "Sim, cancelar",
@@ -318,7 +346,7 @@
     "entitlementsGained": "Benefícios liberados",
     "storage": "armazenamento em nuvem criptografado",
     "campaignAccess": "Acesso à criação e ao financiamento de campanhas",
-    "premiumMatching": "Conexões premium com IA e investidores",
+    "premiumMatching": "Conexões premium com investidores",
     "continueToPayment": "Continuar para o pagamento",
     "paymentDetails": "Repasse da liquidação",
     "recipientAddress": "Endereço da plataforma",
@@ -326,7 +354,7 @@
     "requiredMemo": "Memorando obrigatório",
     "openInWallet": "Abrir na carteira externa",
     "txRefLabel": "Referência da transação",
-    "txRefHint": "Insira a referência retornada pela sua carteira ou use o repasse simulado acima.",
+    "txRefHint": "Cole a referência da transação retornada pela carteira após a transferência.",
     "verifyAndAnchor": "Verificar e ativar",
     "subscribeSuccess": "Assinatura ativada!",
     "subscribeFailed": "Pagamento incompleto",
@@ -351,7 +379,9 @@
     "recipientRequired": "Insira um DID de destinatário.",
     "invalidAmount": "Insira um valor válido.",
     "requestCreatedTitle": "Solicitação criada",
-    "requestCreatedMsg": "Sua solicitação de pagamento foi assinada e ancorada."
+    "requestCreatedMsg": "Sua solicitação de pagamento foi assinada e ancorada.",
+    "noWalletTitle": "Nenhuma carteira compatível instalada",
+    "noWalletMsg": "Instale um aplicativo de carteira compatível ou copie os dados de pagamento e faça a transferência manualmente."
   },
   "identity": {
     "title": "Verificação de identidade",
@@ -379,25 +409,28 @@
     "fact2Desc": "Apenas uma assinatura criptográfica impossível de falsificar é ancorada ao seu DID.",
     "fact3Title": "Conformidade regulatória",
     "fact3Desc": "Comprova conformidade com as regulamentações financeiras sem expor sua identidade privada.",
-    "privacyTitle": "Privacidade de conhecimento zero",
-    "privacyNote": "O IDIF utiliza provas de identidade de conhecimento zero. Seu passaporte, documento nacional e dados biométricos nunca passam pelos nossos servidores ou pelo livro-razão distribuído. Apenas a validade e o nível de qualificação são certificados.",
-    "providerTitle": "Provedor de identidade simulado",
-    "providerSubtitle": "Escolha um resultado de verificação para simular a verificação de identidade e o atestado do emissor.",
-    "anchoringAttestation": "Gerando prova ZK e ancorando atestado...",
-    "approveBasic": "Aprovar verificação básica",
-    "basicScope": "Verificação de documento e prova de vida aprovada",
-    "approveAccredited": "Aprovar investidor qualificado",
-    "accreditedScope": "Qualificação de renda/patrimônio verificada",
-    "simulateReject": "Simular rejeição",
+    "privacyTitle": "Atestações sem dados pessoais",
+    "privacyNote": "A IDIF registra apenas uma atestação sem dados pessoais: validade, nível, emissor, expiração e um hash. Esta versão não captura nem armazena seu passaporte, documento nacional ou dados biométricos; um provedor de KYC externo trataria esses dados separadamente.",
+    "providerTitle": "Verifique sua identidade",
+    "providerSubtitle": "Continue com nosso provedor de identidade para confirmar sua identidade e emitir uma atestação.",
+    "anchoringAttestation": "Ancorando atestado...",
+    "approveBasic": "Continuar com a verificação básica",
+    "basicScope": "Verificação de documento oficial e prova de vida",
+    "approveAccredited": "Continuar com a verificação de investidor qualificado",
+    "accreditedScope": "Qualificação de renda ou patrimônio",
+    "simulateReject": "Testar rejeição",
     "rejectScope": "Documento ilegível ou inválido",
     "verifiedTitle": "Identidade verificada!",
     "verifiedMsg": "Seu DID agora está verificado na rede.",
     "rejectedTitle": "Verificação rejeitada",
-    "rejectedMsg": "Erro simulado do provedor: documento expirado ou ID de país não reconhecido.",
+    "rejectedMsg": "O provedor de identidade rejeitou esta verificação.",
     "kycRequiredTitle": "Verificação de identidade necessária",
     "accreditedRequiredDesc": "A verificação de investidor qualificado é necessária para participar do financiamento coletivo de participação.",
     "basicRequiredDesc": "A verificação de identidade é necessária para criar campanhas e receber pagamentos.",
-    "verifyNow": "Verificar identidade"
+    "verifyNow": "Verificar identidade",
+    "notVerifiedTitle": "Verificação incompleta",
+    "pendingMsg": "O provedor de identidade ainda não aprovou esta verificação.",
+    "providerUnavailable": "A verificação de identidade está temporariamente indisponível. Tente novamente mais tarde."
   },
   "settings": {
     "title": "Configurações",
@@ -455,7 +488,17 @@
     "testnet": "Testnet",
     "paymentRail": "Trilho de pagamento padrão",
     "paymentRailDesc": "Chain de correspondência de ordens L1 · sem taxas",
-    "l1OrderChain": "Chain de ordens L1"
+    "l1OrderChain": "Chain de ordens L1",
+    "demoDataDesc": "Carrega projetos, campanhas e registros de exemplo. A sincronização com o backend fica pausada enquanto estiver ativa.",
+    "demoDataOff": "Dados de demonstração apagados. Recarregando dados do backend.",
+    "demoDataOn": "Dados de demonstração carregados. A sincronização com o backend fica pausada até você desativar.",
+    "demoDataSection": "Dados de demonstração",
+    "demoDataToggle": "Usar dados de demonstração locais",
+    "manageWalletKeys": "Gerenciar chaves da carteira",
+    "manageWalletKeysDesc": "Criar, importar, exportar ou carregar um arquivo de carteira completo",
+    "walletSection": "Carteira e chaves",
+    "walletSecurity": "Segurança da carteira",
+    "walletSecurityDesc": "As chaves ficam neste dispositivo e são desbloqueadas pela credencial do sistema"
   },
   "help": {
     "title": "Ajuda e suporte",
@@ -471,18 +514,17 @@
     "faq3Q": "As assinaturas são renovadas automaticamente?",
     "faq3A": "Não. O IDIF valoriza a transparência e a soberania do usuário. As assinaturas exigem confirmação explícita a cada período, liquidadas diretamente com transferências de tokens.",
     "faq4Q": "Como funciona o financiamento por marcos?",
-    "faq4A": "Os fundos da campanha ficam em garantia e são liberados progressivamente à medida que os criadores enviam registros de prova de marcos verificados pelos apoiadores.",
+    "faq4A": "Os fundos da campanha vão diretamente dos apoiadores aos criadores. Os comprovantes de marcos são ancorados no livro-razão, mas a IDIF não mantém os fundos em custódia.",
     "faq5Q": "Onde ficam meus dados privados?",
-    "faq5A": "Dados pessoais nunca ficam na rede. Apenas impressões digitais criptográficas (CIDs e hashes de conhecimento zero) são ancoradas para garantir privacidade verificável.",
+    "faq5A": "Dados pessoais nunca são mantidos on-chain. Apenas impressões criptográficas (CIDs e digests SHA-256) são ancoradas; isso prova integridade, não confidencialidade.",
     "feedbackTitle": "Enviar feedback",
     "suggestion": "Sugestão",
     "bug": "Relatar bug",
     "question": "Pergunta",
     "feedbackPlaceholder": "Compartilhe suas opiniões, sugestões ou problemas...",
     "submitFeedback": "Enviar mensagem",
-    "feedbackSentTitle": "Feedback recebido",
-    "feedbackSentMsg": "Obrigado por nos ajudar a melhorar a plataforma IDIF!",
-    "reportProblem": "Relatar um problema"
+    "reportProblem": "Relatar um problema",
+    "feedbackFailed": "Não foi possível abrir seu aplicativo de e-mail. Escreva para {{email}}."
   },
   "matching": {
     "recommendedForYou": "Recomendado para você",
@@ -682,7 +724,9 @@
     "exportSuccess": "Exportação pronta: {{file}}",
     "exportCancelled": "Exportação cancelada",
     "exportFailed": "Não foi possível criar a exportação. Tente novamente.",
-    "blockedByReason": "Bloqueado: {{reason}}"
+    "blockedByReason": "Bloqueado: {{reason}}",
+    "verification": "Verificações dos dados da conta",
+    "verificationUnavailable": "Não foi possível verificar seus dados ao vivo. Tente novamente antes de excluir."
   },
   "update": {
     "requiredTitle": "Atualização obrigatória",
@@ -752,7 +796,10 @@
     "expired": "Expirado",
     "newCount": "{{count}} novos",
     "member": "Membro",
-    "idifMember": "Membro IDIF"
+    "idifMember": "Membro IDIF",
+    "editProfile": "Editar perfil",
+    "editProfileHint": "Nome, função, habilidades",
+    "viewWallet": "Ver"
   },
   "demo": {
     "banner": "Versão de demonstração. Nada é registrado em uma blockchain real."
@@ -777,5 +824,64 @@
     "unavailable": "Verificação indisponível.",
     "failed": "Falha na atualização",
     "failedDetail": "Não foi possível instalar a atualização."
+  },
+  "guide": {
+    "title": "Guia do usuário IDIF",
+    "shortcut": "2 tutoriais · 11 etapas",
+    "heading": "Dois tutoriais — carteira e financiamento",
+    "intro": "Comece pelo arquivo de carteira completo (chaves pós-quânticas + Ethereum) para revisar as taxas e pagar com BIG ou Ethereum, depois siga o caminho da ideia à licença financiada. Cada etapa ancora um registro social.* assinado e lê a projeção reconstruível. Use um backend live e sua própria carteira com saldo; uma instalação contém uma identidade de login e um arquivo de carteira.",
+    "liveOnly": "O backend live está desativado. Compile/execute com EXPO_PUBLIC_BACKEND_MODE=live e as URLs dos serviços dai — este guia não funciona com dados simulados.",
+    "walletSection": "Guia da carteira — arquivo e pagamentos USDT",
+    "aquaSection": "Da ideia à licença financiada",
+    "feeTitle": "Modelo de taxas (do aplicativo de carteira)",
+    "feeBody": "A cadeia L1 order-match (ordermatch) da Bigt-Ai é a via de pagamento padrão do IDIF e é isenta de taxas. Liquidação L0 explícita: 0,001 BIG por gasto, sempre em BIG — enviar outro token exige uma transação de taxa BIG separada. EVM: gas × maxFee, pago em ETH; uma transferência ERC-20 ainda precisa de ETH para o gas. Débito total em ETH nativo = valor + taxa máxima.",
+    "pdf": "Guia do usuário (PDF)",
+    "download": "Baixar",
+    "pdfAccessibility": "Baixar o guia do usuário em PDF",
+    "open": "Abrir",
+    "step1": {
+      "title": "Registrar a ideia",
+      "body": "Publicar → patente, licença, jurisdições. Ancora social.ip-register e aparece em Perfil → Minha propriedade intelectual."
+    },
+    "step2": {
+      "title": "Provar prioridade",
+      "body": "Abra o certificado de reivindicação: hash do documento, signatário e âncora on-chain (bloco, comprimento da cadeia, confirmação)."
+    },
+    "step3": {
+      "title": "Espaço de trabalho privado",
+      "body": "O espaço permanece privado e uma ACL admite o colaborador. Apenas o envelope criptografado é ancorado."
+    },
+    "step4": {
+      "title": "Construir juntos",
+      "body": "Crie o projeto protótipo; colaboradores registram horas (social.worklog) e o proprietário registra um pagamento verificado (social.payout)."
+    },
+    "step5": {
+      "title": "Financiar o piloto",
+      "body": "Crie a campanha com meta e marcos; um apoiador contribui e a transferência é verificada antes de contar."
+    },
+    "step6": {
+      "title": "Licenciar e vender direitos",
+      "body": "Perfil → Minha propriedade intelectual → Conceder licença (social.ip-license); a transferência (social.ip-transfer) muda a titularidade."
+    },
+    "step7": {
+      "title": "Assinatura e KYC",
+      "body": "Ative um plano em Assinatura e cobrança e conclua a verificação de identidade; apenas uma atestação sem dados pessoais chega à cadeia."
+    },
+    "wallet1": {
+      "title": "Criar o arquivo de carteira completo",
+      "body": "Perfil → Carteira → Gerenciar chaves → Criar carteira. As novas carteiras têm chave dupla: uma chave pós-quântica Bigtangle e uma chave Ethereum (EC). Exporte o arquivo JSON — é o único backup. Defina uma senha de carteira (obrigatória na web); no celular, o PIN, a impressão digital ou o rosto do sistema podem desbloquear a carteira sem senha."
+    },
+    "wallet2": {
+      "title": "Revisar a taxa",
+      "body": "A etapa de revisão mostra a taxa antes da assinatura. Os pagamentos usam por padrão a cadeia L1 order-match da Bigt-Ai (ordermatch), sem taxas. Um gasto L0, se você escolher explicitamente a liquidação, custa 0,001 BIG (sempre em BIG; outro token exige uma taxa BIG separada). Envios EVM pagam gas × maxFee em ETH, estimado com eth_estimateGas × 1,2 e eth_feeHistory."
+    },
+    "wallet3": {
+      "title": "Pagar com a carteira (BIG)",
+      "body": "Apoie uma campanha ou pague uma solicitação. Os pagamentos usam por padrão a cadeia L1 order-match sem taxas (ordermatch), a mesma via do aplicativo de carteira. A carteira seleciona UTXOs, assina SIGHASH_ALL no dispositivo, transmite e acompanha pendente → confirmado; a liquidação L0 só é usada quando selecionada explicitamente e acrescenta 0,001 BIG de taxa."
+    },
+    "wallet4": {
+      "title": "Pagar com Ethereum (chave EC)",
+      "body": "O endereço Ethereum é derivado do mesmo segredo EC e exibido em Gerenciar chaves. A carteira complementar envia ETH ou USDT/USDC na Ethereum ou Sepolia com taxa EIP-1559; a folha de confirmação mostra o endereço EIP-55 completo antes da assinatura no dispositivo."
+    }
   }
 }

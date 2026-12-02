@@ -28,6 +28,9 @@ export const IDIF_RECORD_TYPES = [
   // Project creation is a group + metadata; the group record establishes the
   // owner/membership before the project row arrives.
   'social.group-create',
+  // Invitations are signed by the inviter (pending) and by the invitee
+  // (accepted/declined) so membership can be projected from the IDIF backend.
+  'social.group-invite',
 ] as const;
 
 export type IdifRecordType = (typeof IDIF_RECORD_TYPES)[number];
@@ -287,6 +290,23 @@ function validateShape(r: SocialRecord): { ok: true } | { ok: false; error: stri
             return { ok: false, error: 'invalid project role entry' };
           }
         }
+      }
+      return { ok: true };
+    }
+    case 'social.group-invite': {
+      const groupId = String(r.groupId ?? '');
+      if (!/^[0-9a-f]{64}$/.test(groupId)) return { ok: false, error: 'invalid group id' };
+      if (!isValidDid(r.inviteeDid ?? r.to)) {
+        return { ok: false, error: 'invalid invitee did' };
+      }
+      if (!(PROJECT_ROLES as readonly string[]).includes(String(r.role))) {
+        return { ok: false, error: `invalid invite role (${PROJECT_ROLES.join('|')})` };
+      }
+      if (!['pending', 'accepted', 'declined'].includes(String(r.status))) {
+        return { ok: false, error: 'invalid invite status' };
+      }
+      if (r.taskDescription !== undefined && !stringWithin(r.taskDescription, 0, 500)) {
+        return { ok: false, error: 'invalid invite task description (<=500)' };
       }
       return { ok: true };
     }

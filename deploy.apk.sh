@@ -118,6 +118,9 @@ if [ "$BUILD_TYPE" = "release" ] || [ "$BUILD_TYPE" = "aab" ]; then
     if [ -z "${EXPO_PUBLIC_CRASH_REPORT_URL:-}" ] && [ -n "${EXPO_PUBLIC_IDIF_URL:-}" ]; then
       export EXPO_PUBLIC_CRASH_REPORT_URL="${EXPO_PUBLIC_IDIF_URL%/}/crashes"
     fi
+    if [ -z "${EXPO_PUBLIC_CONFIG_URL:-}" ] && [ -n "${EXPO_PUBLIC_APP_URL:-}" ]; then
+      export EXPO_PUBLIC_CONFIG_URL="${EXPO_PUBLIC_APP_URL%/}/config.json"
+    fi
     for var in EXPO_PUBLIC_AUTH_URL EXPO_PUBLIC_GATEWAY_URL EXPO_PUBLIC_INDEXER_URL EXPO_PUBLIC_FEED_URL EXPO_PUBLIC_IDIF_URL EXPO_PUBLIC_KYC_URL EXPO_PUBLIC_DAI_URL EXPO_PUBLIC_L1_ORDER_URL EXPO_PUBLIC_CRASH_REPORT_URL; do
       value="${!var:-}"
       if [ -z "$value" ]; then

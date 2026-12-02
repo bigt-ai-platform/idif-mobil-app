@@ -26,12 +26,12 @@ export function useProjects() {
   }, [records, activeDid]);
   const fetchProjects = useCallback(async () => {
     setLoading(true);
-    if (isBackendLive) await syncBackendState().catch(() => undefined);
+    if (isBackendLive) await syncBackendState().catch((error) => console.warn('backend sync failed', error));
     setLoading(false);
   }, []);
   const refresh = useCallback(async () => {
     setRefreshing(true);
-    if (isBackendLive) await syncBackendState().catch(() => undefined);
+    if (isBackendLive) await syncBackendState().catch((error) => console.warn('backend sync failed', error));
     setRefreshing(false);
   }, []);
   const filtered = useMemo(() => {
@@ -42,7 +42,9 @@ export function useProjects() {
       list = list.filter((p) =>
         (p?.title ?? '').toLowerCase().includes(q) ||
         (p?.category ?? '').toLowerCase().includes(q) ||
-        (p?.description ?? '').toLowerCase().includes(q)
+        (p?.description ?? '').toLowerCase().includes(q) ||
+        (p?.hash ?? '').toLowerCase().includes(q) ||
+        (p?.tags ?? []).some((tag) => tag.toLowerCase().includes(q))
       );
     }
     return list;

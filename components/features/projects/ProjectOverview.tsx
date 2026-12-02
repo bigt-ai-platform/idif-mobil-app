@@ -59,7 +59,7 @@ export function ProjectOverview({
                 color: "#E9E1D8",
               }}
             >
-              Recent Protocol Activity
+              Project Record
             </Text>
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
@@ -119,7 +119,7 @@ export function ProjectOverview({
                     color: "#E9E1D8",
                   }}
                 >
-                  Notarization Deed Confirmed
+                  Signed project record
                 </Text>
                 <Text
                   style={{
@@ -128,7 +128,7 @@ export function ProjectOverview({
                     color: "#9D8F7A",
                   }}
                 >
-                  2h ago
+                  —
                 </Text>
               </View>
               <Text
@@ -138,8 +138,7 @@ export function ProjectOverview({
                   color: "#D5C4AE",
                 }}
               >
-                Dual multi-signature notarization deed issued under
-                cryptographic ledger authority.
+                The project record is stored in the IDIF ledger.
               </Text>
             </View>
           </View>

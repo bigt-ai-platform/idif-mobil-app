@@ -34,6 +34,7 @@ import {
 import { registerProfileSchema } from "@/schemas/auth";
 import { authService } from "@/services/authService";
 import { useAuthStore } from "@/store/authStore";
+import { useProfileStore } from "@/store/profileStore";
 import { useToast } from "@/hooks";
 import { LEGAL_VERSION } from "@/constants/config";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
@@ -86,9 +87,9 @@ export default function RegisterScreen(): React.JSX.Element {
   const profileForm = useForm<RegisterProfileData>({
     resolver: zodResolver(registerProfileSchema),
     defaultValues: {
-      name: "Aurora Solitude",
-      email: "aurora@example.com",
-      username: "aurora.solitude",
+      name: "",
+      email: "",
+      username: "",
     },
     mode: "onChange",
   });
@@ -141,7 +142,18 @@ export default function RegisterScreen(): React.JSX.Element {
       });
       useAuthStore.getState().setConsent(LEGAL_VERSION);
       setAuth(user, session);
-      router.replace("/(tabs)");
+      const profile = useProfileStore.getState();
+      const pendingInvite = profile.pendingInviteCode;
+      const pendingCampaign = profile.pendingCampaignId;
+      if (pendingInvite) {
+        profile.setPendingInviteCode(null);
+        router.replace(`/join/${encodeURIComponent(pendingInvite)}` as never);
+      } else if (pendingCampaign) {
+        profile.setPendingCampaignId(null);
+        router.replace(`/c/${encodeURIComponent(pendingCampaign)}` as never);
+      } else {
+        router.replace("/(tabs)");
+      }
     } catch (err) {
       Alert.alert(
         t("auth.registrationFailed", "Registration failed"),

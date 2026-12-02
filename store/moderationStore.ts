@@ -7,6 +7,8 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { isBackendLive } from '@/services/backend/config';
+import { submitContentReport } from '@/services/backend/api';
 
 export type ReportReason =
   | 'spam'
@@ -30,7 +32,9 @@ export interface ModerationRecord {
 
 interface ModerationState {
   records: ModerationRecord[];
-  addReport: (record: Omit<ModerationRecord, 'id' | 'createdAt' | 'status'>) => void;
+  addReport: (
+    record: Omit<ModerationRecord, 'id' | 'createdAt' | 'status'>,
+  ) => Promise<ModerationRecord>;
   setStatus: (id: string, status: ModerationStatus) => void;
   isRemoved: (targetId: string) => boolean;
 }
@@ -39,18 +43,26 @@ export const useModerationStore = create<ModerationState>()(
   persist(
     (set, get) => ({
       records: [],
-      addReport: (record) =>
-        set((s) => ({
-          records: [
-            ...s.records,
-            {
-              ...record,
-              id: `mod-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-              status: 'submitted',
-              createdAt: Date.now(),
-            },
-          ],
-        })),
+      addReport: async (record) => {
+        const saved: ModerationRecord = {
+          ...record,
+          id: `mod-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          status: 'submitted',
+          createdAt: Date.now(),
+        };
+        if (isBackendLive) {
+          // Reporting is a Play policy requirement: do not claim success unless
+          // the operator queue actually received the report.
+          await submitContentReport({
+            targetId: record.targetId,
+            targetType: record.targetType,
+            reason: record.reason,
+            details: record.details,
+          });
+        }
+        set((s) => ({ records: [...s.records, saved] }));
+        return saved;
+      },
       setStatus: (id, status) =>
         set((s) => ({
           records: s.records.map((r) => (r.id === id ? { ...r, status } : r)),

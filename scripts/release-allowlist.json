@@ -1,0 +1,9 @@
+{
+  "entries": [
+    {
+      "path": "services/walletService.ts",
+      "line": "txRef: `SIM-",
+      "reason": "Developer-build fallback only; guarded by canSimulateWalletHandoff(), which is false in a live release."
+    }
+  ]
+}

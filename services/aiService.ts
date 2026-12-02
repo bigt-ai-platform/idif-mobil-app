@@ -102,12 +102,12 @@ export const aiService = {
       q.includes('publish idea')
     ) {
       const toolArgs = {
-        title: 'Atmospheric Desiccant Humidity Harvesting Mechanism',
+        title: 'New intellectual property',
         description:
-          'Solid-matrix desiccant cycle utilizing low-grade solar thermal energy for autonomous clean water production in arid environments below 20% relative humidity.',
+          'Describe the technical implementation, the novel element, and the intended use of your idea.',
         kind: 'patent',
         license: 'proprietary',
-        jurisdictions: 'US, EP, DE, GB',
+        jurisdictions: 'US, EP',
       };
 
       const proposalId = useAiActivityStore.getState().logActivity({
@@ -122,8 +122,8 @@ export const aiService = {
         answer:
           'I have prepared an IP registration proposal with technical descriptions and preliminary jurisdictions. You can review and apply this draft directly to the Publish flow.',
         sources: [
-          { title: 'AquaLoop Phase 1 Lab Data', type: 'experiment-data' },
-          { title: 'WIPO Patent Classification A61L', type: 'system-spec' },
+          { title: 'Your protected ideas', type: 'ip-register' },
+          { title: 'IDIF publishing guidelines', type: 'system-spec' },
         ],
         toolProposals: [
           {
@@ -147,15 +147,15 @@ export const aiService = {
       q.includes('raise')
     ) {
       const toolArgs = {
-        title: 'AquaLoop Clean Water Pilot Deployment',
+        title: 'New campaign',
         story:
-          'AquaLoop provides decentralized clean drinking water through solar thermal atmospheric moisture harvesting. Our pilot deploys 25 localized production units to rural off-grid cooperatives, backed by verifiable smart milestones on the IDIF ledger.',
-        goal: '50000',
+          'Describe the problem you are solving, your solution, and how the funding will be used. Add verifiable milestones so backers can follow progress.',
+        goal: '10000',
         model: 'reward',
         milestones: [
-          'Phase 1: Precision tooling verification & laboratory thermal testing',
-          'Phase 2: Community pilot deployment of 25 production units',
-          'Phase 3: EU safety compliance certification and public ledger audit',
+          'Phase 1: Define scope and success criteria',
+          'Phase 2: Deliver the first verifiable milestone',
+          'Phase 3: Publish results and close the campaign',
         ],
       };
 
@@ -176,8 +176,8 @@ export const aiService = {
         answer:
           'I have prepared a complete crowdfunding campaign roadmap with realistic funding targets and three milestone deliverables. Review the proposal below to apply it to your campaign draft.',
         sources: [
-          { title: 'Project AquaLoop Ledger', type: 'project', id: 'project-aqualoop' },
-          { title: 'IDIF Milestone Escrow Guidelines', type: 'system-spec' },
+          { title: 'Your campaign drafts', type: 'project' },
+          { title: 'IDIF milestone guidelines', type: 'system-spec' },
         ],
         toolProposals: [
           {
@@ -186,7 +186,7 @@ export const aiService = {
             toolLabel: 'Plan a campaign',
             args: toolArgs,
             reason:
-              'Prefill campaign story, 50,000 BIG goal, and 3 sequential verification milestones into campaign draft storage.',
+              'Prefill campaign story, funding goal, and sequential verification milestones into campaign draft storage.',
             targetRoute: '/funding/create',
           },
         ],

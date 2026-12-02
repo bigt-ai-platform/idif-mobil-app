@@ -6,6 +6,7 @@
 
 import React, { useState } from 'react';
 import { View, Text, ScrollView } from 'react-native';
+import { Redirect } from 'expo-router';
 import { Screen } from '@/components/ui/Screen';
 import { Header } from '@/components/ui/Header';
 import { Button } from '@/components/ui/Button';
@@ -18,6 +19,7 @@ import { useMatches } from '@/hooks/useMatches';
 import { useAuthStore } from '@/store/authStore';
 import { useIdifState } from '@/hooks/useIdifState';
 import { useT } from '@/hooks/useT';
+import { AI_ASSIST_ENABLED } from '@/constants/config';
 
 export default function MatchesScreen(): React.JSX.Element {
   const { t } = useT();
@@ -27,7 +29,7 @@ export default function MatchesScreen(): React.JSX.Element {
   const state = useIdifState();
 
   const isCreator =
-    (storedRole ?? (personaName === 'Ben Iro' ? 'freelancer' : personaName === 'Talia Osei' || personaName === 'Kai Western' ? 'investor' : personaName === 'NimbusWorks GmbH' ? 'supporter' : 'creator')) === 'creator';
+    (storedRole ?? 'creator') === 'creator';
 
   const myOpenProjects = state.projects.filter(
     (p) => p.ownerDid === activeDid && p.visibility !== 'private'
@@ -38,6 +40,10 @@ export default function MatchesScreen(): React.JSX.Element {
   const { data, totalCount, locked, loading, error, retry } = useMatches({
     projectId: selectedProjectId,
   });
+
+  if (!AI_ASSIST_ENABLED) {
+    return <Redirect href="/(tabs)" />;
+  }
 
   return (
     <Screen

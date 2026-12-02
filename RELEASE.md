@@ -62,6 +62,7 @@ export EXPO_PUBLIC_KYC_URL=https://kyc.<host>
 export EXPO_PUBLIC_DAI_URL=https://dai.<host>
 export EXPO_PUBLIC_L1_ORDER_URL=https://l1.<host>/l1   # publicly trusted TLS host
 export EXPO_PUBLIC_CRASH_REPORT_URL=https://idif.<host>/crashes  # idif-backend collector
+export EXPO_PUBLIC_CONFIG_URL=https://idif.<host>/config.json   # minimum-version gate
 
 ./deploy.apk.sh --no-upload        # build + sign + verify + manifest in ./out
 ./deploy.apk.sh                    # + upload to s3://apps/idif/apk
@@ -77,8 +78,8 @@ export EXPO_PUBLIC_CRASH_REPORT_URL=https://idif.<host>/crashes  # idif-backend 
 Options: `--env=preview|production`, `--aab`, `--arch=arm64-v8a`, `--skip-build`,
 `--no-latest`, `--no-prune`, `--no-upload`, `--region=asia`.
 
-- Version: highest `vX.Y.Z` git tag, else `package.json` (currently 1.0.4 /
-  versionCode 1000004); override with
+- Version: highest `vX.Y.Z` git tag, else `package.json` (currently 1.0.9 /
+  versionCode 1000009); override with
   `APP_VERSION` / `APP_VERSION_CODE`. `app.config.js` injects both into the
   Android manifest. The default code is semver → `major*1e6+minor*1e3+patch`.
 - Output: `out/idif-<env>-release-<version>[-<abi>].apk`, a `-latest` alias,
@@ -121,6 +122,25 @@ Options: `--env=preview|production`, `--aab`, `--arch=arm64-v8a`, `--skip-build`
   (`eas-build-post-install` in `package.json`), so a missing EAS secret fails
   the build instead of shipping a broken bundle.
 - The release APK embeds the JS bundle — no Metro server is needed.
+- Android app links for `/join`, `/c` and `/verify` require
+  `https://<host>/.well-known/assetlinks.json` with `com.idif.app` and the
+  certificate pinned in `signing.sha256`. The file is committed under
+  `public/.well-known/assetlinks.json`; production builds run
+  `node scripts/assetlinks.mjs` first, so setting
+  `PLAY_APP_SIGNING_SHA256` (Play Console → App integrity → app signing key
+  SHA-256, comma-separated for rotations) keeps Play App Signing installs
+  verified. Without that value, only builds signed with the local release key
+  verify. Production builds set `EXPO_PUBLIC_APP_URL` to the host that actually
+  serves the file (the deploy scripts default to `idif.bigt.ai`). The app still
+  accepts `idif.app` links, but that host must be deployed with the same file
+  before verification can succeed.
+- The EAS `production` profile pins the real dai service endpoints separately
+  from the IDIF backend: `https://api.eu.bigt.ai/{auth,gateway,indexer,feed,dai}`
+  plus `https://idif.bigt.ai/api` for IDIF/KYC and `/api/crashes`. Pointing the
+  dai roles at the IDIF backend makes `/challenge`, `/verify` and `/uploads/put`
+  return 404. `public/config.json` is exported with the web build and serves the
+  minimum-version gate from `EXPO_PUBLIC_CONFIG_URL`; bump `latestVersion` when
+  the release version changes.
 
 ## Full release (web + APK)
 
@@ -129,7 +149,7 @@ Options: `--env=preview|production`, `--aab`, `--arch=arm64-v8a`, `--skip-build`
 ```sh
 ./deployall.sh                 # next patch tag → web+API images/tag → signed APK
 ./deployall.sh --commit        # commit the working tree first
-./deployall.sh --tag=1.0.7     # explicit version
+./deployall.sh --tag=1.0.9     # explicit version
 ./deployall.sh --web-only      # web release only
 ./deployall.sh --apk-only      # APK only
 ./deployall.sh --dry-run       # print the web plan; no build/upload
@@ -205,10 +225,34 @@ builds still require the live backend URLs to be complete.
   compiled on the VM.
 - `idif-backend` needs `/srv/idif/.env` on the VM; see
   `deploy/backend.env.example`. It must contain `POSTGRES_URL`, `AUTH_SECRET`,
-  `IDIF_CONFIRM_TOKEN` and `CORS_ORIGIN`. On startup it creates the `idif`
-  schema in that database and applies `idif-backend/migrations/001-idif.sql`.
-  The app/API images do not include a database; use the region PostgreSQL
-  (currently `dai-europa-pg`) or a dedicated `idif` database.
+  `IDIF_CONFIRM_TOKEN`, `IDIF_CONFIRM_SERVICE=1` and `CORS_ORIGIN`. On startup it
+  creates the `idif` schema and applies each `idif-backend/migrations/*.sql` file
+  once, recording it in `idif.idif_schema_migrations`. The app/API images do not
+  include a database; use the region PostgreSQL (currently `dai-europa-pg`) or a
+  dedicated `idif` database.
+- Record confirmation is a separate step: `POST /events` accepts a signed
+  record as `pending`, and the in-process confirmation service re-validates the
+  stored author signature (and, with `IDIF_CONFIRM_REQUIRE_CHAIN=1`, waits for
+  L1 finality) before writing it into the `projects` / `ip_assets` projections.
+  `IDIF_AUTO_CONFIRM=1` is a dev-only shortcut rejected by
+  `npm run check:prod`; production requires `IDIF_CONFIRM_SERVICE=1`. A record
+  whose publish "succeeded" but never appears in the app is pending, not lost.
+  Automatic pledge/payout settlement requires
+  `IDIF_PAYMENT_VERIFIER_URL`; without it the operator endpoints are the only
+  settlement path. Operators can still confirm a row explicitly with the
+  confirmation token:
+
+  ```sh
+  curl -fsS -X POST -H "x-idif-confirm-token: $IDIF_CONFIRM_TOKEN" \
+    "https://idif.bigt.ai/api/events/<txid>/confirm"
+  ```
+- `deploy/region.sh deploy` runs the backend production check inside the API
+  image before `docker compose up`; a missing/weak secret or auto-confirm aborts
+  the deploy.
+- Content reports are sent to `POST /reports` (authenticated) and listed for
+  operators at `GET /reports` with `x-idif-confirm-token`. Account deletion
+  calls `POST /account/delete`, which removes the DID's serving projections and
+  push tokens and returns a persisted `DEL-…` reference for support.
 - `deploy/.image/release-manifest.json` pins both image IDs. `region.sh`
   refuses a stale tar or a tag that resolves to different bytes.
 - Set `CORS_ORIGIN` to every web origin, e.g.
@@ -289,7 +333,7 @@ written by this script, so every channel deploy updates the docs link in place.
 The page is served at `https://eu.bigt.ai/docs` after the dai web front is
 deployed.
 
-## Demo guide PDF
+## User guide PDF
 
 `IDIF_DEMO.md` is the source; regenerate the phone-sized PDF with the dai
 renderer:
@@ -302,7 +346,7 @@ cp /tmp/idif.pdf ../idif-mobile-app/out/idif-demo-guide.pdf
 ```
 
 `./deploy.sh` publishes that PDF to
-`https://s3.bigt.ai/apps/idif/docs/demo/idif.pdf` (Cache-Control: no-cache) and
+`https://s3.bigt.ai/apps/idif/docs/guide/idif.pdf` (Cache-Control: no-cache) and
 then runs `./deploy.apk.sh`. Useful flags:
 
 ```sh
@@ -320,6 +364,11 @@ them as `EXPO_PUBLIC_*`, then sets `EXPO_PUBLIC_BACKEND_MODE=live`. Use
 ## Version policy
 
 - Bump `package.json` version or tag `vX.Y.Z` before a release.
-- `versionCode` must strictly increase; `APP_VERSION_CODE` can override it.
+- `app.json` version and `versionCode` are the source of truth: EAS is
+  configured with `appVersionSource: "local"` and no `autoIncrement`, so the
+  audited `versionCode` is the one that ships. Keep the tag, `app.json` and
+  `package.json` in lockstep (`v1.0.9` / `1.0.9` / `1000009`).
+- `versionCode` must strictly increase; `APP_VERSION_CODE` can override it for
+  the S3 APK build.
 - Keep one generation per channel in `idif/apk` (the script prunes older
   versioned files after a verified upload; `--no-prune` keeps them).

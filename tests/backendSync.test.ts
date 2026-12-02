@@ -230,9 +230,24 @@ describe('syncBackendState', () => {
     }) as unknown as typeof fetch;
   });
 
-  it('maps backend DTOs into the ledger projection shapes', async () => {
+  it('asks the server for the caller-owned page instead of filtering 200 records', async () => {
     await syncBackendState();
-    const records = useLedgerStore.getState().records;
+    const calls = (globalThis.fetch as jest.Mock).mock.calls.map((call) =>
+      String(call[0]),
+    );
+    expect(calls.some((url) => url.includes('/ip?') && url.includes('mine=1'))).toBe(
+      true,
+    );
+    expect(
+      calls.some((url) => url.includes('/projects?') && url.includes('mine=1')),
+    ).toBe(true);
+    expect(
+      calls.some((url) => url.includes('/campaigns?') && url.includes('mine=1')),
+    ).toBe(true);
+  });
+
+  it('maps backend DTOs into the ledger projection shapes', async () => {
+    await syncBackendState();    const records = useLedgerStore.getState().records;
     const byType = (type: string) => records.filter((r) => r.type === type);
 
     expect(byType('ip-register')[0].payload).toMatchObject({

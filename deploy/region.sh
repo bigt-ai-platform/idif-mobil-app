@@ -294,6 +294,13 @@ deploy_region() {
   sync_repo "$r" || { echo -e "${RED}sync failed — deploy aborted${NC}" >&2; exit 1; }
   ssh_run "$r" "test -f $REMOTE_REPO/.env" \
     || { echo -e "${RED}$REMOTE_REPO/.env is missing on $(vm_ip "$r") — create it with POSTGRES_URL/AUTH_SECRET/IDIF_CONFIRM_TOKEN before deploying${NC}" >&2; exit 1; }
+  echo -e "${GREEN}--- Production config check on $(vm_ip "$r") ---${NC}"
+  ssh_run "$r" "REMOTE_REPO=$REMOTE_REPO IMAGE=${API_IMAGE:-idif-api:latest} bash -s" <<'EOF' \
+    || { echo -e "${RED}idif-backend production check failed — deploy aborted${NC}" >&2; exit 1; }
+set -e
+docker run --rm --env-file "$REMOTE_REPO/.env" "$IMAGE" \
+  node --experimental-strip-types src/check-prod.ts
+EOF
   infra_up "$r" || { echo -e "${RED}infra_up failed — deploy aborted${NC}" >&2; exit 1; }
   wait_health "$r" || { echo -e "${RED}web/api did not come up${NC}" >&2; exit 1; }
   config_caddy "$r" || { echo -e "${RED}config_caddy failed${NC}" >&2; exit 1; }

@@ -10,22 +10,13 @@ export interface ChipProps {
 }
 
 export function Chip({ label, selected = false, onPress, onRemove }: ChipProps): React.JSX.Element {
-  return (
-    <Pressable
-      onPress={() => {
-        if (onPress) {
-          void Haptics.selectionAsync();
-          onPress();
-        }
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected }}
-      className={[
-        'flex-row items-center rounded-badge px-3 py-1.5 mr-2 mb-2',
-        selected ? 'bg-primary/20 border border-primary' : 'bg-surface border border-border',
-      ].join(' ')}
-    >
+  const className = [
+    'flex-row items-center rounded-badge px-3 py-1.5 mr-2 mb-2',
+    selected ? 'bg-primary/20 border border-primary' : 'bg-surface border border-border',
+  ].join(' ');
+
+  const content = (
+    <>
       <Text
         className={[
           'text-caption font-medium',
@@ -44,6 +35,29 @@ export function Chip({ label, selected = false, onPress, onRemove }: ChipProps):
           <Text className="text-caption text-muted">×</Text>
         </Pressable>
       )}
+    </>
+  );
+
+  // A chip that only displays a value is not a button. Keeping it as a
+  // Pressable with an empty handler made it look interactive but do nothing.
+  if (!onPress && !onRemove) {
+    return <View className={className}>{content}</View>;
+  }
+
+  return (
+    <Pressable
+      onPress={() => {
+        if (onPress) {
+          void Haptics.selectionAsync();
+          onPress();
+        }
+      }}
+      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
+      className={className}
+    >
+      {content}
     </Pressable>
   );
 }

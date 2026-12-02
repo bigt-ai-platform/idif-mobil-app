@@ -11,14 +11,10 @@ interface TabDef {
 
 const TABS: TabDef[] = [
   { key: "index", label: "Overview" },
-  { key: "files", label: "Files", badge: { text: "3" } },
-  { key: "team", label: "Team", badge: { text: "4" } },
-  {
-    key: "funding",
-    label: "Funding",
-    badge: { text: "$120k", color: colors.primaryFixedDim },
-  },
-  { key: "proof", label: "Proof", badge: { dot: true } },
+  { key: "files", label: "Files" },
+  { key: "team", label: "Team" },
+  { key: "funding", label: "Funding" },
+  { key: "proof", label: "Proof" },
 ];
 
 export function ProjectTabs({ projectId }: { projectId: string }) {

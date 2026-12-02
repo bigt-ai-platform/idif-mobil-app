@@ -100,6 +100,8 @@ export interface AccountExportPayload {
   projects: ExportProject[];
   ledgerRecords: SignedRecord[];
   settings: Record<string, unknown>;
+  /** Rows that exist only in the backend (projections, preferences, ...). */
+  serverData?: unknown;
   counts: { projects: number; records: number };
   note: string;
 }
@@ -115,6 +117,7 @@ export interface BuildAccountExportPayloadInput {
   profile: Record<string, unknown>;
   settings: Record<string, unknown>;
   selection: AccountExportSelection;
+  serverData?: unknown;
   now?: Date;
 }
 
@@ -294,6 +297,7 @@ export function buildAccountExportPayload({
   profile,
   settings,
   selection,
+  serverData,
   now = new Date(),
 }: BuildAccountExportPayloadInput): AccountExportPayload {
   const projects = redactExportValue(selection.projects) as ExportProject[];
@@ -308,6 +312,9 @@ export function buildAccountExportPayload({
     projects,
     ledgerRecords,
     settings: pickSafeSettings(settings),
+    ...(serverData !== undefined
+      ? { serverData: redactExportValue(serverData) }
+      : {}),
     counts: {
       projects: projects.length,
       records: ledgerRecords.length,

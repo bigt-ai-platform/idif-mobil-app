@@ -50,7 +50,7 @@ export const BlockConfirmSheet = forwardRef<BottomSheetModal, BlockConfirmSheetP
       block(did);
       if (isBackendLive) {
         if (!isValidDidKey(did)) {
-          toast.show('This is a demo profile without a live DID.', 'info');
+          toast.show('This profile has no verified identity.', 'info');
         } else {
           try {
             await chainService.anchor('block', { targetDid: did }, { to: did });

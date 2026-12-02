@@ -96,10 +96,10 @@ export default function PublishDetailsScreen() {
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, padding: 12, borderRadius: 10, backgroundColor: '#110E09', marginTop: 18 }}>
               <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold', fontSize: 12, flex: 1 }}>
-                Private by default
+Visibility is metadata
               </Text>
               <Text style={{ color: '#61DE97', fontFamily: 'Inter_600SemiBold', fontSize: 10 }}>
-                Active Vault
+Files are not encrypted
               </Text>
             </View>
           </ScrollView>

@@ -118,8 +118,8 @@ function CollaborateIllustration(): React.JSX.Element {
       {/* Funding bar */}
       <View className="w-full bg-border rounded-lg p-3 gap-y-2">
         <View className="flex-row justify-between">
-          <Text className="text-caption text-text font-semibold">Seed Round</Text>
-          <Text className="text-caption text-primary font-semibold">82%</Text>
+          <Text className="text-caption text-text font-semibold">Project funding</Text>
+          <Text className="text-caption text-primary font-semibold">In progress</Text>
         </View>
         <View className="w-full h-2 rounded-badge overflow-hidden bg-background">
           <View
@@ -128,8 +128,8 @@ function CollaborateIllustration(): React.JSX.Element {
           />
         </View>
         <View className="flex-row justify-between">
-          <Text className="text-caption text-muted">3 of 4 Signatures</Text>
-          <Text className="text-caption text-muted">Auto-Release</Text>
+          <Text className="text-caption text-muted">Milestones</Text>
+          <Text className="text-caption text-muted">In progress</Text>
         </View>
       </View>
     </View>
@@ -162,7 +162,7 @@ export function OnboardingSlide({
           </View>
           <View className="px-2 py-1 rounded bg-background">
             <Text className="text-caption text-muted font-semibold" style={{ fontSize: 9, fontFamily: 'monospace' }}>
-              {slideKey === 'publish' ? 'BLOCK #984210' : slideKey === 'protect' ? '' : '$125,000 COMMITTED'}
+              {slideKey === 'publish' ? 'SIGNED RECORD' : slideKey === 'protect' ? '' : 'MILESTONES'}
             </Text>
           </View>
         </View>
@@ -176,10 +176,10 @@ export function OnboardingSlide({
         {/* Hash strip */}
         <View className="w-full flex-row items-center justify-between rounded-lg px-2.5 py-2 mt-2" style={{ backgroundColor: '#1e1b16' }}>
           <Text className="text-caption text-muted font-semibold" style={{ fontSize: 9, fontFamily: 'monospace' }}>
-            0x7f9a...c32d4b8e
+            SIGNED RECORD
           </Text>
           <Text className="text-caption text-success font-semibold" style={{ fontSize: 9 }}>
-            Anchored ✓
+            Signed ✓
           </Text>
         </View>
       </View>

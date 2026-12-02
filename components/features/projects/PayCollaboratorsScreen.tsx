@@ -62,7 +62,7 @@ export default function PayCollaboratorsScreen(): React.JSX.Element {
   const projectId = project?.id ?? requestedProject;
 
   // Payees come from worklogs that are actually in the project ledger, not a
-  // demo roster. Payouts stay unverified until the chain confirms a transfer.
+  // Payouts stay unverified until the chain confirms a transfer.
   const payees = useMemo<PayeeItem[]>(() => {
     const byDid = new Map<string, { hours: number; worklogIds: string[] }>();
     for (const log of state.worklogs) {

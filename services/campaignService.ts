@@ -133,7 +133,7 @@ export const campaignService = {
         }
       }
       // Milestone "plans" are not chain records until they are reached.
-      await syncBackendState(fromDid).catch(() => undefined);
+      await syncBackendState(fromDid).catch((error) => console.warn('backend sync failed', error));
       return res.txid;
     }
 
@@ -197,7 +197,7 @@ export const campaignService = {
         title: data.title,
         body: data.body,
       });
-      await syncBackendState(fromDid).catch(() => undefined);
+      await syncBackendState(fromDid).catch((error) => console.warn('backend sync failed', error));
       return data.campaignId;
     }
 
@@ -228,7 +228,7 @@ export const campaignService = {
   }, fromDid: string): Promise<string> {
     if (isBackendLive) {
       await submitLiveMilestone({ ...data, status: 'reached' });
-      await syncBackendState(fromDid).catch(() => undefined);
+      await syncBackendState(fromDid).catch((error) => console.warn('backend sync failed', error));
       return data.campaignId;
     }
 
@@ -268,7 +268,7 @@ export const campaignService = {
         anon: data.anon,
         units: data.units,
       });
-      await syncBackendState(fromDid).catch(() => undefined);
+      await syncBackendState(fromDid).catch((error) => console.warn('backend sync failed', error));
       // Refresh from the campaign detail so the caller gets the projected row.
       const synced = useLedgerStore
         .getState()
@@ -398,7 +398,7 @@ export const campaignService = {
       if (isBackendLive) {
         // The indexer's reconciliation is authoritative; never mark a live
         // pledge settled purely from the client's chain-status lookup.
-        await syncBackendState().catch(() => undefined);
+        await syncBackendState().catch((error) => console.warn('backend sync failed', error));
       } else {
         useLedgerStore.getState().update(txid, {
           status: 'confirmed',

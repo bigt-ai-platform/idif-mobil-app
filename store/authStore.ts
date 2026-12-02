@@ -2,6 +2,8 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { User, AuthSession } from '@/types';
+import { isBackendLive } from '@/constants/config';
+import { DEFAULT_DEMO_PERSONA } from '@/data/demoProfiles';
 
 interface AuthState {
   user: User | null;
@@ -34,6 +36,13 @@ interface AuthState {
   incrementRiskAck: () => void;
 }
 
+/**
+ * A live build must never start signed in as a demo persona. Mock and developer
+ * builds keep the seeded persona so the local walkthrough still works.
+ */
+const fallbackDid = isBackendLive ? '' : DEFAULT_DEMO_PERSONA.did;
+const fallbackName = isBackendLive ? '' : DEFAULT_DEMO_PERSONA.name;
+
 export const useAuthStore = create<AuthState>()(
   persist(
     (set) => ({
@@ -43,8 +52,8 @@ export const useAuthStore = create<AuthState>()(
       hasSeenOnboarding: false,
       hasHydrated: false,
       walletLocked: true,
-      activeDid: 'did:idif:neelesh-chaudhary',
-      personaName: 'Neelesh Chaudhary',
+      activeDid: fallbackDid,
+      personaName: fallbackName,
       setPersona: (name, role, did) => set((state) => ({ personaName: name, activeDid: did, user: state.user ? { ...state.user, name, role } : state.user })),
       backgroundedAt: null,
       lockWallet: () => set({ walletLocked: true }),
@@ -66,9 +75,23 @@ export const useAuthStore = create<AuthState>()(
             process.env.EXPO_PUBLIC_E2E === '1' ? false : state.walletLocked,
         })),
       clearAuth: () =>
-        set({ user: null, session: null, isAuthenticated: false, walletLocked: true }),
+        set({
+          user: null,
+          session: null,
+          isAuthenticated: false,
+          walletLocked: true,
+          activeDid: fallbackDid,
+          personaName: fallbackName,
+        }),
       signOut: () =>
-        set({ user: null, session: null, isAuthenticated: false, walletLocked: true }),
+        set({
+          user: null,
+          session: null,
+          isAuthenticated: false,
+          walletLocked: true,
+          activeDid: fallbackDid,
+          personaName: fallbackName,
+        }),
       setHasSeenOnboarding: (seen) => set({ hasSeenOnboarding: seen }),
       setHasHydrated: (hydrated) => set({ hasHydrated: hydrated }),
       setRole: (role) => set((state) => ({ user: state.user ? { ...state.user, role } : state.user })),
@@ -87,8 +110,8 @@ export const useAuthStore = create<AuthState>()(
           return {
             ...(persistedState as Partial<AuthState>),
             walletLocked: true,
-            activeDid: 'did:idif:neelesh-chaudhary',
-            personaName: 'Neelesh Chaudhary',
+            activeDid: fallbackDid,
+            personaName: fallbackName,
             backgroundedAt: null,
             consentVersion: 0,
             consentTimestamp: null,
@@ -98,6 +121,17 @@ export const useAuthStore = create<AuthState>()(
         return persistedState as AuthState;
       },
       onRehydrateStorage: () => (state) => {
+        // A demo persona persisted by an older developer build must not sign a
+        // live release in as that identity. Live identities are did:key values
+        // created on this device.
+        if (
+          state &&
+          isBackendLive &&
+          state.activeDid &&
+          !state.activeDid.startsWith('did:key:')
+        ) {
+          useAuthStore.setState({ activeDid: '', personaName: '' });
+        }
         // Persist rehydrates during module import, before the first React
         // commit; defer so setHasHydrated cannot update an unmounted component.
         if (state) setTimeout(() => state.setHasHydrated(true), 0);

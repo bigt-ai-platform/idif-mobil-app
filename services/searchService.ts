@@ -7,7 +7,7 @@ import { searchUsers } from './backend/api';
 
 export const searchService = {
   async query(queryString: string): Promise<SearchResults> {
-    // Simulated realistic search latency (kept for mock mode only).
+    // Mock latency is limited to non-live builds.
     if (!isBackendLive) {
       await new Promise((r) => setTimeout(r, 60));
     }
@@ -16,6 +16,10 @@ export const searchService = {
     const state = buildState(records);
     const activeDid = useAuthStore.getState().activeDid;
     const local = executeSearch(queryString, state, activeDid);
+    if (isBackendLive) {
+      // The bundled directory is demo-only; live people come from feed-api.
+      local.people = [];
+    }
 
     if (!isBackendLive || !queryString.trim()) return local;
 

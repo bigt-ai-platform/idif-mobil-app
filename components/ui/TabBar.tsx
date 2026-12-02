@@ -45,7 +45,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
       className="absolute bottom-0 w-full"
       style={{
         paddingBottom: insets.bottom,
-        backgroundColor: "rgba(30,27,22,0.96)",
+        backgroundColor: "#1E1B16",
         borderTopWidth: 1,
         borderTopColor: "rgba(56,52,46,0.72)",
         shadowColor: "#000000",

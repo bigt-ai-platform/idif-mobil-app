@@ -14,6 +14,7 @@ import { IdifStore } from './store.ts';
 import { isValidDid, IP_KINDS, verifyMessageSignature } from './records.ts';
 import { bearerDid } from './session.ts';
 import { chainRelayFromEnv } from './chain.ts';
+import { paymentVerifierFromEnv } from './payments.ts';
 import { parseCrashReport } from './crash.ts';
 import {
   approveEquityToken,
@@ -39,6 +40,8 @@ const CORS_ORIGINS = new Set(
 );
 
 const AUTO_CONFIRM = process.env.IDIF_AUTO_CONFIRM === '1';
+const CONFIRM_SERVICE = process.env.IDIF_CONFIRM_SERVICE === '1';
+const REQUIRE_CHAIN_CONFIRMATION = process.env.IDIF_CONFIRM_REQUIRE_CHAIN === '1';
 const KYC_ISSUER = process.env.KYC_ISSUER ?? 'did:web:kyc.idif.local';
 const KYC_PROVIDER_URL = process.env.KYC_PROVIDER_URL ?? '';
 export function buildServer(store: IdifStore) {
@@ -50,7 +53,7 @@ export function buildServer(store: IdifStore) {
     reply.header('access-control-allow-origin', origin);
     reply.header('vary', 'origin');
     if (request.method === 'OPTIONS') {
-      reply.header('access-control-allow-methods', 'GET,POST,OPTIONS');
+      reply.header('access-control-allow-methods', 'GET,POST,PUT,OPTIONS');
       reply.header(
         'access-control-allow-headers',
         String(request.headers['access-control-allow-headers'] ?? 'content-type,authorization'),
@@ -62,6 +65,26 @@ export function buildServer(store: IdifStore) {
 
   const limitOf = (value: unknown, fallback = 50): number =>
     Math.min(Math.max(Number(value ?? fallback) || fallback, 1), 200);
+
+  // Coarse in-process limiter for public write endpoints. A regional deploy
+  // runs one API container, so a shared store is not required.
+  const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+  const overRateLimit = (
+    key: string,
+    max: number,
+    windowMs: number,
+  ): boolean => {
+    const now = Date.now();
+    const bucket = rateBuckets.get(key);
+    if (!bucket || bucket.resetAt <= now) {
+      rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+      return false;
+    }
+    bucket.count += 1;
+    return bucket.count > max;
+  };
+  const clientKey = (request: { ip?: string; headers: Record<string, unknown> }, scope: string): string =>
+    `${scope}:${request.ip ?? String(request.headers['x-forwarded-for'] ?? 'unknown')}`;
 
   app.get('/chain/status', async (request, reply) => {
     const expected = process.env.IDIF_CONFIRM_TOKEN;
@@ -79,7 +102,10 @@ export function buildServer(store: IdifStore) {
    * field and reports never contain user identifiers. Operators read them with
    * the shared confirmation token.
    */
-  app.post('/crashes', async (request, reply) => {
+  app.post('/crashes', { bodyLimit: 64 * 1024 }, async (request, reply) => {
+    if (overRateLimit(clientKey(request, 'crashes'), 30, 60_000)) {
+      return reply.code(429).send({ error: 'too many crash reports' });
+    }
     const parsed = parseCrashReport(request.body);
     if (!parsed.ok) return reply.code(400).send({ error: parsed.error });
     try {
@@ -97,6 +123,116 @@ export function buildServer(store: IdifStore) {
     }
     return { items: await store.crashReports(limitOf(request.query.limit)) };
   });
+
+  /**
+   * In-app content reporting. Play requires a reporting path for apps with
+   * user-generated content; the authenticated record is reviewable through
+   * GET /reports with the operator token.
+   */
+  const REPORT_TARGET_TYPES = ['post', 'profile', 'campaign', 'message'] as const;
+  const REPORT_REASONS = [
+    'spam',
+    'harassment',
+    'illegal',
+    'stolen',
+    'impersonation',
+    'other',
+  ] as const;
+
+  app.post<{
+    Body: {
+      targetId?: string;
+      targetType?: string;
+      reason?: string;
+      details?: string;
+    };
+  }>('/reports', async (request, reply) => {
+    const did = bearerDid(request.headers);
+    if (!did) return reply.code(401).send({ error: 'authentication required' });
+    const targetId = String(request.body?.targetId ?? '').trim();
+    const targetType = String(request.body?.targetType ?? '').trim();
+    const reason = String(request.body?.reason ?? '').trim();
+    const details = request.body?.details?.trim();
+    if (!targetId || targetId.length > 256) {
+      return reply.code(400).send({ error: 'invalid targetId' });
+    }
+    if (!(REPORT_TARGET_TYPES as readonly string[]).includes(targetType)) {
+      return reply.code(400).send({ error: 'invalid targetType' });
+    }
+    if (!(REPORT_REASONS as readonly string[]).includes(reason)) {
+      return reply.code(400).send({ error: 'invalid reason' });
+    }
+    if (details !== undefined && details.length > 500) {
+      return reply.code(400).send({ error: 'details must be 500 characters or fewer' });
+    }
+    const saved = await store.recordContentReport({
+      reporterDid: did,
+      targetId,
+      targetType,
+      reason,
+      details: details || null,
+    });
+    return reply.code(201).send({ ok: true, id: saved.id });
+  });
+
+  app.get<{ Querystring: { limit?: string } }>('/reports', async (request, reply) => {
+    const expected = process.env.IDIF_CONFIRM_TOKEN;
+    if (!expected || request.headers['x-idif-confirm-token'] !== expected) {
+      return reply.code(401).send({ error: 'invalid confirmation token' });
+    }
+    return { items: await store.contentReports(limitOf(request.query.limit)) };
+  });
+
+  /** Delete the caller's projections and device tokens (Play data deletion). */
+  app.post('/account/delete', async (request, reply) => {
+    const did = bearerDid(request.headers);
+    if (!did) return reply.code(401).send({ error: 'authentication required' });
+    const result = await store.deleteAccount(did);
+    return {
+      ok: true,
+      referenceId: result.reference,
+      removedProjects: result.removedProjects,
+      removedIps: result.removedIps,
+      removedPushTokens: result.removedPush,
+      redactedRecords: result.redactedRecords,
+    };
+  });
+
+  /** Server-side data for the GDPR export, scoped to the signed-in DID. */
+  app.get('/account/export', async (request, reply) => {
+    const did = bearerDid(request.headers);
+    if (!did) return reply.code(401).send({ error: 'authentication required' });
+    return store.accountExport(did);
+  });
+
+  const USER_STATE_KEY = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/;
+
+  /** Small user-scoped preferences (follows, blocks, read ids, vault folders). */
+  app.get<{ Params: { key: string } }>(
+    '/user-state/:key',
+    async (request, reply) => {
+      const did = bearerDid(request.headers);
+      if (!did) return reply.code(401).send({ error: 'authentication required' });
+      const key = request.params.key;
+      if (!USER_STATE_KEY.test(key)) return reply.code(400).send({ error: 'invalid key' });
+      return { value: await store.getUserState(did, key) };
+    },
+  );
+
+  app.put<{ Params: { key: string }; Body: { value?: unknown } }>(
+    '/user-state/:key',
+    { bodyLimit: 256 * 1024 },
+    async (request, reply) => {
+      const did = bearerDid(request.headers);
+      if (!did) return reply.code(401).send({ error: 'authentication required' });
+      const key = request.params.key;
+      if (!USER_STATE_KEY.test(key)) return reply.code(400).send({ error: 'invalid key' });
+      if (!request.body || !Object.prototype.hasOwnProperty.call(request.body, 'value')) {
+        return reply.code(400).send({ error: 'value required' });
+      }
+      return { value: await store.setUserState(did, key, request.body.value) };
+    },
+  );
 
   const expectationFor = async (issuance: {
     campaignId: string;
@@ -475,7 +611,10 @@ export function buildServer(store: IdifStore) {
     }
   });
 
-  app.post('/events', async (request, reply) => {
+  app.post('/events', { bodyLimit: 256 * 1024 }, async (request, reply) => {
+    if (overRateLimit(clientKey(request, 'events'), 120, 60_000)) {
+      return reply.code(429).send({ error: 'too many events' });
+    }
     const result = await store.apply(request.body as never);
     return reply.code(result.applied ? 201 : 422).send(result);
   });
@@ -982,7 +1121,10 @@ export function buildServer(store: IdifStore) {
       ts?: number;
       sig?: string;
     };
-  }>('/push/register', async (request, reply) => {
+  }>('/push/register', { bodyLimit: 16 * 1024 }, async (request, reply) => {
+    if (overRateLimit(clientKey(request, 'push'), 30, 60_000)) {
+      return reply.code(429).send({ error: 'too many registrations' });
+    }
     const did = request.body?.did;
     const token = request.body?.token?.trim();
     const platform = request.body?.platform ?? 'unknown';
@@ -1029,21 +1171,40 @@ export function buildServer(store: IdifStore) {
     return { sent: tokens.length, providerStatus: res.status };
   });
 
-  app.get<{ Querystring: { did?: string; kind?: string; q?: string; mine?: string; limit?: string } }>(
+  app.get<{
+    Querystring: {
+      did?: string;
+      kind?: string;
+      q?: string;
+      mine?: string;
+      licensed?: string;
+      docHash?: string;
+      limit?: string;
+    };
+  }>(
     '/ip',
     async (request, reply) => {
       const mine = request.query.mine === '1';
+      const licensed = request.query.licensed === '1';
       const authDid = bearerDid(request.headers);
-      if (mine && !authDid) return reply.code(401).send({ error: 'authentication required' });
+      if ((mine || licensed) && !authDid) {
+        return reply.code(401).send({ error: 'authentication required' });
+      }
       const kind =
         request.query.kind && (IP_KINDS as readonly string[]).includes(request.query.kind)
           ? request.query.kind
           : undefined;
+      const docHash = (request.query.docHash ?? '').trim().toLowerCase() || undefined;
+      if (docHash && !/^[0-9a-f]{64}$/.test(docHash)) {
+        return reply.code(400).send({ error: 'invalid docHash' });
+      }
       return {
         items: await store.ipList({
           ownerDid: mine ? authDid! : undefined,
+          licensedDid: licensed ? authDid! : undefined,
           kind,
           q: (request.query.q ?? '').trim() || undefined,
+          docHash,
           limit: limitOf(request.query.limit),
         }),
       };
@@ -1101,6 +1262,12 @@ export function buildServer(store: IdifStore) {
   </body>`;
     },
   );
+
+  app.get('/invites', async (request, reply) => {
+    const viewer = bearerDid(request.headers);
+    if (!viewer) return reply.code(401).send({ error: 'authentication required' });
+    return { items: await store.invitesFor(viewer) };
+  });
 
   app.get<{ Querystring: { did?: string; q?: string; mine?: string; limit?: string } }>(
     '/projects',
@@ -1371,19 +1538,43 @@ async function createKycProviderSession(
 }
 
 async function main(): Promise<void> {
+  if (!process.env.AUTH_SECRET) {
+    throw new Error('AUTH_SECRET is required; refusing to start without session verification');
+  }
+  if (process.env.NODE_ENV === 'production' && AUTO_CONFIRM) {
+    throw new Error('IDIF_AUTO_CONFIRM is not allowed in production');
+  }
+  if (process.env.NODE_ENV === 'production' && !CONFIRM_SERVICE) {
+    throw new Error('IDIF_CONFIRM_SERVICE=1 is required in production');
+  }
   const pool = createPool();
   const chain = chainRelayFromEnv();
+  if (REQUIRE_CHAIN_CONFIRMATION && !chain) {
+    throw new Error(
+      'IDIF_CONFIRM_REQUIRE_CHAIN=1 requires an L1 relay (IDIF_CHAIN_ANCHOR=1)',
+    );
+  }
   const store = new IdifStore(pool, {
     autoConfirm: AUTO_CONFIRM,
     kycIssuer: KYC_ISSUER,
     chain,
+    payments: paymentVerifierFromEnv(),
+    requireChainConfirmation: REQUIRE_CHAIN_CONFIRMATION,
   });
   const app = buildServer(store);
   await ensureSchema(pool);
   // Start only after the schema exists so the recovery pass can read rows.
   const stopAnchors = store.startAnchorWorker();
+  const stopConfirmation = CONFIRM_SERVICE
+    ? store.startConfirmationWorker()
+    : () => undefined;
+  const stopSettlement = CONFIRM_SERVICE
+    ? store.startSettlementWorker()
+    : () => undefined;
   app.addHook('onClose', async () => {
     stopAnchors();
+    stopConfirmation();
+    stopSettlement();
     await pool.end();
   });
   await app.listen({ port: PORT, host: HOST });

@@ -69,35 +69,14 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
   );
   const projectId = params.projectId || ownedProject?.groupId || ownedProject?.id;
 
-  const [seconds, setSeconds] = useState(9858); // Initial ~02:44:18
+  const [seconds, setSeconds] = useState(0);
   const [sessionActive, setSessionActive] = useState(true);
   const [noteInput, setNoteInput] = useState("");
 
-  const [tasks, setTasks] = useState<TaskItem[]>([
-    {
-      id: "task-1",
-      title: "Audit zero-knowledge circuit constraints",
-      description: "Plonk prover verify suite passed with 0 delta errors",
-      status: "done",
-      assignee: "Elena Vance",
-    },
-    {
-      id: "task-2",
-      title: "Implement decentralized airspace handoff",
-      description: "Routing sub-second peer-to-peer node claims",
-      status: "in-progress",
-      assignee: "Marcus Thorne",
-    },
-    {
-      id: "task-3",
-      title: "Draft Paris Convention schematic claims",
-      description: "Prepare legal claims and notarized technical figures",
-      status: "open",
-      assignee: "Legal Counsel",
-    },
-  ]);
+  const [tasks, setTasks] = useState<TaskItem[]>([]);
 
   const [messages, setMessages] = useState<MessageItem[]>([]);
+  const [messagesError, setMessagesError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isBackendLive || !projectId) return;
@@ -105,6 +84,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
     listGroupMessages(projectId)
       .then((rows) => {
         if (cancelled) return;
+        setMessagesError(null);
         setMessages(rows.map((row) => ({
           senderDid: row.from,
           senderName: row.from.slice(0, 18),
@@ -113,7 +93,12 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
           timestamp: new Date(row.ts).toISOString(),
         })));
       })
-      .catch(() => undefined);
+      .catch((error) => {
+        if (cancelled) return;
+        setMessagesError(
+          error instanceof Error ? error.message : 'Could not load session notes.',
+        );
+      });
     return () => { cancelled = true; };
   }, [projectId]);
 
@@ -126,7 +111,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
     return () => clearInterval(interval);
   }, [sessionActive]);
 
-  const accrualAmount = ((seconds / 3600) * 110).toFixed(1);
+  const sessionHours = (seconds / 3600).toFixed(2);
 
   // Reliable navigation back to the source project
   const handleBack = () => {
@@ -156,7 +141,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
         {
           projectId,
           hours: Number((seconds / 3600).toFixed(2)),
-          desc: "Air-gapped secure enclave session sealed & verified",
+          desc: "Workspace session recorded",
           periodStart: new Date(Date.now() - seconds * 1000).toISOString(),
           periodEnd: new Date().toISOString(),
           status: "submitted",
@@ -165,7 +150,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
         { from: activeDid, to: projectId },
       );
       toast.show(
-        "Session sealed ✦ Worklog cryptographically anchored to the ledger",
+        "Session recorded. Worklog submitted to the ledger.",
         "success",
       );
     } catch (e) {
@@ -281,7 +266,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
               color: "#A39B8F",
             }}
           >
-            Project Aether Enclave
+            {ownedProject?.title ?? "Project workspace"}
           </Text>
         </View>
 
@@ -402,7 +387,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   color: "#A39B8F",
                 }}
               >
-                Accrued Value
+                Session Hours
               </Text>
               <Text
                 style={{
@@ -411,7 +396,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   color: "#E0A01B",
                 }}
               >
-                {accrualAmount} IDIF
+                {sessionHours} hrs
               </Text>
               <Text
                 style={{
@@ -420,7 +405,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   color: "#A39B8F",
                 }}
               >
-                ~${(Number(accrualAmount) * 3).toFixed(0)} USD
+                Local session
               </Text>
             </View>
 
@@ -434,16 +419,17 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   color: "#A39B8F",
                 }}
               >
-                Locked Rate
+                Project
               </Text>
               <Text
+                numberOfLines={1}
                 style={{
                   fontFamily: "PlusJakartaSans_700Bold",
-                  fontSize: 16,
+                  fontSize: 14,
                   color: "#FFFFFF",
                 }}
               >
-                110 IDIF
+                {ownedProject?.title ?? "No project"}
               </Text>
               <Text
                 style={{
@@ -452,39 +438,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   color: "#A39B8F",
                 }}
               >
-                Per verified hour
-              </Text>
-            </View>
-
-            <View style={{ width: 1, backgroundColor: "#35302A" }} />
-
-            <View style={{ flex: 1, alignItems: "center", gap: 2 }}>
-              <Text
-                style={{
-                  fontFamily: "Inter_400Regular",
-                  fontSize: 11,
-                  color: "#A39B8F",
-                }}
-              >
-                Escrow Locked
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "PlusJakartaSans_700Bold",
-                  fontSize: 16,
-                  color: "#3DBE7A",
-                }}
-              >
-                4,500 IDIF
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "Inter_400Regular",
-                  fontSize: 10,
-                  color: "#3DBE7A",
-                }}
-              >
-                Guaranteed
+                Selected workspace
               </Text>
             </View>
           </View>
@@ -512,142 +466,6 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
               {sessionActive
                 ? "End Session & Record Worklog"
                 : "Session Sealed & Anchored"}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Protected Technical Asset Viewer */}
-        <View
-          style={{
-            backgroundColor: "#1E1B16",
-            borderRadius: 20,
-            padding: 18,
-            borderWidth: 1,
-            borderColor: "#35302A",
-            gap: 14,
-          }}
-        >
-          <View style={{ gap: 2 }}>
-              <Text
-                style={{
-                  fontFamily: "PlusJakartaSans_600SemiBold",
-                  fontSize: 15,
-                  color: "#FFFFFF",
-                }}
-              >
-                drone_mesh_protocol_v2.pdf
-              </Text>
-              <Text
-                style={{
-                  fontFamily: "Inter_400Regular",
-                  fontSize: 12,
-                  color: "#A39B8F",
-                }}
-              >
-                Air-gapped technical blueprint (28 pages · 2.4 MB)
-              </Text>
-            </View>
-
-          {/* Viewer Preview Canvas */}
-          <View
-            style={{
-              height: 120,
-              borderRadius: 14,
-              backgroundColor: "#14110C",
-              borderWidth: 1,
-              borderColor: "#2A251F",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: 16,
-              position: "relative",
-              overflow: "hidden",
-            }}
-          >
-            {/* Watermark */}
-            <Text
-              style={{
-                position: "absolute",
-                fontFamily: "Inter_600SemiBold",
-                fontSize: 10,
-                color: "rgba(224,160,27,0.1)",
-                letterSpacing: 2,
-                transform: [{ rotate: "-8deg" }],
-              }}
-            >
-              IDIF ENCLAVE · ATTESTED SESSION ONLY · DO NOT EXPORT
-            </Text>
-
-            {/* View Only Badge - top-right corner of canvas */}
-            <View
-              style={{
-                position: "absolute",
-                top: 8,
-                right: 8,
-                backgroundColor: "rgba(224,160,27,0.15)",
-                borderWidth: 1,
-                borderColor: "rgba(224,160,27,0.35)",
-                paddingHorizontal: 7,
-                paddingVertical: 3,
-                borderRadius: 6,
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: "Inter_600SemiBold",
-                  fontSize: 9,
-                  color: "#E0A01B",
-                  letterSpacing: 0.4,
-                }}
-              >
-                VIEW ONLY
-              </Text>
-            </View>
-
-            <Text
-              style={{
-                fontFamily: "Inter_500Medium",
-                fontSize: 13,
-                color: "#FFFFFF",
-              }}
-            >
-              Cryptographic Mesh Specification v2.4
-            </Text>
-            <Text
-              style={{
-                fontFamily: "Inter_400Regular",
-                fontSize: 11,
-                color: "#A39B8F",
-                marginTop: 4,
-              }}
-            >
-              Zero-knowledge circuit schematic watermarked for session{" "}
-              {activeDid.slice(0, 14)}…
-            </Text>
-          </View>
-
-          <TouchableOpacity
-            onPress={() =>
-              toast.show("Air-gapped full viewer loaded in enclave", "info")
-            }
-            activeOpacity={0.75}
-            style={{
-              alignSelf: "flex-start",
-              paddingVertical: 6,
-              paddingHorizontal: 10,
-              borderRadius: 8,
-              backgroundColor: "#25211B",
-              borderWidth: 1,
-              borderColor: "#35302A",
-            }}
-          >
-            <Text
-              style={{
-                fontFamily: "Inter_600SemiBold",
-                fontSize: 12,
-                color: "#E0A01B",
-              }}
-            >
-              Open Full Enclave Viewer →
             </Text>
           </TouchableOpacity>
         </View>
@@ -790,6 +608,17 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
           >
             Verified Session Notes ({messages.length})
           </Text>
+
+          {messagesError && (
+            <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 12, color: '#FFB4AB' }}>
+              {messagesError}
+            </Text>
+          )}
+          {!messagesError && messages.length === 0 && (
+            <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 12, color: '#A39B8F' }}>
+              No session notes yet.
+            </Text>
+          )}
 
           <View style={{ gap: 10 }}>
             {messages.map((m, idx) => {

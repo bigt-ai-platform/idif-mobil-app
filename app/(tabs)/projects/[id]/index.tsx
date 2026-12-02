@@ -120,7 +120,7 @@ export default function ProjectOverviewScreen() {
           }
         />
       ) : null}
-      <RecentActivityCard />
+      <RecentActivityCard project={project} />
       {/* <QuickActions projectId={id} /> */}
     </View>
   );

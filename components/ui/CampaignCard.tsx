@@ -39,7 +39,7 @@ export function CampaignCard({
       ) : (
         <View className="w-full h-24 rounded-xl mb-3 bg-stone-800/80 items-center justify-center border border-stone-700/50">
           <Text className="text-stone-500 font-semibold text-sm">
-            {campaign.title.slice(0, 20)}
+            No cover image
           </Text>
         </View>
       )}

@@ -76,6 +76,47 @@ check('ESCROW_ENABLED is false', !isEscrow, isEscrow ? 'ESCROW_ENABLED is true' 
 check("PLAN_PURCHASE_MODE is 'none'", planMode === 'none', `PLAN_PURCHASE_MODE is '${planMode}'`);
 check('E2E test hooks are disabled', !e2eEnabled, e2eEnabled ? 'EXPO_PUBLIC_E2E=1' : 'OK');
 
+// 1b. Version metadata must agree across the app, package and Android code.
+const appManifest = JSON.parse(read('app.json')).expo ?? {};
+const packageManifest = JSON.parse(read('package.json'));
+const declaredVersion = String(appManifest.version ?? '');
+const declaredCode = Number(appManifest.android?.versionCode ?? 0);
+const expectedCode = (() => {
+  const [major = 0, minor = 0, patch = 0] = declaredVersion
+    .split('.')
+    .map((part) => Number(part) || 0);
+  return major * 1_000_000 + minor * 1_000 + patch;
+})();
+check(
+  'App and package versions match',
+  declaredVersion.length > 0 && declaredVersion === packageManifest.version,
+  `app.json=${declaredVersion} package.json=${packageManifest.version}`,
+);
+check(
+  'Android versionCode matches the semantic version',
+  declaredCode === expectedCode,
+  `versionCode=${declaredCode} expected=${expectedCode}`,
+);
+const splashSource = read(path.join('app', 'index.tsx'));
+check(
+  'Splash version reads expo-application',
+  /Application\.nativeApplicationVersion/.test(splashSource),
+  /Application\.nativeApplicationVersion/.test(splashSource)
+    ? 'OK'
+    : 'app/index.tsx does not read the native application version',
+);
+const easManifest = JSON.parse(read('eas.json'));
+const productionProfile = easManifest.build?.production ?? {};
+check(
+  'EAS uses the local versionCode',
+  easManifest.cli?.appVersionSource === 'local' &&
+    productionProfile.autoIncrement !== true,
+  easManifest.cli?.appVersionSource === 'local' &&
+  productionProfile.autoIncrement !== true
+    ? 'OK'
+    : 'eas.json must set cli.appVersionSource="local" and leave autoIncrement off',
+);
+
 // 2. Backend service URLs
 // Missing or local URLs must fail the audit: a production app must never fall
 // back to 10.0.2.2 / 127.0.0.1 (see services/backend/config.ts).
@@ -109,10 +150,31 @@ if (isLiveMode) {
     !l1RawIp,
     l1RawIp ? `EXPO_PUBLIC_L1_ORDER_URL is a raw IP (${l1})` : 'OK',
   );
+
+  // dai auth/gateway/indexer/feed are separate services. Pointing them all at
+  // the IDIF backend (which only owns /api) breaks sign-in challenge-response
+  // and uploads even though every URL looks like valid HTTPS.
+  const daiRoles = ['AUTH', 'GATEWAY', 'INDEXER', 'FEED', 'DAI'] as const;
+  const normalized = (name: string) =>
+    (process.env[`EXPO_PUBLIC_${name}_URL`] ?? '').trim().replace(/\/+$/, '');
+  const idifUrl = normalized('IDIF');
+  const equalToIdif = daiRoles.filter((role) => normalized(role) === idifUrl);
+  const duplicateServices = daiRoles.filter(
+    (role, index) => daiRoles.findIndex((other) => normalized(other) === normalized(role)) !== index,
+  );
+  check(
+    'dai services use their own endpoints',
+    equalToIdif.length === 0 && duplicateServices.length === 0,
+    equalToIdif.length > 0
+      ? `Points at EXPO_PUBLIC_IDIF_URL: ${equalToIdif.join(', ')}`
+      : duplicateServices.length > 0
+        ? `Duplicate service URLs: ${duplicateServices.join(', ')}`
+        : 'OK',
+  );
 }
 
 // Optional endpoints are allowed to be unset, but must be safe when present.
-const optionalUrls = ['EXPO_PUBLIC_CONFIG_URL', 'EXPO_PUBLIC_OTA_BASE'];
+const optionalUrls = ['EXPO_PUBLIC_CONFIG_URL', 'EXPO_PUBLIC_OTA_BASE', 'EXPO_PUBLIC_APP_URL'];
 const badOptional = optionalUrls.filter((name) => {
   const value = (process.env[name] ?? '').trim();
   return value.length > 0 && !isProductionUrl(value);
@@ -122,6 +184,32 @@ check(
   badOptional.length === 0,
   badOptional.length === 0 ? 'OK' : `Invalid: ${badOptional.join(', ')}`,
 );
+
+// The minimum-version gate downloads a real JSON document. A /config.json
+// setting that nothing publishes would leave the gate with nothing to read.
+const configUrl = (process.env.EXPO_PUBLIC_CONFIG_URL ?? '').trim();
+if (configUrl.endsWith('/config.json')) {
+  const publishedConfigPath = path.join('public', 'config.json');
+  const publishedConfigExists = fs.existsSync(path.join(ROOT, publishedConfigPath));
+  let publishedConfig: { latestVersion?: string; minSupportedVersion?: string } = {};
+  if (publishedConfigExists) {
+    try {
+      publishedConfig = JSON.parse(read(publishedConfigPath));
+    } catch {
+      publishedConfig = {};
+    }
+  }
+  check(
+    'Published config.json exists',
+    publishedConfigExists,
+    publishedConfigExists ? publishedConfigPath : `Missing ${publishedConfigPath}`,
+  );
+  check(
+    'Published config.json tracks the app version',
+    publishedConfig.latestVersion === declaredVersion,
+    `config.json=${publishedConfig.latestVersion ?? 'missing'} app.json=${declaredVersion}`,
+  );
+}
 
 // 3. Legal URLs Audit
 const legalUrlsMatch = configFile.match(/export const LEGAL_URLS\s*=\s*({[\s\S]*?})\s*as const/);
@@ -280,6 +368,155 @@ check(
   'i18n parity across all 12 languages',
   localeProblems.length === 0,
   localeProblems.length === 0 ? 'OK' : localeProblems.join('; '),
+);
+
+
+// 7. Demo fixtures and simulated copy must not reach production code paths
+//
+// Scan the shipped source (not tests, data fixtures or dev-only routes) for
+// demo identities, demo campaigns and fabricated payment references. A small
+// allowlist file documents reviewed exceptions instead of weakening the scan.
+const DEMO_PATTERN = /AquaLoop|aqualoop|ada-okoye|ben-iro|talia-osei|nimbusworks|neelesh-chaudhary|priya-sharma|kai-western|aurora-solitude|\bSimulat|demo profile|SIM-|Desiccant wheel|Research contribution|2026-11-15|Lead Cryptographer|testnet mesh|big1q7|Project pledge/;
+const SCAN_DIRS = ['app', 'components', 'services', 'hooks', 'store', 'utils'];
+const allowlistPath = path.join(ROOT, 'scripts', 'release-allowlist.json');
+const allowlist = fs.existsSync(allowlistPath)
+  ? (JSON.parse(read(path.join('scripts', 'release-allowlist.json'))).entries ?? [])
+  : [];
+
+function walkSource(dir: string, acc: string[] = []): string[] {
+  for (const entry of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+    const relative = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (['node_modules', '.expo', 'android', 'ios', 'out', 'web-build'].includes(entry.name)) continue;
+      walkSource(relative, acc);
+    } else if (/\.(ts|tsx|js|jsx|json)$/.test(entry.name)) {
+      acc.push(relative);
+    }
+  }
+  return acc;
+}
+
+const demoViolations: string[] = [];
+const demoScanFiles = [
+  ...SCAN_DIRS.flatMap((dir) => walkSource(dir)),
+  path.join('locales', 'en.json'),
+];
+for (const file of demoScanFiles) {
+  const lines = read(file).split(/\r?\n/);
+  lines.forEach((line, index) => {
+    if (!DEMO_PATTERN.test(line)) return;
+    const allowed = allowlist.some(
+      (entry: { path?: string; line?: string }) =>
+        entry.path === file && (!entry.line || line.includes(entry.line)),
+    );
+    if (!allowed) demoViolations.push(`${file}:${index + 1}`);
+  });
+}
+check(
+  'No demo fixtures or simulated copy in shipped code',
+  demoViolations.length === 0,
+  demoViolations.length === 0 ? 'OK' : `Found: ${demoViolations.slice(0, 8).join(', ')}`,
+);
+
+// 8. Every literal t('key') used in code must exist in English
+const usedKeys = new Set<string>();
+const keyPattern = /\bt\(\s*(['"])([A-Za-z0-9_.\-]+)\1/g;
+for (const file of SCAN_DIRS.flatMap((dir) => walkSource(dir))) {
+  if (!/\.(ts|tsx)$/.test(file)) continue;
+  const source = read(file);
+  for (const match of source.matchAll(keyPattern)) usedKeys.add(match[2]);
+}
+const missingKeys = [...usedKeys].filter((key) => !enKeys.has(key)).sort();
+check(
+  'All t() keys exist in en.json',
+  missingKeys.length === 0,
+  missingKeys.length === 0 ? 'OK' : `Missing: ${missingKeys.join(', ')}`,
+);
+
+// 9. The demo-data switch is a developer tool, not a production setting
+check(
+  'Settings gates the demo-data switch',
+  /DEV_TOOLS_ENABLED\s*\?\s*<DemoDataSection/.test(settingsSource),
+  /DEV_TOOLS_ENABLED\s*\?\s*<DemoDataSection/.test(settingsSource)
+    ? 'OK'
+    : 'DemoDataSection is rendered unconditionally',
+);
+
+// 10. Every literal navigation target must resolve to a file under app/
+const routeFiles = walkSource('app').filter((file) => file.endsWith('.tsx'));
+
+function routePatterns(file: string): RegExp[] {
+  let route = file.replace(/^app/, '').replace(/\.tsx$/, '');
+  if (route.endsWith('/index')) route = route.slice(0, -'/index'.length);
+  if (!route) route = '/';
+  const compile = (segments: string[]) => {
+    const source = segments
+      .map((segment) =>
+        segment.startsWith('[') && segment.endsWith(']')
+          ? '[^/]+'
+          : segment.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+      )
+      .join('/');
+    return new RegExp(`^/${source || ''}$`);
+  };
+  const absolute = route.split('/').filter(Boolean);
+  const withoutGroups = absolute.filter((segment) => !segment.startsWith('('));
+  const patterns = [compile(absolute)];
+  if (withoutGroups.length !== absolute.length) {
+    patterns.push(compile(withoutGroups));
+  }
+  return patterns;
+}
+
+const routeMatchers = routeFiles.flatMap(routePatterns);
+const navigationTargets = new Map<string, string>(); // target -> file
+for (const file of walkSource('app').filter((entry) => /\.(tsx|ts)$/.test(entry))) {
+  const source = read(file);
+  const patterns = [
+    /router\.(?:push|replace)\(\s*(['"])([^'"]+)\1/g,
+    /\bhref=(['"])([^'"]+)\1/g,
+  ];
+  for (const pattern of patterns) {
+    for (const match of source.matchAll(pattern)) {
+      const target = match[2];
+      if (!target.startsWith('/')) continue;
+      if (target.includes('${')) continue;
+      navigationTargets.set(target.split('?')[0], file);
+    }
+  }
+}
+const unresolvedRoutes = [...navigationTargets].filter(
+  ([target]) => !routeMatchers.some((matcher) => matcher.test(target)),
+);
+check(
+  'Every literal navigation target resolves under app/',
+  unresolvedRoutes.length === 0,
+  unresolvedRoutes.length === 0
+    ? `OK (${navigationTargets.size} targets)`
+    : `Unresolved: ${unresolvedRoutes
+        .slice(0, 8)
+        .map(([target, file]) => `${target} (${file})`)
+        .join(', ')}`,
+);
+
+const staleCampaignPaths = walkSource('app')
+  .concat(walkSource('components'))
+  .filter((file) => /\.(tsx|ts)$/.test(file))
+  .flatMap((file) => {
+    const lines = read(file).split(/\r?\n/);
+    return lines
+      .map((line, index) => ({ line, index }))
+      .filter(
+        ({ line }) =>
+          /\/funding\/\$\{/.test(line) &&
+          !/\/funding\/(campaign|support|backers)\/\$\{/.test(line),
+      )
+      .map(({ index }) => `${file}:${index + 1}`);
+  });
+check(
+  'Campaign links use the /funding/campaign/<id> route',
+  staleCampaignPaths.length === 0,
+  staleCampaignPaths.length === 0 ? 'OK' : staleCampaignPaths.join(', '),
 );
 
 // Summary Output

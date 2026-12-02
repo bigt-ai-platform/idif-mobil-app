@@ -138,6 +138,8 @@ if [ "$SKIP_BUILD" = 0 ]; then
   # the public web host. Explicit env values still win.
   export EXPO_PUBLIC_IDIF_URL="${EXPO_PUBLIC_IDIF_URL:-https://$WEB_HOST/api}"
   export EXPO_PUBLIC_KYC_URL="${EXPO_PUBLIC_KYC_URL:-https://$WEB_HOST/api}"
+  export EXPO_PUBLIC_APP_URL="${EXPO_PUBLIC_APP_URL:-https://$WEB_HOST}"
+  export EXPO_PUBLIC_CONFIG_URL="${EXPO_PUBLIC_CONFIG_URL:-https://$WEB_HOST/config.json}"
   export EXPO_PUBLIC_CRASH_REPORT_URL="${EXPO_PUBLIC_CRASH_REPORT_URL:-https://$WEB_HOST/api/crashes}"
   export EXPO_PUBLIC_L1_ORDER_URL="${EXPO_PUBLIC_L1_ORDER_URL:-https://$WEB_HOST/l1}"
 
@@ -181,6 +183,7 @@ if [ "$SKIP_BUILD" = 0 ]; then
     npm ci --no-audit --no-fund || die "npm ci failed"
   fi
   info "Exporting the IDIF web build (expo export)…"
+  node scripts/assetlinks.mjs || die "could not generate assetlinks.json"
   rm -rf web-build
   npx expo export --platform web --output-dir web-build --clear \
     || die "expo export failed"

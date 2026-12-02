@@ -11,7 +11,11 @@ import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 import { useRouter } from "expo-router";
 import { Header } from "../../../components/ui/Header";
 import { useT } from "@/hooks/useT";
-import { DEMO_GUIDE_PDF_PATH, USE_MOCK_API } from "@/constants/config";
+import {
+  USER_GUIDE_PDF_PATH,
+  USE_MOCK_API,
+  isBackendLive,
+} from "@/constants/config";
 import { regionalAssetUrl } from "@/services/regionService";
 
 const TAB_BAR_HEIGHT = 80;
@@ -25,8 +29,8 @@ interface GuideStep {
   body: string;
 }
 
-/** Seven-step AQUA-1 “AquaLoop” demo. Each row deep-links to the live screen
- *  (docs/idif-demo.md is the long-form version). */
+/** Seven-step walkthrough from idea to funded licence. Each row deep-links to
+ *  the live screen. */
 const STEPS: GuideStep[] = [  {
     id: "ip",
     route: "/publish",
@@ -85,7 +89,7 @@ const STEPS: GuideStep[] = [  {
   },
 ];
 
-/** Full-wallet demo: create the PQ + EC wallet file, inspect the fee, then pay
+/** Full-wallet guide: create the PQ + EC wallet file, inspect the fee, then pay
  *  with BIG and with the Ethereum (EC) key. Mirrors the companion wallet. */
 const WALLET_STEPS: GuideStep[] = [
   {
@@ -122,7 +126,7 @@ const WALLET_STEPS: GuideStep[] = [
   },
 ];
 
-export default function IdifDemoGuideScreen() {
+export default function IdifUserGuideScreen() {
   const router = useRouter();
   const { t } = useT();
   const insets = useSafeAreaInsets();
@@ -158,7 +162,7 @@ export default function IdifDemoGuideScreen() {
   return (
     <SafeAreaView className="flex-1 bg-[#14110C]">
       <StatusBar barStyle="light-content" />
-      <Header title={t("guide.title", "IDIF demo guide")} showBack />
+      <Header title={t("guide.title", "IDIF user guide")} showBack />
 
       <ScrollView
         className="flex-1 px-4 py-2"
@@ -166,12 +170,12 @@ export default function IdifDemoGuideScreen() {
         contentContainerStyle={{ paddingBottom: TAB_BAR_HEIGHT + insets.bottom + 24 }}
       >
         <Text className="text-white text-base font-bold mb-1">
-          {t("guide.heading", "Two live demos — full wallet file and AQUA-1")}
+          {t("guide.heading", "Two walkthroughs — wallet and funding")}
         </Text>
         <Text className="text-[#B9AC98] text-xs leading-5 mb-4">
           {t(
             "guide.intro",
-            "Start with the full wallet file (post-quantum + Ethereum keys) to review fees and pay with BIG or Ethereum, then follow AQUA-1 from idea to funded licence. Every step anchors a signed social.* record and reads the rebuildable projection. Use a live backend and a funded test key; a single install holds one sign-in identity and one wallet file.",
+            "Start with the full wallet file (post-quantum + Ethereum keys) to review fees and pay with BIG or Ethereum, then follow the path from idea to funded licence. Every step anchors a signed social.* record and reads the rebuildable projection. Use a live backend and your own funded wallet; a single install holds one sign-in identity and one wallet file.",
           )}
         </Text>
 
@@ -187,12 +191,12 @@ export default function IdifDemoGuideScreen() {
         ) : null}
 
         <Text className="text-[#B9AC98] text-[11px] font-semibold uppercase tracking-wider mb-2 mt-1">
-          {t("guide.walletSection", "Full-wallet demo — wallet file, fees & payments")}
+          {t("guide.walletSection", "Full-wallet guide — wallet file and USDT payments")}
         </Text>
         {WALLET_STEPS.map(renderStep)}
 
         <Text className="text-[#B9AC98] text-[11px] font-semibold uppercase tracking-wider mb-2 mt-4">
-          {t("guide.aquaSection", "AQUA-1 — idea to funded licence")}
+          {t("guide.aquaSection", "From idea to funded licence")}
         </Text>
         {STEPS.map(renderStep)}
 
@@ -208,36 +212,29 @@ export default function IdifDemoGuideScreen() {
           </Text>
         </View>
 
-        <View className="mt-3 p-4 rounded-2xl border border-[#35302A] bg-[#1D1A16]">
-          <Text className="text-white text-xs font-bold mb-2">
-            {t("guide.statusTitle", "Live status")}
-          </Text>
-          <Text className="text-[#B9AC98] text-xs leading-5">
-            {t(
-              "guide.statusBody",
-              "Validated live: sign-in, publish/protect, IP register, project, certificate, licence, subscription and KYC. Wallet-file creation, export/import and device-credential unlock are live. Pledges verify the wallet's transaction id before anchoring; subscription payments still use the companion wallet handoff without verification. Space ACL/encrypted items, verified payouts and campaign creation are still being wired for a fully live run.",
-            )}
-          </Text>
-        </View>
-
-        <TouchableOpacity
-          activeOpacity={0.8}
-          onPress={() =>
-            void regionalAssetUrl(DEMO_GUIDE_PDF_PATH).then((url) =>
-              Linking.openURL(url).catch(() => undefined),
-            )
-          }
-          className="mt-3 p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex-row items-center justify-between"
-          accessibilityRole="button"
-          accessibilityLabel={t("guide.pdfAccessibility", "Download the demo guide as PDF")}
-        >
-          <Text className="text-amber-500 text-xs font-semibold">
-            {t("guide.pdf", "Demo guide (PDF)")}
-          </Text>
-          <Text className="text-amber-500 text-xs font-semibold">
-            {t("guide.download", "Download")} ↓
-          </Text>
-        </TouchableOpacity>
+        {/* The hosted PDF is still generated from the demo walkthrough source,
+            so only expose it in mock/developer builds until a neutral source
+            ships. */}
+        {!isBackendLive ? (
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() =>
+              void regionalAssetUrl(USER_GUIDE_PDF_PATH).then((url) =>
+                Linking.openURL(url).catch(() => undefined),
+              )
+            }
+            className="mt-3 p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 flex-row items-center justify-between"
+            accessibilityRole="button"
+            accessibilityLabel={t("guide.pdfAccessibility", "Download the user guide as PDF")}
+          >
+            <Text className="text-amber-500 text-xs font-semibold">
+              {t("guide.pdf", "User guide (PDF)")}
+            </Text>
+            <Text className="text-amber-500 text-xs font-semibold">
+              {t("guide.download", "Download")} ↓
+            </Text>
+          </TouchableOpacity>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );

@@ -1,5 +1,5 @@
 /**
- * Simulates network latency and optional failure for mock API calls.
+ * Adds mock latency and optional failure for local mock API calls.
  * Replace the body of each function with a real fetch() call later.
  */
 
@@ -26,7 +26,7 @@ export async function mockDelay<T>(
   const delay = Math.random() * (maxMs - minMs) + minMs;
   await new Promise<void>((resolve) => setTimeout(resolve, delay));
   if (__simulateFailure) {
-    throw new Error('Simulated network failure. Please try again.');
+    throw new Error('Mock network failure. Please try again.');
   }
   return value;
 }

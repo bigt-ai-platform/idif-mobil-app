@@ -18,7 +18,7 @@ export function useProject(id: string) {
     // this project; fetch once in the background.
     if (!isBackendLive || project || fetchedFor.current === id) return;
     fetchedFor.current = id;
-    void syncBackendState().catch(() => undefined);
+    void syncBackendState().catch((error) => console.warn('backend sync failed', error));
   }, [id, project]);
 
   return { project, loading: false, error: project ? null : 'Project not found.' };

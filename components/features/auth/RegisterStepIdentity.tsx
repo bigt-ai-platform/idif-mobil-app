@@ -51,7 +51,7 @@ export function RegisterStepIdentity({
         render={({ field: { value, onChange, onBlur } }) => (
           <Input
             label="Full Name"
-            placeholder="e.g. Aurora Solitude"
+            placeholder="Your full name"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -87,7 +87,7 @@ export function RegisterStepIdentity({
           <View className="gap-y-1">
             <Input
               label="Username"
-              placeholder="aurora.solitude"
+              placeholder="your.handle"
               value={value}
               onChangeText={onChange}
               onBlur={onBlur}

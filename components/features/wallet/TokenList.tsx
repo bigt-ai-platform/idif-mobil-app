@@ -52,7 +52,7 @@ export function TokenList({ tokens }: TokenListProps) {
             return (
               <Pressable
                 key={tok.tokenId}
-                onPress={() => router.push(`/funding/${tok.campaignId}` as any)}
+                onPress={() => router.push(`/funding/campaign/${tok.campaignId}` as any)}
                 className="p-3.5 flex-row items-center justify-between active:bg-surface-variant/40"
               >
                 <View className="flex-row items-center flex-1 mr-3">

@@ -21,6 +21,7 @@ import { type SearchResults } from '@/utils/search';
 import { searchService } from '@/services/searchService';
 import { useProfileStore } from '@/store/profileStore';
 import { useDebounce } from '@/hooks/useDebounce';
+import { AI_ASSIST_ENABLED } from '@/constants/config';
 
 const EMPTY_RESULTS: SearchResults = {
   ideas: [],
@@ -108,7 +109,7 @@ export default function GlobalSearchScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 40 }}
       >
-        {activeTab === 'ask' ? (
+        {AI_ASSIST_ENABLED && activeTab === 'ask' ? (
           <AskPanel />
         ) : isQueryEmpty ? (
           <RecentSearches onSelectQuery={setQuery} />

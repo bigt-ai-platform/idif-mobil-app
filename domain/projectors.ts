@@ -98,6 +98,9 @@ export interface NotificationItem {
   type?: string;
   read?: boolean;
   targetRoute?: string;
+  /** Invitation target, so the accept action can use the real group. */
+  groupId?: string;
+  inviteRole?: string;
 }
 
 export interface ProjectedState {
@@ -386,6 +389,7 @@ export function buildState(records: SignedRecord[]): ProjectedState {
           id: `inv-${r.txid}`, title: 'Collaboration invitation',
           body: `You have been invited to a project`, ts: r.ts,
           forDid: inv.inviteeDid, type: 'invitation', targetRoute: `/(tabs)/projects`,
+          groupId: inv.groupId, inviteRole: (r.payload as { role?: string }).role,
         });
       }
     });

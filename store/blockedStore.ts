@@ -8,6 +8,10 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {
+  saveUserState,
+  USER_STATE_KEYS,
+} from '@/services/backend/userState';
 
 interface BlockedState {
   blockedDids: string[];
@@ -21,15 +25,19 @@ export const useBlockedStore = create<BlockedState>()(
     (set, get) => ({
       blockedDids: [],
       block: (did) =>
-        set((s) =>
-          s.blockedDids.includes(did)
-            ? s
-            : { blockedDids: [...s.blockedDids, did] },
-        ),
+        set((s) => {
+          const blockedDids = s.blockedDids.includes(did)
+            ? s.blockedDids
+            : [...s.blockedDids, did];
+          void saveUserState(USER_STATE_KEYS.blocks, blockedDids);
+          return { blockedDids };
+        }),
       unblock: (did) =>
-        set((s) => ({
-          blockedDids: s.blockedDids.filter((d) => d !== did),
-        })),
+        set((s) => {
+          const blockedDids = s.blockedDids.filter((d) => d !== did);
+          void saveUserState(USER_STATE_KEYS.blocks, blockedDids);
+          return { blockedDids };
+        }),
       isBlocked: (did) => get().blockedDids.includes(did),
     }),
     {

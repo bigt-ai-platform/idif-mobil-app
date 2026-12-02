@@ -21,6 +21,8 @@ import {
 import { deliverAccountExport } from '@/services/accountExportFile';
 import { authenticateDevice } from '@/services/deviceAuth';
 import { getIdentity } from '@/services/backend/identity';
+import { getServerAccountExport } from '@/services/backend/api';
+import { isBackendLive } from '@/services/backend/config';
 
 export function ExportPanel() {
   const { t } = useT();
@@ -60,6 +62,13 @@ export function ExportPanel() {
         did: activeDid,
       };
 
+      // Include rows that only exist on the server (projections, campaigns,
+      // pledges and the synced preference blobs). A failed server read must not
+      // silently produce a partial export, so surface it as an error.
+      const serverData = isBackendLive
+        ? await getServerAccountExport()
+        : undefined;
+
       const payload = await accountService.export({
         did: activeDid,
         profile,
@@ -68,6 +77,7 @@ export function ExportPanel() {
           unknown
         >,
         selection,
+        serverData,
       });
       // Use the payload timestamp so the file name and `exportedAt` agree even
       // if building the payload took noticeable time.

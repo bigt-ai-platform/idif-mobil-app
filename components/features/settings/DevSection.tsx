@@ -37,6 +37,7 @@ function DevSectionBody() {
   } = useSettingsStore();
   const router = useRouter();
   const replaceLedger = useLedgerStore((s) => s.replace);
+  const setDemoDataEnabled = useSettingsStore((s) => s.setDemoDataEnabled);
 
   const [offsetDays, setOffsetDays] = useState(
     Math.round(getClockOffsetMs() / (1000 * 60 * 60 * 24)),
@@ -64,7 +65,10 @@ function DevSectionBody() {
         {
           text: t("settings.confirmReset", "Reset to Seed"),
           style: "destructive",
-          onPress: () => replaceLedger(seedLedger),
+          onPress: () => {
+            setDemoDataEnabled(true);
+            replaceLedger(seedLedger);
+          },
         },
       ],
     );
@@ -82,7 +86,7 @@ function DevSectionBody() {
     <SettingsGroup title={t("settings.developerTools", "Developer Tools")}>
       <SwitchRow
         icon={AlertTriangle}
-        label={t("settings.simulateFailure", "Simulate Chain / Wallet Failure")}
+        label={t("settings.simulateFailure", "Inject Chain / Wallet Failure")}
         subtitle={t(
           "settings.simulateFailureDesc",
           "Causes anchors and wallet payments to reject",

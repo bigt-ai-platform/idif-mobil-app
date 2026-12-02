@@ -94,7 +94,7 @@ async function liveSession(profilePatch?: Partial<IdentityProfile>): Promise<{ u
   const token = await login();
   const user = await userFromIdentity();
   // Populate the projection cache before the first screen paints.
-  await syncBackendState(user.id).catch(() => undefined);
+  await syncBackendState(user.id).catch((error) => console.warn('backend sync failed', error));
   return { user, session: sessionFor(user.id, token) };
 }
 

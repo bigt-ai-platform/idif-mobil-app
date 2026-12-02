@@ -3,6 +3,7 @@ import { View, Text, Pressable, ScrollView, Modal } from 'react-native';
 import { Avatar } from '@/components/ui/Avatar';
 import { RoleBadge } from '@/components/ui/RoleBadge';
 import { PERSON_DIRECTORY, type PersonSearchResult } from '@/utils/search';
+import { isBackendLive } from '@/services/backend/config';
 import { X, Check } from 'lucide-react-native';
 
 interface PersonPickerSheetProps {
@@ -22,7 +23,9 @@ export function PersonPickerSheet({
   onSelect,
   onClose,
 }: PersonPickerSheetProps) {
-  const availablePeople = PERSON_DIRECTORY.filter((p) => p.did !== excludeDid);
+  const availablePeople = isBackendLive
+    ? []
+    : PERSON_DIRECTORY.filter((p) => p.did !== excludeDid);
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
@@ -36,6 +39,11 @@ export function PersonPickerSheet({
           </View>
 
           <ScrollView className="py-2">
+            {availablePeople.length === 0 ? (
+              <Text className="text-xs text-muted px-3 py-4">
+                Enter the licensee&apos;s did:key manually below.
+              </Text>
+            ) : null}
             {availablePeople.map((person) => {
               const isSelected = selectedDid === person.did;
               return (

@@ -7,8 +7,9 @@ import {
   Modal,
   ActivityIndicator,
   Alert,
+  Linking,
 } from "react-native";
-import { mockDelay } from "../../../services/mockDelay";
+import { SUPPORT_EMAIL } from "@/constants/config";
 import { useT } from "@/hooks/useT";
 import { Icon } from "../../ui/Icon";
 import { X, Send } from "lucide-react-native";
@@ -30,18 +31,22 @@ export function FeedbackSheet({ visible, onClose }: FeedbackSheetProps) {
     if (!message.trim()) return;
     setSubmitting(true);
     try {
-      await mockDelay(null, 400, 700);
-      Alert.alert(
-        t("help.feedbackSentTitle", "Feedback Received"),
-        t(
-          "help.feedbackSentMsg",
-          "Thank you for helping us improve the IDIF platform!",
-        ),
+      const subject = encodeURIComponent(`[IDIF ${category}] Feedback`);
+      const body = encodeURIComponent(message.trim());
+      await Linking.openURL(
+        `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`,
       );
       setMessage("");
       onClose();
     } catch {
-      Alert.alert(t("common.error", "Error"), "Failed to submit feedback.");
+      Alert.alert(
+        t("common.error", "Error"),
+        t(
+          "help.feedbackFailed",
+          `Could not open your email app. Please write to ${SUPPORT_EMAIL}.`,
+          { email: SUPPORT_EMAIL },
+        ),
+      );
     } finally {
       setSubmitting(false);
     }

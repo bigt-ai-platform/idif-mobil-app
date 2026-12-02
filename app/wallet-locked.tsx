@@ -125,8 +125,31 @@ export default function WalletLockedRoute() {
         } else {
           router.replace("/(tabs)/projects");
         }
+      } else if (returnTo === "worklog") {
+        router.replace("/worklog");
       } else if (returnTo && returnTo.startsWith("/")) {
-        router.replace(returnTo as any);
+        // Only known in-app screens may be resumed after unlock. A crafted
+        // returnTo must never be able to bounce the user to an arbitrary path.
+        const allowed = [
+          "/(tabs)/publish/review",
+          "/(tabs)/funding",
+          "/(tabs)/projects",
+          "/funding/create",
+          "/funding/support",
+          "/funding/campaign",
+          "/projects",
+          "/worklog",
+        ];
+        const target = allowed.find(
+          (route) => returnTo === route || returnTo.startsWith(`${route}/`),
+        );
+        if (target) {
+          router.replace(returnTo as any);
+        } else if (router.canGoBack()) {
+          router.back();
+        } else {
+          goBack();
+        }
       } else if (router.canGoBack()) {
         router.back();
       } else {

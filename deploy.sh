@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# deploy.sh — publish the IDIF demo guide PDF and the Android release.
+# deploy.sh — publish the IDIF user guide PDF and the Android release.
 #
 #   ./deploy.sh                     # production: publish PDF + build/sign/upload the live APK
 #   ./deploy.sh --pdf-only          # only upload out/idif-demo-guide.pdf
@@ -14,7 +14,7 @@
 # (NEXT_PUBLIC_{AUTH,GATEWAY,INDEXER,FEED,IDIF,KYC,DAI,L1_ORDER,CRASH_REPORT}_URL
 # → EXPO_PUBLIC_*); an explicit EXPO_PUBLIC_* environment value wins.
 #
-# PDF: out/idif-demo-guide.pdf -> s3://apps/idif/docs/demo/idif.pdf
+# PDF: out/idif-demo-guide.pdf -> s3://apps/idif/docs/guide/idif.pdf
 # APK: delegates to ./deploy.apk.sh (same flags and environment).
 # Web: ./deploy/web.sh (static Expo export → nginx image → region Caddy).
 # Both: ./deployall.sh (web release + signed APK from the same tag).
@@ -35,7 +35,7 @@ S3_PREFIX="${S3_PREFIX:-idif}"
 PUBLIC_BASE_URL="${PUBLIC_BASE_URL:-https://s3.bigt.ai}"
 MC_IMAGE="${MC_IMAGE:-quay.io/minio/minio:latest}"
 PDF="${PDF:-$ROOT/out/idif-demo-guide.pdf}"
-PDF_OBJECT="${PDF_OBJECT:-docs/demo/idif.pdf}"
+PDF_OBJECT="${PDF_OBJECT:-docs/guide/idif.pdf}"
 
 PUBLISH_PDF=1
 PUBLISH_APK=1
@@ -144,9 +144,18 @@ publish_apk() {
     echo "apk: demo/mock build — exporting ALLOW_MOCK_RELEASE=1 on the demo channel"
     export ALLOW_MOCK_RELEASE=1
     export APP_ENV=demo
-  elif ! load_live_env; then
-    echo "apk: refusing to build without a live backend (use --demo for a mock build)" >&2
-    exit 1
+  else
+    # Same-origin production defaults used by deploy/web.sh and deployall.sh.
+    export EXPO_PUBLIC_IDIF_URL="${EXPO_PUBLIC_IDIF_URL:-https://idif.bigt.ai/api}"
+    export EXPO_PUBLIC_KYC_URL="${EXPO_PUBLIC_KYC_URL:-https://idif.bigt.ai/api}"
+    export EXPO_PUBLIC_APP_URL="${EXPO_PUBLIC_APP_URL:-https://idif.bigt.ai}"
+    export EXPO_PUBLIC_CONFIG_URL="${EXPO_PUBLIC_CONFIG_URL:-https://idif.bigt.ai/config.json}"
+    export EXPO_PUBLIC_CRASH_REPORT_URL="${EXPO_PUBLIC_CRASH_REPORT_URL:-https://idif.bigt.ai/api/crashes}"
+    export EXPO_PUBLIC_L1_ORDER_URL="${EXPO_PUBLIC_L1_ORDER_URL:-https://idif.bigt.ai/l1}"
+    if ! load_live_env; then
+      echo "apk: refusing to build without a live backend (use --demo for a mock build)" >&2
+      exit 1
+    fi
   fi
   export APP_ENV
   echo "apk: channel $APP_ENV"

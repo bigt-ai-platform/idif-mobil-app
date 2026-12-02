@@ -15,11 +15,11 @@ export function FingerprintField({ value, onCopy }: FingerprintFieldProps): Reac
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Fingerprint size={16} color="#FFBB39" />
-          <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_700Bold', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>Merkle Root File Hash</Text>
+          <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_700Bold', fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.5 }}>Combined SHA-256 Digest</Text>
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(97,222,151,0.15)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 }}>
           <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: '#61DE97' }} />
-          <Text style={{ color: '#61DE97', fontFamily: 'Inter_600SemiBold', fontSize: 10 }}>Enclave Pre-Validated</Text>
+          <Text style={{ color: '#61DE97', fontFamily: 'Inter_600SemiBold', fontSize: 10 }}>SHA-256 Verified</Text>
         </View>
       </View>
       

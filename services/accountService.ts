@@ -17,6 +17,7 @@ import {
   listCampaigns,
   listProjects,
   listSubscriptions,
+  deleteAccountData,
 } from './backend/api';
 import { deleteWalletContent } from '@/lib/wallet/storage';
 import {
@@ -53,6 +54,7 @@ export interface ExportInput {
   profile: Record<string, unknown>;
   settings: Record<string, unknown>;
   selection: AccountExportSelection;
+  serverData?: unknown;
   now?: Date;
 }
 
@@ -175,6 +177,21 @@ const accountService = {
 
     const failures: string[] = [];
 
+    // Delete server-side projections first. Wiping the device without telling
+    // the backend would leave the DID discoverable in /projects and /ip.
+    let serverReference: string | null = null;
+    if (isBackendLive) {
+      try {
+        const result = await deleteAccountData();
+        serverReference = result.referenceId;
+      } catch {
+        failures.push('server account');
+      }
+    }
+    if (failures.length > 0) {
+      return { success: false, referenceId: '', failures };
+    }
+
     // The encrypted wallet file and its device key.
     try {
       await deleteWalletContent();
@@ -209,7 +226,8 @@ const accountService = {
       failures.push('signing key');
     }
 
-    const referenceId = `DEL-${Date.now().toString(36).toUpperCase()}`;
+    const referenceId =
+      serverReference ?? `DEL-${Date.now().toString(36).toUpperCase()}`;
     return { success: failures.length === 0, referenceId, failures };
   },
 

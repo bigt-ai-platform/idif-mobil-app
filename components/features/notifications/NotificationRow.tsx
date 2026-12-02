@@ -44,7 +44,7 @@ export function NotificationRow({
     if (item.targetRoute) {
       router.push(item.targetRoute as any);
     } else if (item.campaignId) {
-      router.push(`/funding/${item.campaignId}` as any);
+      router.push(`/funding/campaign/${item.campaignId}` as any);
     } else if (item.type === 'license') {
       router.push('/ip/licenses');
     } else if (item.type === 'transfer' || item.type === 'invitation') {
@@ -90,7 +90,8 @@ export function NotificationRow({
           {isInvite && (
             <InlineInviteActions
               notificationId={item.id}
-              groupId={"a".repeat(64)}
+              groupId={item.groupId}
+              role={item.inviteRole}
               onHandled={() => onMarkRead(item.id)}
             />
           )}

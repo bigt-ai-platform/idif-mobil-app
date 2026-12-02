@@ -14,7 +14,6 @@ import { useRouter } from "expo-router";
 import {
   Plus,
   Search,
-  SlidersHorizontal,
   X,
   History,
   Fingerprint,
@@ -25,7 +24,6 @@ import {
   ArrowRight,
   PenLine,
   ShieldCheck,
-  ExternalLink,
   User,
 } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
@@ -326,7 +324,7 @@ function ProjectCard({
                   flexShrink: 0,
                 }}
               >
-                Merkle Root
+SHA-256 Digest
               </Text>
               <Text
                 numberOfLines={1}
@@ -370,7 +368,7 @@ function ProjectCard({
                   flexShrink: 0,
                 }}
               >
-                Zero-Knowledge
+Pending record
               </Text>
               <Text
                 numberOfLines={1}
@@ -381,7 +379,7 @@ function ProjectCard({
                   flex: 1,
                 }}
               >
-                ZKSNARK Verified
+Not yet confirmed
               </Text>
             </View>
             <CheckCircle2 size={16} color="#61DE97" />
@@ -633,7 +631,7 @@ function StatsBanner({ publishedCount }: { publishedCount: number }) {
               letterSpacing: -0.2,
             }}
           >
-            4.8 GB secured
+            {publishedCount} {publishedCount === 1 ? "record" : "records"} secured
           </Text>
           <Text
             style={{
@@ -647,21 +645,6 @@ function StatsBanner({ publishedCount }: { publishedCount: number }) {
           </Text>
         </View>
       </View>
-
-      <Pressable
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: 8,
-          backgroundColor: "#231F1A",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-        accessibilityRole="button"
-        accessibilityLabel="View stats"
-      >
-        <ExternalLink size={18} color="#D5C4AE" />
-      </Pressable>
     </View>
   );
 }
@@ -880,34 +863,6 @@ export default function ProjectsScreen() {
                   </Pressable>
                 )}
               </View>
-
-              <Pressable
-                style={({ pressed }) => ({
-                  width: 44,
-                  height: 44,
-                  borderRadius: 12,
-                  backgroundColor: "#1E1B16",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  opacity: pressed ? 0.8 : 1,
-                  position: "relative",
-                })}
-                accessibilityRole="button"
-                accessibilityLabel="Filter options"
-              >
-                <SlidersHorizontal size={20} color="#D5C4AE" />
-                <View
-                  style={{
-                    position: "absolute",
-                    top: 10,
-                    right: 10,
-                    width: 8,
-                    height: 8,
-                    borderRadius: 4,
-                    backgroundColor: "#FE581B",
-                  }}
-                />
-              </Pressable>
             </View>
 
             {/* Filter Pill Bar */}

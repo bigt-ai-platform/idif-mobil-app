@@ -1,4 +1,22 @@
 {
+  "join": {
+    "signedOutTitle": "초대를 수락하려면 로그인하세요",
+    "signedOutBody": "이 초대는 IDIF 지갑 키에 연결되어 있습니다. 로그인한 뒤 링크를 다시 열어 프로젝트에 참여하세요.",
+    "signIn": "로그인",
+    "missingCode": "이 초대 링크에는 코드가 없습니다.",
+    "loading": "초대 불러오는 중…",
+    "notFoundTitle": "초대를 찾을 수 없음",
+    "notFoundBody": "이 초대는 이미 사용되었거나 다른 지갑 키로 전송되었을 수 있습니다.",
+    "openProjects": "프로젝트 열기",
+    "acceptTitle": "초대를 받았습니다",
+    "acceptBody": "이 초대를 수락하여 프로젝트 워크스페이스에 참여하세요."
+  },
+  "push": {
+    "title": "알림",
+    "body": "IDIF는 기록이 확인되거나 캠페인에 자금이 모집되거나 협업자가 초대할 때 알림을 보냅니다. 나중에 설정에서 변경할 수 있습니다.",
+    "notNow": "나중에",
+    "enable": "사용"
+  },
   "auth": {
     "signIn": "로그인",
     "register": "계정 만들기",
@@ -85,7 +103,10 @@
     "rejected": "거부됨",
     "versions": "버전",
     "timestamp": "타임스탬프",
-    "certificate": "인증서"
+    "certificate": "인증서",
+    "title": "증명 및 인증서",
+    "shareTitle": "IDIF",
+    "shareMessage": "이 IDIF 증명 확인: {{url}}"
   },
   "common": {
     "language": "언어",
@@ -164,7 +185,7 @@
     "pendingAlert": "{{amount}} 약정이 정산 대기 중입니다. 확인되면 합계가 업데이트됩니다.",
     "fundsReceived": "자금 수령됨",
     "fundsReceivedDesc": "약정은 P2P로 지갑에 정산됩니다. 출금 절차가 필요 없습니다.",
-    "simulateWallet": "지갑에서 결제 시뮬레이션",
+    "simulateWallet": "지갑에서 결제",
     "stepAwaiting": "이체 대기 중...",
     "stepVerifying": "정산 확인 중...",
     "stepConfirmed": "온체인 확인 완료!",
@@ -206,7 +227,14 @@
       "pending": "대기 중",
       "verified": "확인됨",
       "failed": "실패"
-    }
+    },
+    "settlementConfirmed": "송금이 확인되었고 약정이 원장에 기록되었습니다.",
+    "stepPendingIndexer": "송금 확인됨 — 인덱서 조정을 기다리는 중",
+    "txIdHintLive": "지갑에서 반환된 거래 ID를 붙여넣으세요. 약정을 기록하기 전에 온체인에서 확인됩니다.",
+    "txIdHintMock": "비워 두면 로컬 모의 참조를 사용합니다. 모의 흐름에서는 아무 참조나 붙여넣을 수 있습니다.",
+    "txIdLabel": "거래 ID",
+    "txIdRequired": "송금 후 지갑에서 반환된 거래 ID를 입력하세요.",
+    "verifyTransfer": "송금 확인"
   },
   "feed": {
     "forYou": "추천",
@@ -307,7 +335,7 @@
     "dueInDays": "{{days}}일 후 마감",
     "requestQR": "결제 요청 QR",
     "walletOpened": "결제를 위해 외부 지갑을 열었습니다.",
-    "paymentSent": "시뮬레이션 결제 전송됨",
+    "paymentSent": "지갑에서 결제를 보냈습니다",
     "cancelConfirmTitle": "결제 요청을 취소할까요?",
     "cancelConfirmMsg": "이 요청이 취소 상태로 표시됩니다.",
     "confirmCancel": "예, 취소합니다",
@@ -318,7 +346,7 @@
     "entitlementsGained": "사용 가능한 권한",
     "storage": "암호화된 클라우드 스토리지",
     "campaignAccess": "캠페인 생성 및 자금 조달 액세스",
-    "premiumMatching": "AI 및 투자자 프리미엄 매칭",
+    "premiumMatching": "투자자 프리미엄 매칭",
     "continueToPayment": "결제로 계속",
     "paymentDetails": "정산 인계",
     "recipientAddress": "플랫폼 주소",
@@ -326,7 +354,7 @@
     "requiredMemo": "필수 메모",
     "openInWallet": "외부 지갑에서 열기",
     "txRefLabel": "거래 참조",
-    "txRefHint": "지갑에서 반환된 참조를 입력하거나 위의 시뮬레이션 인계를 사용하세요.",
+    "txRefHint": "송금 후 지갑에서 반환된 거래 참조를 붙여넣으세요.",
     "verifyAndAnchor": "확인 및 활성화",
     "subscribeSuccess": "구독이 활성화되었습니다!",
     "subscribeFailed": "결제 미완료",
@@ -351,7 +379,9 @@
     "recipientRequired": "수신자 DID를 입력하세요.",
     "invalidAmount": "유효한 금액을 입력하세요.",
     "requestCreatedTitle": "요청 생성됨",
-    "requestCreatedMsg": "결제 요청이 서명되고 온체인에 기록되었습니다."
+    "requestCreatedMsg": "결제 요청이 서명되고 온체인에 기록되었습니다.",
+    "noWalletTitle": "호환되는 지갑이 설치되어 있지 않습니다",
+    "noWalletMsg": "호환되는 지갑 앱을 설치하거나 결제 정보를 복사해 직접 송금하세요."
   },
   "identity": {
     "title": "신원 확인",
@@ -379,25 +409,28 @@
     "fact2Desc": "위조할 수 없는 암호화 서명만 DID에 기록됩니다.",
     "fact3Title": "규제 준수",
     "fact3Desc": "개인 신원을 노출하지 않고 금융 규제 준수를 증명합니다.",
-    "privacyTitle": "영지식 프라이버시",
-    "privacyNote": "IDIF는 영지식 신원 증명을 사용합니다. 여권, 신분증, 생체 데이터는 서버나 분산 원장에 저장되지 않으며 유효성과 인증 수준만 증명됩니다.",
-    "providerTitle": "시뮬레이션 신원 제공자",
-    "providerSubtitle": "신원 확인 및 발급자 증명을 시뮬레이션할 결과를 선택하세요.",
-    "anchoringAttestation": "ZK 증명 생성 및 증명 기록 중...",
-    "approveBasic": "기본 확인 승인",
-    "basicScope": "신분증 및 라이브니스 검사 통과",
-    "approveAccredited": "전문 투자자 승인",
-    "accreditedScope": "소득/자산 인증 확인됨",
-    "simulateReject": "거부 시뮬레이션",
+    "privacyTitle": "개인정보 없는 증명",
+    "privacyNote": "IDIF는 유효성, 등급, 발급자, 만료일 및 해시만 포함하는 개인정보 없는 증명을 기록합니다. 이 빌드는 여권, 신분증 또는 생체 데이터를 수집하거나 저장하지 않습니다. 외부 KYC 제공업체가 해당 데이터를 별도로 처리합니다.",
+    "providerTitle": "신원 확인",
+    "providerSubtitle": "신원 확인 제공자와 계속 진행하여 신원을 확인하고 증명을 발급하세요.",
+    "anchoringAttestation": "증명 기록 중...",
+    "approveBasic": "기본 확인 진행",
+    "basicScope": "정부 발급 신분증 및 라이브니스 검사",
+    "approveAccredited": "전문 투자자 확인 진행",
+    "accreditedScope": "소득 또는 자산 인증",
+    "simulateReject": "거부 테스트",
     "rejectScope": "문서를 읽을 수 없거나 유효하지 않음",
     "verifiedTitle": "신원 확인 완료!",
     "verifiedMsg": "DID가 온체인에서 확인되었습니다.",
     "rejectedTitle": "확인 거부됨",
-    "rejectedMsg": "시뮬레이션 제공자 오류: 문서가 만료되었거나 인식할 수 없는 국가 ID입니다.",
+    "rejectedMsg": "신원 제공자가 이 인증을 거부했습니다.",
     "kycRequiredTitle": "신원 확인 필요",
     "accreditedRequiredDesc": "지분 크라우드펀딩에 참여하려면 전문 투자자 확인이 필요합니다.",
     "basicRequiredDesc": "캠페인을 만들고 지급받으려면 신원 확인이 필요합니다.",
-    "verifyNow": "신원 확인"
+    "verifyNow": "신원 확인",
+    "notVerifiedTitle": "인증이 완료되지 않았습니다",
+    "pendingMsg": "신원 제공자가 아직 이 인증을 승인하지 않았습니다.",
+    "providerUnavailable": "신원 확인을 일시적으로 사용할 수 없습니다. 나중에 다시 시도해 주세요."
   },
   "settings": {
     "title": "설정",
@@ -455,7 +488,17 @@
     "testnet": "테스트넷",
     "paymentRail": "기본 결제 레일",
     "paymentRailDesc": "L1 주문 매칭 체인 · 수수료 없음",
-    "l1OrderChain": "L1 주문 체인"
+    "l1OrderChain": "L1 주문 체인",
+    "demoDataDesc": "예시 프로젝트, 캠페인, 기록을 불러옵니다. 활성화하는 동안 백엔드 동기화가 일시 중지됩니다.",
+    "demoDataOff": "데모 데이터를 지웠습니다. 백엔드 데이터를 다시 불러옵니다.",
+    "demoDataOn": "데모 데이터를 불러왔습니다. 끄기 전까지 백엔드 동기화가 일시 중지됩니다.",
+    "demoDataSection": "데모 데이터",
+    "demoDataToggle": "로컬 데모 데이터 사용",
+    "manageWalletKeys": "지갑 키 관리",
+    "manageWalletKeysDesc": "전체 지갑 파일 생성, 가져오기, 내보내기 또는 불러오기",
+    "walletSection": "지갑 및 키",
+    "walletSecurity": "지갑 보안",
+    "walletSecurityDesc": "키는 이 기기에 저장되며 OS 자격 증명으로 잠금 해제됩니다"
   },
   "help": {
     "title": "도움말 및 지원",
@@ -471,18 +514,17 @@
     "faq3Q": "구독이 자동 갱신되나요?",
     "faq3A": "아니요. IDIF는 투명성과 사용자 주권을 중시합니다. 구독은 매 기간 전에 명시적으로 확인해야 하며, 토큰 인계로 직접 정산됩니다.",
     "faq4Q": "마일스톤 기반 자금 조달은 어떻게 작동하나요?",
-    "faq4A": "캠페인 자금은 에스크로에 보관되며, 창작자가 후원자의 검증을 받은 마일스톤 증빙을 제출할 때마다 단계적으로 지급됩니다.",
+    "faq4A": "캠페인 자금은 후원자에서 창작자로 직접 이동합니다. 마일스톤 증빙은 원장에 기록되지만 IDIF가 자금을 에스크로로 보관하지는 않습니다.",
     "faq5Q": "내 개인 데이터는 어디에 저장되나요?",
-    "faq5A": "개인 정보는 온체인에 저장되지 않습니다. 검증 가능한 프라이버시를 보장하기 위해 암호화 지문(CID 및 영지식 해시)만 기록됩니다.",
+    "faq5A": "개인정보는 온체인에 저장되지 않습니다. 암호화 지문(CID 및 SHA-256 다이제스트)만 앵커되며, 이는 무결성을 증명하지만 기밀성을 보장하지는 않습니다.",
     "feedbackTitle": "피드백 보내기",
     "suggestion": "제안",
     "bug": "버그 신고",
     "question": "질문",
     "feedbackPlaceholder": "의견, 제안 또는 문제를 공유해 주세요...",
     "submitFeedback": "메시지 보내기",
-    "feedbackSentTitle": "피드백 접수됨",
-    "feedbackSentMsg": "IDIF 플랫폼 개선을 도와주셔서 감사합니다!",
-    "reportProblem": "문제 신고"
+    "reportProblem": "문제 신고",
+    "feedbackFailed": "이메일 앱을 열 수 없습니다. {{email}} 로 문의하세요."
   },
   "matching": {
     "recommendedForYou": "추천",
@@ -682,7 +724,9 @@
     "exportSuccess": "내보내기 준비 완료: {{file}}",
     "exportCancelled": "내보내기가 취소되었습니다",
     "exportFailed": "내보내기를 만들 수 없습니다. 다시 시도하세요.",
-    "blockedByReason": "차단됨: {{reason}}"
+    "blockedByReason": "차단됨: {{reason}}",
+    "verification": "계정 데이터 확인",
+    "verificationUnavailable": "실시간 데이터를 확인할 수 없습니다. 삭제하기 전에 다시 시도하세요."
   },
   "update": {
     "requiredTitle": "업데이트 필요",
@@ -752,7 +796,10 @@
     "expired": "만료됨",
     "newCount": "새 알림 {{count}}개",
     "member": "멤버",
-    "idifMember": "IDIF 멤버"
+    "idifMember": "IDIF 멤버",
+    "editProfile": "프로필 편집",
+    "editProfileHint": "이름, 역할, 기술",
+    "viewWallet": "보기"
   },
   "demo": {
     "banner": "데모 빌드입니다. 실제 체인에는 아무것도 기록되지 않습니다."
@@ -777,5 +824,64 @@
     "unavailable": "업데이트 확인을 사용할 수 없습니다.",
     "failed": "업데이트 실패",
     "failedDetail": "업데이트를 설치할 수 없습니다."
+  },
+  "guide": {
+    "title": "IDIF 사용자 가이드",
+    "shortcut": "2개 안내 · 11단계",
+    "heading": "두 가지 안내 — 지갑과 자금 조달",
+    "intro": "먼저 전체 지갑 파일(포스트 양자 + Ethereum 키)을 만들어 수수료를 확인하고 BIG 또는 Ethereum으로 결제한 다음, 아이디어에서 자금 지원 라이선스까지 진행하세요. 각 단계는 서명된 social.* 레코드를 앵커하고 재구성 가능한 프로젝션을 읽습니다. 라이브 백엔드와 직접 충전한 지갑을 사용하세요. 한 설치에는 하나의 로그인 신원과 하나의 지갑 파일이 저장됩니다.",
+    "liveOnly": "라이브 백엔드가 꺼져 있습니다. EXPO_PUBLIC_BACKEND_MODE=live와 dai 서비스 URL로 빌드/실행하세요. 이 가이드는 모의 데이터로 실행되지 않습니다.",
+    "walletSection": "지갑 가이드 — 지갑 파일과 USDT 결제",
+    "aquaSection": "아이디어에서 자금 지원 라이선스까지",
+    "feeTitle": "수수료 모델(지갑 앱 기준)",
+    "feeBody": "Bigt-Ai L1 주문 매칭(ordermatch)은 IDIF의 기본 결제 레일이며 수수료가 없습니다. 명시적 L0 정산은 지출당 0.001 BIG이며 항상 BIG로 지불합니다. 다른 토큰을 보내려면 별도의 BIG 수수료 거래가 필요합니다. EVM: gas × maxFee를 ETH로 지불하며 ERC-20 전송에도 가스용 ETH가 필요합니다. 네이티브 ETH 총 차감액 = 금액 + 최대 수수료.",
+    "pdf": "사용자 가이드(PDF)",
+    "download": "다운로드",
+    "pdfAccessibility": "사용자 가이드를 PDF로 다운로드",
+    "open": "열기",
+    "step1": {
+      "title": "아이디어 등록",
+      "body": "게시 → 특허, 라이선스, 관할권. social.ip-register를 앵커하고 프로필 → 내 지식재산에 표시됩니다."
+    },
+    "step2": {
+      "title": "우선권 증명",
+      "body": "클레임 증명서를 엽니다: 문서 해시, 서명자, 온체인 앵커(블록, 체인 길이, 확인 수)."
+    },
+    "step3": {
+      "title": "비공개 작업 공간",
+      "body": "공간은 비공개로 유지되고 ACL이 협업자를 허용합니다. 암호화된 봉투만 앵커됩니다."
+    },
+    "step4": {
+      "title": "함께 구축",
+      "body": "프로토타입 프로젝트를 만듭니다. 협업자는 시간을 기록하고(social.worklog) 소유자는 검증된 지급을 기록합니다(social.payout)."
+    },
+    "step5": {
+      "title": "파일럿 크라우드펀딩",
+      "body": "목표와 마일스톤으로 캠페인을 만듭니다. 후원자가 약정하고 이체가 검증된 후에만 집계됩니다."
+    },
+    "step6": {
+      "title": "라이선스 및 권리 판매",
+      "body": "프로필 → 내 지식재산 → 라이선스 부여(social.ip-license); 양도(social.ip-transfer)는 소유권을 이전합니다."
+    },
+    "step7": {
+      "title": "구독 및 KYC",
+      "body": "구독 및 결제에서 요금제를 활성화한 뒤 신원 확인을 완료하세요. 체인에는 개인정보가 없는 증명만 도달합니다."
+    },
+    "wallet1": {
+      "title": "전체 지갑 파일 만들기",
+      "body": "프로필 → 지갑 → 키 관리 → 지갑 만들기. 새 지갑은 이중 키입니다: 포스트 양자 Bigtangle 키와 Ethereum(EC) 키. JSON 파일을 내보내세요. 이것이 유일한 백업입니다. 지갑 비밀번호를 설정하세요(웹에서는 필수). 모바일에서는 OS PIN, 지문, 얼굴로 비밀번호 없이 지갑을 열 수 있습니다."
+    },
+    "wallet2": {
+      "title": "수수료 확인",
+      "body": "검토 단계에서 서명 전에 수수료가 표시됩니다. 결제는 기본적으로 수수료가 없는 Bigt-Ai L1 주문 매칭 체인(ordermatch)을 사용합니다. 정산을 명시적으로 선택하면 L0 지출에 0.001 BIG가 부과됩니다(항상 BIG; 다른 토큰은 별도 BIG 수수료 필요). EVM 전송은 ETH로 gas × maxFee를 지불하며 eth_estimateGas × 1.2와 eth_feeHistory로 추정합니다."
+    },
+    "wallet3": {
+      "title": "지갑으로 결제(BIG)",
+      "body": "캠페인을 후원하거나 요청을 결제합니다. 결제는 기본적으로 수수료가 없는 L1 주문 매칭 체인(ordermatch)을 사용하며 지갑 앱과 같은 레일입니다. 지갑은 UTXO를 선택하고 기기에서 SIGHASH_ALL에 서명하고 브로드캐스트하며 대기 → 확인을 추적합니다. L0 정산은 명시적으로 선택할 때만 사용되며 0.001 BIG 수수료가 추가됩니다."
+    },
+    "wallet4": {
+      "title": "Ethereum으로 결제(EC 키)",
+      "body": "Ethereum 주소는 동일한 EC 비밀에서 파생되어 키 관리에 표시됩니다. 컴패니언 지갑은 EIP-1559 수수료로 Ethereum 또는 Sepolia에서 ETH 또는 USDT/USDC를 보냅니다. 확인 시트는 기기 서명 전에 전체 EIP-55 주소를 보여줍니다."
+    }
   }
 }

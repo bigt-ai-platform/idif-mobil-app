@@ -52,7 +52,7 @@ export const ReportSheet = forwardRef<BottomSheetModal, ReportSheetProps>(
     const handleSubmit = async () => {
       setSubmitting(true);
       try {
-        addReport({
+        await addReport({
           targetId,
           targetType,
           reason,
@@ -66,6 +66,13 @@ export const ReportSheet = forwardRef<BottomSheetModal, ReportSheetProps>(
           ref.current.dismiss();
         }
         onSubmit?.();
+      } catch (error) {
+        toast.show(
+          error instanceof Error
+            ? error.message
+            : 'Could not send the report. Please try again.',
+          'error'
+        );
       } finally {
         setSubmitting(false);
       }

@@ -10,7 +10,6 @@ import {
 import { useToast } from '@/hooks/useToast';
 import * as Clipboard from 'expo-clipboard';
 import {
-  CheckCircle2,
   ShieldCheck,
   Clock,
   BadgeAlert,
@@ -29,6 +28,7 @@ import {
 } from 'lucide-react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { useCertificate } from '@/hooks/useCertificate';
+import { PUBLIC_APP_URL } from '@/constants/config';
 
 const palette = {
   background: '#16130E',
@@ -259,7 +259,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
             textAlign: 'center',
           }}
         >
-          Archival Vault Entry • Protocol Genesis Ledger Epoch 92
+          Archival Vault Entry • Confirmed Record
         </Text>
 
         {/* Guilloche Decorative Divider */}
@@ -294,7 +294,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
               textTransform: 'uppercase',
             }}
           >
-            WIPO Verified
+            Record Verified
           </Text>
         </View>
 
@@ -371,7 +371,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                   fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
                 }}
               >
-                Wallet DID: 0x8F9B...2A
+                {cert.ownerDid ?? cert.inventorName}
               </Text>
             </View>
           </View>
@@ -400,18 +400,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                   fontFamily: 'PlusJakartaSans_600SemiBold',
                 }}
               >
-                Patent Prior Art
-              </Text>
-              <Text
-                style={{
-                  color: palette.onSurfaceVariant,
-                  fontSize: 10,
-                  fontFamily: 'Inter_400Regular',
-                  textAlign: 'right',
-                  marginTop: 2,
-                }}
-              >
-                WIPO Rule 34 & Paris Conv. Art. 4
+                {cert.protectionType}
               </Text>
             </View>
           </View>
@@ -419,7 +408,10 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
           <View className="h-[1px] w-full" style={{ backgroundColor: palette.surfaceContainerHigh }} />
 
           {/* Blockchain Proof */}
-          <View className="flex-row items-start justify-between">
+          <View
+            className="flex-row items-start justify-between"
+            style={{ flexWrap: 'wrap', gap: 8 }}
+          >
             <View className="flex-row items-center" style={{ gap: 6 }}>
               <Layers size={16} color={palette.outline} />
               <Text
@@ -432,15 +424,18 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                 Blockchain Proof
               </Text>
             </View>
-            <View className="items-end">
+            <View className="items-end" style={{ flexShrink: 1 }}>
               <Text
+                numberOfLines={1}
                 style={{
                   color: palette.text,
                   fontSize: 14,
                   fontFamily: 'PlusJakartaSans_600SemiBold',
+                  flexShrink: 1,
+                  textAlign: 'right',
                 }}
               >
-                {cert.network || 'Ethereum Mainnet'}
+                {cert.network || 'Bigt-AI L1-SOCIAL'}
               </Text>
               <Text
                 style={{
@@ -449,7 +444,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                   fontFamily: 'Inter_600SemiBold',
                 }}
               >
-                {cert.blockNumber || '#19,842,015 (Finalized 64 val)'}
+                {cert.blockNumber || 'Not available'}
               </Text>
             </View>
           </View>
@@ -543,7 +538,11 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                 <Copy size={15} color={palette.onSurfaceVariant} />
               </Pressable>
               <Pressable
-                onPress={() => Linking.openURL('https://etherscan.io')}
+                onPress={() => {
+                  if (cert.verificationUrl) void Linking.openURL(cert.verificationUrl);
+                }}
+                accessibilityRole="link"
+                accessibilityLabel="Open public verification page"
                 className="w-8 h-8 rounded-lg items-center justify-center"
                 style={{ backgroundColor: palette.surfaceContainerHigh }}
               >
@@ -572,7 +571,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
           }}
         >
           <QRCode
-            value={cert.verificationUrl || `https://verify.idif.app/c/${cert.txId.slice(0, 16)}`}
+            value={cert.verificationUrl || `${PUBLIC_APP_URL}/verify/${cert.txId.slice(0, 16)}`}
             size={78}
             color="#16130E"
             backgroundColor="#FFFFFF"
@@ -609,12 +608,12 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
               fontFamily: 'Inter_400Regular',
             }}
           >
-            Inspect cryptographic Merkle state and zero-knowledge receipts directly from any web3 camera.
+            Inspect the signed IDIF record and its certificate from any device.
           </Text>
         </View>
       </View>
 
-      {/* Encrypted Schematic Attachment Placeholder */}
+      {/* Document fingerprint */}
       <View
         className="rounded-xl p-4 shadow-md"
         style={{ backgroundColor: palette.surfaceContainerLow, gap: 10 }}
@@ -629,7 +628,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                 fontFamily: 'Inter_600SemiBold',
               }}
             >
-              Encrypted Schematic Attachment
+              Document Fingerprint
             </Text>
           </View>
           <Text
@@ -639,44 +638,30 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
               fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
             }}
           >
-            2.4 MB • SHA256 Match
+            SHA-256
           </Text>
         </View>
 
         <View
-          className="w-full rounded-lg overflow-hidden relative items-center justify-center"
+          className="w-full rounded-lg items-center justify-center p-4"
           style={{
-            height: 120,
             backgroundColor: palette.surfaceContainerLowest,
             borderWidth: 1,
             borderColor: 'rgba(56, 52, 46, 0.4)',
           }}
         >
-          <View className="items-center justify-center" style={{ opacity: 0.35, gap: 6 }}>
-            <Layers size={36} color={palette.primary} />
-            <Text style={{ color: palette.outline, fontSize: 11, fontFamily: 'Inter_400Regular' }}>
-              Encrypted Blueprint Blob (IPFS CID #Qm9a2…f8)
-            </Text>
-          </View>
-
-          <View
-            className="absolute bottom-2 left-2 flex-row items-center px-2 py-1 rounded"
+          <Text
+            selectable
             style={{
-              backgroundColor: 'rgba(22, 19, 14, 0.9)',
-              gap: 5,
+              color: palette.onSurfaceVariant,
+              fontSize: 11,
+              lineHeight: 18,
+              fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
+              textAlign: 'center',
             }}
           >
-            <CheckCircle2 size={12} color={palette.tertiary} />
-            <Text
-              style={{
-                color: palette.primary,
-                fontSize: 10,
-                fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
-              }}
-            >
-              BLOB_INTEGRITY_VERIFIED
-            </Text>
-          </View>
+            {cert.fingerprint}
+          </Text>
         </View>
       </View>
 
@@ -752,7 +737,9 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
             fontFamily: 'Inter_400Regular',
           }}
         >
-          RFC 3161 & ANSI X9.95 Compliant cryptographic timestamp. Legally admissible in 170+ jurisdictions under Paris Convention priority rules and uniform electronic legal evidence directives.
+          IDIF records the SHA-256 fingerprint and a device-signed timestamp. This
+          certificate is evidence of the record IDIF holds; it is not a legal
+          opinion or a registration granted by a patent office.
         </Text>
       </View>
     </View>

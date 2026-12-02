@@ -22,6 +22,12 @@ interface RequestPaymentSheetProps {
   onSuccess?: () => void;
 }
 
+function defaultDueDate(): string {
+  return new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10);
+}
+
 export function RequestPaymentSheet({
   visible,
   onClose,
@@ -30,10 +36,10 @@ export function RequestPaymentSheet({
   const activeDid = useAuthStore((s) => s.activeDid);
   const toast = useToast();
 
-  const [amountStr, setAmountStr] = useState("100");
+  const [amountStr, setAmountStr] = useState("");
   const [token, setToken] = useState("BIG");
-  const [memo, setMemo] = useState("Research contribution");
-  const [dueDate, setDueDate] = useState("2026-11-15");
+  const [memo, setMemo] = useState("");
+  const [dueDate, setDueDate] = useState(defaultDueDate);
   const [submitting, setSubmitting] = useState(false);
   const [createdRequest, setCreatedRequest] = useState<{
     requestId: string;

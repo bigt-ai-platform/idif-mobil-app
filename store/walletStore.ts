@@ -137,16 +137,18 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
         set({ hasWallet: false, address: null, keyCount: 0, busy: false });
         return false;
       }
-      const content = await readWalletContent();
-      if (!content) {
-        set({ hasWallet: false, address: null, keyCount: 0, busy: false });
-        return false;
-      }
 
-      const protectedContent = isPasswordProtectedWallet(content);
-      if (protectedContent || get().passwordProtected) {
+      // The device credential must be checked *before* the device-key layer is
+      // used to decrypt the wallet JSON. Reading the content first would put
+      // the plaintext wallet in memory without any user approval.
+      if (get().passwordProtected) {
         if (!password) {
           set({ busy: false, error: 'Enter the wallet password to unlock.' });
+          return false;
+        }
+        const content = await readWalletContent();
+        if (!content) {
+          set({ hasWallet: false, address: null, keyCount: 0, busy: false });
           return false;
         }
         const file = await decryptWalletFile(content, password);
@@ -160,10 +162,25 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
         return true;
       }
 
-      // Native device credential is the gate for an unprotected wallet.
       const approved = await authenticateDevice(reason);
       if (!approved) {
         set({ busy: false });
+        return false;
+      }
+
+      const content = await readWalletContent();
+      if (!content) {
+        set({ hasWallet: false, address: null, keyCount: 0, busy: false });
+        return false;
+      }
+      if (isPasswordProtectedWallet(content)) {
+        // The public info was stale (for example after importing a legacy
+        // password-protected file). Do not parse it as a plain wallet.
+        set({
+          busy: false,
+          passwordProtected: true,
+          error: 'This wallet is password-protected. Enter its password.',
+        });
         return false;
       }
       const file = loadPlainWalletSync(content);

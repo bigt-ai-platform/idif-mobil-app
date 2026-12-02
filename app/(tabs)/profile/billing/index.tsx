@@ -89,8 +89,16 @@ export default function BillingScreen() {
         );
       } else if (res.simulated) {
         Alert.alert(
-          t("billing.paymentSent", "Simulated Payment Sent"),
+          t("billing.paymentSent", "Payment sent in wallet"),
           `TxRef: ${res.txRef}`,
+        );
+      } else {
+        Alert.alert(
+          t("billing.noWalletTitle", "No compatible wallet installed"),
+          t(
+            "billing.noWalletMsg",
+            "Install a compatible wallet app, or copy the payment details and send the transfer manually.",
+          ),
         );
       }
     } catch (err: any) {

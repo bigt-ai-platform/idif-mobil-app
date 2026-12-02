@@ -14,7 +14,7 @@ export function CampaignResultRow({ campaign, last }: CampaignResultRowProps) {
 
   return (
     <Pressable
-      onPress={() => router.push(`/funding/${campaign.id}` as any)}
+      onPress={() => router.push(`/funding/campaign/${campaign.id}` as any)}
       className={`py-3 flex-row items-center justify-between active:bg-surface/40 ${
         !last ? "border-b border-border/30" : ""
       }`}

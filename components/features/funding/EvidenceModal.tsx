@@ -19,7 +19,7 @@ export function EvidenceModal({ cid, onClose }: EvidenceModalProps): React.JSX.E
             This milestone completion evidence was anchored to the decentralized ledger.
           </Text>
 
-          <CopyRow label="IPFS Content ID" value={cid} truncateLength={10} />
+          <CopyRow label="Content ID" value={cid} truncateLength={10} />
 
           <View className="mt-4 p-3 rounded-xl bg-stone-950 border border-stone-800">
             <Text className="text-xs font-mono text-emerald-400">

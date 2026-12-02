@@ -31,9 +31,11 @@ export function ProjectResultRow({ project, last }: ProjectResultRowProps) {
             <Text className="text-xs text-primary capitalize">
               {project.stage}
             </Text>
-            <Text className="text-xs text-muted" numberOfLines={1}>
-              Needs: {project.rolesNeeded.slice(0, 2).join(", ")}
-            </Text>
+            {project.rolesNeeded.length > 0 ? (
+              <Text className="text-xs text-muted" numberOfLines={1}>
+                Needs: {project.rolesNeeded.slice(0, 2).join(", ")}
+              </Text>
+            ) : null}
           </View>
         </View>
       </View>

@@ -1,4 +1,7 @@
 import type { ProjectedState, ProjectedCampaign } from '@/domain/projectors';
+import { PERSON_DIRECTORY } from '@/data/demoProfiles';
+
+export { PERSON_DIRECTORY };
 
 export interface IdeaSearchResult {
   id: string;
@@ -44,16 +47,6 @@ export interface SearchResults {
   people: PersonSearchResult[];
   campaigns: CampaignSearchResult[];
 }
-
-export const PERSON_DIRECTORY: PersonSearchResult[] = [
-  { did: 'did:idif:ada-okoye', name: 'Dr. Ada Okoye', handle: '@ada', role: 'creator', skills: ['Fluid Dynamics', 'Thermodynamics', 'IP Law'] },
-  { did: 'did:idif:ben-iro', name: 'Ben Iro', handle: '@ben', role: 'freelancer', skills: ['CAD Modelling', 'SolidWorks', 'Prototyping'] },
-  { did: 'did:idif:talia-osei', name: 'Talia Osei', handle: '@talia', role: 'investor', skills: ['CleanTech Seed', 'Term Sheets', 'Due Diligence'] },
-  { did: 'did:idif:nimbusworks', name: 'NimbusWorks GmbH', handle: '@nimbus', role: 'supporter', skills: ['Precision Manufacturing', 'ISO 9001', 'Logistics'] },
-  { did: 'did:idif:neelesh-chaudhary', name: 'Neelesh Chaudhary', handle: '@neelesh', role: 'creator', skills: ['Solar Photovoltaics', 'Grid Integration'] },
-  { did: 'did:idif:priya-sharma', name: 'Priya Sharma', handle: '@priya', role: 'creator', skills: ['Tidal Hydrodynamics', 'Embedded C++'] },
-  { did: 'did:idif:kai-western', name: 'Kai Western', handle: '@kai', role: 'investor', skills: ['DeepTech Series A', 'Angel Syndicate'] },
-];
 
 export function executeSearch(
   query: string,
@@ -103,7 +96,9 @@ export function executeSearch(
       id: p.id,
       title: p.title,
       stage: p.stage,
-      rolesNeeded: ['CAD Modeler', 'Firmware Engineer'],
+      // The projection does not carry open-role data yet. Leave this empty so
+      // the result row does not invent a "Needs" line.
+      rolesNeeded: [],
       visibility: p.visibility,
       groupId: p.groupId,
     }));

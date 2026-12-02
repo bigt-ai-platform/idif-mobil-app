@@ -16,7 +16,7 @@ import { PERSON_DIRECTORY } from '@/utils/search';
 
 /**
  * Public person profile. Live mode reads `social.profile`; the bundled
- * directory supplies demo identities when no backend profile is available.
+ * directory is only consulted in mock builds.
  */
 export default function PersonProfileScreen(): React.JSX.Element {
   const router = useRouter();
@@ -29,7 +29,10 @@ export default function PersonProfileScreen(): React.JSX.Element {
   const unblock = useBlockedStore((s) => s.unblock);
 
   const directoryEntry = useMemo(
-    () => PERSON_DIRECTORY.find((person) => person.did === targetDid),
+    () =>
+      isBackendLive
+        ? undefined
+        : PERSON_DIRECTORY.find((person) => person.did === targetDid),
     [targetDid],
   );
   const [profile, setProfile] = useState<ProfileDto | null>(null);
@@ -132,7 +135,7 @@ export default function PersonProfileScreen(): React.JSX.Element {
             <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
               Role
             </Text>
-            <Chip label={String(role)} selected onPress={() => undefined} />
+            <Chip label={String(role)} selected />
           </View>
         ) : null}
 
@@ -143,7 +146,7 @@ export default function PersonProfileScreen(): React.JSX.Element {
             </Text>
             <View className="flex-row flex-wrap gap-2">
               {skills.map((skill) => (
-                <Chip key={skill} label={skill} onPress={() => undefined} />
+                <Chip key={skill} label={skill} />
               ))}
             </View>
           </View>

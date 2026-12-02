@@ -1,5 +1,6 @@
 import React from "react";
 import { ScrollView, Pressable, Text, View } from "react-native";
+import { AI_ASSIST_ENABLED } from "@/constants/config";
 
 export type SearchTabKey =
   | "all"
@@ -32,7 +33,9 @@ export function SearchTabs({ activeTab, onChangeTab }: SearchTabsProps) {
         contentContainerStyle={{ paddingHorizontal: 16, columnGap: 20 }}
         className="py-1"
       >
-        {TABS.map((tab) => {
+        {TABS.filter(
+          (tab) => AI_ASSIST_ENABLED || tab.key !== "ask",
+        ).map((tab) => {
           const isActive = activeTab === tab.key;
           return (
             <Pressable

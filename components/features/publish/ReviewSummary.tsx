@@ -23,7 +23,7 @@ export function ReviewSummary({ draft, onEdit }: ReviewSummaryProps): React.JSX.
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             <Lock size={12} color="#FFBB39" />
-            <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_600SemiBold', fontSize: 10 }}>Zero-Knowledge</Text>
+            <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_600SemiBold', fontSize: 10 }}>Digest Signed</Text>
           </View>
         </View>
         <Text style={{ color: '#E9E1D8', fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 20, lineHeight: 26, paddingTop: 4 }}>
@@ -47,7 +47,7 @@ export function ReviewSummary({ draft, onEdit }: ReviewSummaryProps): React.JSX.
             <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>Visibility</Text>
           </View>
           <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold', fontSize: 14, textAlign: 'right' }}>
-            {getVisibilityLabel(draft.visibility)} (ZK On-Chain)
+            {getVisibilityLabel(draft.visibility)} (metadata only)
           </Text>
         </Pressable>
         <Pressable onPress={() => onEdit('files')} style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>

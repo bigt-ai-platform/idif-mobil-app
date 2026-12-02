@@ -227,7 +227,7 @@ export default function FilesScreen() {
     );
   };
 
-  // Handle simulated upload
+  // Handle upload
   const handlePerformUpload = async (
     customName?: string,
     customSize?: number,
@@ -1639,7 +1639,7 @@ export default function FilesScreen() {
               <TextInput
                 value={uploadFileName}
                 onChangeText={setUploadFileName}
-                placeholder="e.g. AquaLoop_Patent_Draft.pdf"
+                placeholder="e.g. project-document.pdf"
                 placeholderTextColor="#7D7263"
                 style={{
                   backgroundColor: "#26211A",

@@ -69,6 +69,43 @@ function identity() {
   return { seed, did: didFromSeed(seed) };
 }
 
+async function grantKyc(
+  user: { seed: Uint8Array; did: string },
+  tier: 'basic' | 'accredited' = 'basic',
+) {
+  const reference = randomBytes(16).toString('hex');
+  await store!.startKycSession({
+    did: user.did,
+    tier,
+    provider: 'stub',
+    reference,
+  });
+  const expiresAt = Date.now() + 86_400_000;
+  await store!.completeKycSession({
+    did: user.did,
+    reference,
+    tier,
+    decision: 'active',
+    expiresAt,
+  });
+  const draft = await store!.kycAttestationDraft(user.did);
+  assert.ok(draft);
+  const applied = await store!.apply(
+    event(user.seed, {
+      type: 'social.kyc-attestation',
+      from: user.did,
+      to: user.did,
+      tier,
+      issuer: 'did:web:kyc.idif.local',
+      expiresAt,
+      attestationHash: draft!.attestationHash,
+      status: 'active',
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(applied.applied, true);
+}
+
 function event(seed: Uint8Array, record: SocialRecord): ChainEvent {
   const signed = {
     ...record,
@@ -111,6 +148,61 @@ async function createProject(owner: { seed: Uint8Array; did: string }) {
   assert.equal(projected.applied, true);
   return groupId;
 }
+
+maybe('group invitations project membership only after the invitee accepts', async () => {
+  const owner = identity();
+  const invitee = identity();
+  const other = identity();
+  const groupId = await createProject(owner);
+
+  const pending = await store!.apply(
+    event(owner.seed, {
+      type: 'social.group-invite',
+      from: owner.did,
+      to: invitee.did,
+      groupId,
+      inviteeDid: invitee.did,
+      role: 'contributor',
+      status: 'pending',
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(pending.applied, true);
+  assert.equal((await store!.invitesFor(invitee.did)).length, 1);
+
+  const spoofed = await store!.apply(
+    event(other.seed, {
+      type: 'social.group-invite',
+      from: other.did,
+      to: invitee.did,
+      groupId,
+      inviteeDid: invitee.did,
+      role: 'owner',
+      status: 'accepted',
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(spoofed.applied, false);
+  assert.match(spoofed.reason ?? '', /invitee/);
+
+  const accepted = await store!.apply(
+    event(invitee.seed, {
+      type: 'social.group-invite',
+      from: invitee.did,
+      to: invitee.did,
+      groupId,
+      inviteeDid: invitee.did,
+      // A malicious acceptance must not be able to escalate the invited role.
+      role: 'owner',
+      status: 'accepted',
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(accepted.applied, true);
+  const detail = await store!.projectDetail(groupId, invitee.did);
+  assert.equal(detail?.project.roles[invitee.did], 'contributor');
+  assert.equal((await store!.invitesFor(invitee.did)).length, 0);
+});
 
 maybe('enforces IP ownership for registration, licensing and transfer', async () => {
   const owner = identity();
@@ -200,7 +292,10 @@ maybe('reports pending until a trusted confirmation', async () => {
   assert.equal(applied.status, 'pending');
   assert.equal(await pending.ipDetail(ipId), null);
 
-  assert.equal(await pending.confirm(applied.txid!), true);
+  // No auto-confirm: the server-side confirmation service re-validates the
+  // stored author signature before projecting the record.
+  const confirmedCount = await pending.confirmValidatedPending(200);
+  assert.ok(confirmedCount >= 1);
   const confirmed = await pending.ipDetail(ipId);
   assert.equal(confirmed?.asset.status, 'registered');
 });
@@ -858,10 +953,11 @@ maybe('publishes only public records and commits or skips private ones', async (
   assert.match(skipped.rows[0].chain_error, /anonymous pledge/);
 });
 
-maybe('does not anchor a record until it is confirmed and authorized', async () => {
+maybe('anchors accepted records then confirms them after chain finality', async () => {
   const seen: string[] = [];
   const chained = new IdifStore(pool!, {
     autoConfirm: false,
+    requireChainConfirmation: true,
     chain: {
       async submit(record) {
         seen.push(record.type);
@@ -873,37 +969,43 @@ maybe('does not anchor a record until it is confirmed and authorized', async () 
     },
   });
   const owner = identity();
+  const ipId = randomBytes(16).toString('hex');
   const ev = event(owner.seed, {
     type: 'social.ip-register',
     from: owner.did,
-    to: randomBytes(16).toString('hex'),
-    title: 'Awaiting authorization',
+    to: ipId,
+    title: 'Awaiting chain finality',
     ipKind: 'copyright',
     ts: Date.now(),
   });
   const applied = await chained.apply(ev);
   assert.equal(applied.applied, true);
   assert.equal(applied.status, 'pending');
-  assert.equal(await chained.anchorPending(50, [ev.txid]), 0);
-  assert.deepEqual(seen, []);
+
+  // Acceptance anchors the record, but it stays pending (and invisible) until
+  // the relay transaction reaches CONFIRMED.
+  assert.equal(await chained.anchorPending(50, [ev.txid]), 1);
+  assert.deepEqual(seen, ['social.ip-register']);
   const pending = await pool!.query(
-    'SELECT chain_status, chain_txid FROM idif_records WHERE txid=$1',
+    'SELECT chain_status, chain_txid, chain_confirmed_at FROM idif_records WHERE txid=$1',
     [ev.txid],
   );
   assert.equal(pending.rows[0].chain_status, 'pending');
-  assert.equal(pending.rows[0].chain_txid, null);
-  const before = await chained.chainStatus();
-  assert.ok(before.awaitingConfirmation >= 1);
+  assert.equal(pending.rows[0].chain_txid, 'ef'.repeat(32));
+  assert.equal(pending.rows[0].chain_confirmed_at, null);
+  assert.equal(await chained.confirmValidatedPending(50), 0);
+  assert.equal(await chained.ipDetail(ipId), null);
 
-  assert.equal(await chained.confirm(ev.txid), true);
-  assert.equal(await chained.anchorPending(50, [ev.txid]), 1);
-  assert.deepEqual(seen, ['social.ip-register']);
-  const anchored = await pool!.query(
-    'SELECT chain_status, chain_txid FROM idif_records WHERE txid=$1',
+  assert.equal(await chained.confirmPending(50, [ev.txid]), 1);
+  assert.ok((await chained.confirmValidatedPending(50)) >= 1);
+  const confirmed = await pool!.query(
+    'SELECT chain_status, chain_txid, chain_confirmed_at FROM idif_records WHERE txid=$1',
     [ev.txid],
   );
-  assert.equal(anchored.rows[0].chain_status, 'confirmed');
-  assert.equal(anchored.rows[0].chain_txid, 'ef'.repeat(32));
+  assert.equal(confirmed.rows[0].chain_status, 'confirmed');
+  assert.equal(confirmed.rows[0].chain_txid, 'ef'.repeat(32));
+  assert.ok(confirmed.rows[0].chain_confirmed_at);
+  assert.equal((await chained.ipDetail(ipId))?.asset.status, 'registered');
 });
 
 maybe('keeps accepted records when the relay is offline and retries later', async () => {
@@ -1166,6 +1268,7 @@ maybe('equity campaigns stay unfunded until the issuance is approved', async () 
     status: 'approved',
     approved: true,
   });
+  await grantKyc(backer);
   const detail = await store!.campaignDetail(campaignId, owner.did);
   assert.equal(detail?.campaign.tokenApproved, true);
   const allowed = await store!.apply(pledge());
@@ -1208,6 +1311,7 @@ maybe('equity distributions are recorded per pledge and cannot exceed the alloca
     status: 'approved',
     approved: true,
   });
+  await grantKyc(backer);
   const pledged = await store!.apply(
     event(backer.seed, {
       type: 'social.pledge',
@@ -1628,6 +1732,379 @@ maybe('the provider callback completes a KYC session', async (t) => {
   const status = await store!.kycStatus(user.did);
   assert.equal(status.status, 'active');
   assert.equal(status.tier, 'accredited');
+});
+
+maybe('account deletion removes projections and records a server reference', async () => {
+  const user = identity();
+  const ipId = randomBytes(16).toString('hex');
+  const groupId = randomBytes(32).toString('hex');
+  await store!.apply(
+    event(user.seed, {
+      type: 'social.ip-register',
+      from: user.did,
+      to: ipId,
+      title: 'Delete my claim',
+      ipKind: 'copyright',
+      docHash: randomBytes(32).toString('hex'),
+      ts: Date.now(),
+    }),
+  );
+  await store!.apply(
+    event(user.seed, {
+      type: 'social.project',
+      from: user.did,
+      to: groupId,
+      groupId,
+      title: 'Delete my project',
+      visibility: 'public',
+      status: 'active',
+      ts: Date.now(),
+    }),
+  );
+  await store!.registerPushToken({
+    did: user.did,
+    token: 'ExponentPushToken[delete-me]',
+    platform: 'android',
+  });
+  const campaignId = randomBytes(16).toString('hex');
+  await store!.apply(
+    event(user.seed, {
+      type: 'social.campaign',
+      from: user.did,
+      to: campaignId,
+      groupId,
+      title: 'Delete my campaign',
+      campaignModel: 'free',
+      goal: 100,
+      currency: 'BIG',
+      status: 'open',
+      ts: Date.now(),
+    }),
+  );
+  await store!.apply(
+    event(user.seed, {
+      type: 'social.pledge',
+      from: user.did,
+      to: campaignId,
+      amount: 10,
+      currency: 'BIG',
+      txRef: randomBytes(16).toString('hex'),
+      status: 'pending',
+      ts: Date.now(),
+    }),
+  );
+  await store!.setUserState(user.did, 'follows', ['did:key:followed']);
+  assert.equal((await store!.ipList({ ownerDid: user.did, limit: 200 })).length, 1);
+  assert.equal(
+    (await store!.projectList({ ownerDid: user.did, limit: 200 })).length,
+    1,
+  );
+  assert.ok(await store!.campaignDetail(campaignId, user.did));
+
+  const result = await store!.deleteAccount(user.did);
+  assert.match(result.reference, /^DEL-/);
+  assert.equal((await store!.ipList({ ownerDid: user.did, limit: 200 })).length, 0);
+  assert.equal(
+    (await store!.projectList({ ownerDid: user.did, limit: 200 })).length,
+    0,
+  );
+  assert.equal(await store!.campaignDetail(campaignId, user.did), null);
+  assert.equal(await store!.getUserState(user.did, 'follows'), null);
+  assert.equal(await store!.pushTokenCount(user.did), 0);
+  const raw = await pool!.query(
+    `SELECT COUNT(*)::int AS count FROM idif_records
+      WHERE from_did=$1 OR record::text LIKE $2`,
+    [user.did, `%${user.did}%`],
+  );
+  assert.equal(raw.rows[0].count, 0);
+  const row = await pool!.query(
+    'SELECT reference, did_hash FROM account_deletions WHERE reference=$1',
+    [result.reference],
+  );
+  assert.equal(row.rowCount, 1);
+  assert.equal(row.rows[0].did_hash, hashDid(user.did));
+  const columns = await pool!.query(
+    `SELECT column_name FROM information_schema.columns
+      WHERE table_schema=current_schema() AND table_name='account_deletions'`,
+  );
+  assert.equal(
+    columns.rows.some((column) => column.column_name === 'did'),
+    false,
+  );
+});
+
+maybe('mine includes projects a DID belongs to and IPs they co-authored', async () => {
+  const owner = identity();
+  const member = identity();
+  const groupId = await createProject(owner);
+  const invited = await store!.apply(
+    event(owner.seed, {
+      type: 'social.group-invite',
+      from: owner.did,
+      to: member.did,
+      groupId,
+      inviteeDid: member.did,
+      role: 'contributor',
+      status: 'pending',
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(invited.applied, true);
+  const accepted = await store!.apply(
+    event(member.seed, {
+      type: 'social.group-invite',
+      from: member.did,
+      to: member.did,
+      groupId,
+      inviteeDid: member.did,
+      role: 'contributor',
+      status: 'accepted',
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(accepted.applied, true);
+
+  const memberProjects = await store!.projectList({
+    ownerDid: member.did,
+    limit: 200,
+  });
+  assert.ok(memberProjects.some((project) => project.projectId === groupId));
+
+  const ipId = randomBytes(16).toString('hex');
+  const registered = await store!.apply(
+    event(owner.seed, {
+      type: 'social.ip-register',
+      from: owner.did,
+      to: ipId,
+      title: 'Co-authored claim',
+      ipKind: 'copyright',
+      docHash: randomBytes(32).toString('hex'),
+      authors: [owner.did, member.did],
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(registered.applied, true);
+  const memberIps = await store!.ipList({ ownerDid: member.did, limit: 200 });
+  assert.ok(memberIps.some((asset) => asset.ipId === ipId));
+});
+
+maybe('confirmation marks invalid records rejected instead of starving newer ones', async () => {
+  const pending = new IdifStore(pool!, { autoConfirm: false });
+  const poisonedTxid = randomBytes(32).toString('hex');
+  await pool!.query(
+    `INSERT INTO idif_records
+       (txid, type, from_did, to_ref, ts, record, chain_status)
+     VALUES ($1,'social.ip-register',$2,$3,1,$4,'pending')`,
+    [
+      poisonedTxid,
+      'did:key:z6Mkpoison',
+      randomBytes(16).toString('hex'),
+      JSON.stringify({
+        type: 'social.ip-register',
+        from: 'did:key:z6Mkpoison',
+        to: 'poison',
+        ts: 1,
+        sig: 'not-a-valid-signature',
+        sigScheme: 'ed25519',
+      }),
+    ],
+  );
+
+  const owner = identity();
+  const ipId = randomBytes(16).toString('hex');
+  const applied = await pending.apply(
+    event(owner.seed, {
+      type: 'social.ip-register',
+      from: owner.did,
+      to: ipId,
+      title: 'Newer valid claim',
+      ipKind: 'copyright',
+      docHash: randomBytes(32).toString('hex'),
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(applied.applied, true);
+
+  await pending.confirmValidatedPending(500);
+  const poison = await pool!.query(
+    'SELECT chain_status FROM idif_records WHERE txid=$1',
+    [poisonedTxid],
+  );
+  assert.equal(poison.rows[0].chain_status, 'rejected');
+  const valid = await pool!.query(
+    'SELECT chain_status FROM idif_records WHERE txid=$1',
+    [applied.txid],
+  );
+  assert.equal(valid.rows[0].chain_status, 'confirmed');
+});
+
+maybe('the settlement worker raises a campaign total without a manual call', async () => {
+  const owner = identity();
+  const backer = identity();
+  const unverifiedBacker = identity();
+  const campaignId = randomBytes(16).toString('hex');
+  const verifiedTxRef = randomBytes(16).toString('hex');
+  let verifierCalls = 0;
+  const settlementStore = new IdifStore(pool!, {
+    autoConfirm: true,
+    payments: {
+      verify: async (input) => {
+        verifierCalls += 1;
+        return input.txRef === verifiedTxRef;
+      },
+    },
+  });
+  const applied = await settlementStore.apply(
+    event(owner.seed, {
+      type: 'social.campaign',
+      from: owner.did,
+      to: campaignId,
+      title: 'Auto-settled campaign',
+      campaignModel: 'reward',
+      goal: 1000,
+      currency: 'BIG',
+      status: 'open',
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(applied.applied, true);
+  const unverified = await settlementStore.apply(
+    event(unverifiedBacker.seed, {
+      type: 'social.pledge',
+      from: unverifiedBacker.did,
+      to: campaignId,
+      amount: 5,
+      currency: 'BIG',
+      txRef: randomBytes(16).toString('hex'),
+      anon: false,
+      status: 'pending',
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(unverified.applied, true);
+  const pledge = await settlementStore.apply(
+    event(backer.seed, {
+      type: 'social.pledge',
+      from: backer.did,
+      to: campaignId,
+      amount: 10,
+      currency: 'BIG',
+      txRef: verifiedTxRef,
+      anon: false,
+      status: 'pending',
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(pledge.applied, true);
+
+  const settled = await settlementStore.settlePending(500);
+  assert.equal(settled.pledges, 1);
+  assert.ok(verifierCalls >= 2);
+  const detail = await settlementStore.campaignDetail(campaignId, owner.did);
+  assert.equal(detail?.campaign.raised, 10);
+  assert.equal(detail?.campaign.pendingRaised, 5);
+});
+
+maybe('confirmation waits for chain finality when required', async () => {
+  const pending = new IdifStore(pool!, {
+    autoConfirm: false,
+    requireChainConfirmation: true,
+  });
+  const owner = identity();
+  const ipId = randomBytes(16).toString('hex');
+  const applied = await pending.apply(
+    event(owner.seed, {
+      type: 'social.ip-register',
+      from: owner.did,
+      to: ipId,
+      title: 'Finality gated claim',
+      ipKind: 'copyright',
+      docHash: randomBytes(32).toString('hex'),
+      ts: Date.now(),
+    }),
+  );
+  assert.equal(applied.applied, true);
+  assert.equal(applied.status, 'pending');
+
+  // Signature is valid, but the relay transaction is not final yet.
+  assert.equal(await pending.confirmValidatedPending(200), 0);
+  assert.equal(await pending.ipDetail(ipId), null);
+
+  await pool!.query(
+    `UPDATE idif_records
+        SET chain_txid=$2, chain_anchored_at=now(), chain_confirmed_at=now()
+      WHERE txid=$1`,
+    [applied.txid, randomBytes(32).toString('hex')],
+  );
+  assert.ok((await pending.confirmValidatedPending(200)) >= 1);
+  assert.equal((await pending.ipDetail(ipId))?.asset.status, 'registered');
+});
+
+maybe('account deletion also drops memberships and co-authorship', async () => {
+  const owner = identity();
+  const member = identity();
+  const groupId = await createProject(owner);
+  await store!.apply(
+    event(owner.seed, {
+      type: 'social.group-invite',
+      from: owner.did,
+      to: member.did,
+      groupId,
+      inviteeDid: member.did,
+      role: 'contributor',
+      status: 'pending',
+      ts: Date.now(),
+    }),
+  );
+  await store!.apply(
+    event(member.seed, {
+      type: 'social.group-invite',
+      from: member.did,
+      to: member.did,
+      groupId,
+      inviteeDid: member.did,
+      role: 'contributor',
+      status: 'accepted',
+      ts: Date.now(),
+    }),
+  );
+  const ipId = randomBytes(16).toString('hex');
+  await store!.apply(
+    event(owner.seed, {
+      type: 'social.ip-register',
+      from: owner.did,
+      to: ipId,
+      title: 'Shared claim',
+      ipKind: 'copyright',
+      docHash: randomBytes(32).toString('hex'),
+      authors: [owner.did, member.did],
+      ts: Date.now(),
+    }),
+  );
+  assert.ok(
+    (await store!.projectList({ ownerDid: member.did, limit: 200 })).some(
+      (project) => project.projectId === groupId,
+    ),
+  );
+  assert.ok(
+    (await store!.ipList({ ownerDid: member.did, limit: 200 })).some(
+      (asset) => asset.ipId === ipId,
+    ),
+  );
+
+  await store!.deleteAccount(member.did);
+  assert.equal(
+    (await store!.projectList({ ownerDid: member.did, limit: 200 })).some(
+      (project) => project.projectId === groupId,
+    ),
+    false,
+  );
+  assert.equal(
+    (await store!.ipList({ ownerDid: member.did, limit: 200 })).some(
+      (asset) => asset.ipId === ipId,
+    ),
+    false,
+  );
 });
 
 test.after(async () => {

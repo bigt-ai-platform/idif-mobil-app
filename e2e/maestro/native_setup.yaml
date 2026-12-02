@@ -30,7 +30,17 @@ appId: com.idif.app
     visible: "Full Name"
     timeout: 30000
 
-# The registration form already has valid defaults; only consent is required.
+- tapOn:
+    text: "Full Name"
+- inputText: "E2E User"
+- tapOn:
+    text: "Email Address"
+- inputText: "e2e@example.com"
+- tapOn:
+    text: "Username"
+- inputText: "e2e.user"
+- hideKeyboard
+
 - tapOn:
     text: "I am 18 years of age or older"
 

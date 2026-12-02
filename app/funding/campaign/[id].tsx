@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Alert, View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
+import { Alert, ActivityIndicator, View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import * as Clipboard from "expo-clipboard";
 import {
@@ -21,6 +21,8 @@ import { SubmitMilestoneSheet } from "@/components/features/funding/SubmitMilest
 import { EvidenceModal } from "@/components/features/funding/EvidenceModal";
 import { shortenHash } from "@/utils/format";
 import { useT } from "@/hooks/useT";
+import { EQUITY_CAMPAIGNS_ENABLED, PUBLIC_APP_URL } from "@/constants/config";
+import { useLedgerStore } from "@/store/ledgerStore";
 
 export default function CampaignDetailScreen(): React.JSX.Element {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -28,6 +30,7 @@ export default function CampaignDetailScreen(): React.JSX.Element {
   const { t } = useT();
   const state = useIdifState();
   const activeDid = useAuthStore((s) => s.activeDid);
+  const syncState = useLedgerStore((s) => s.syncState);
 
   const [checking, setChecking] = useState(false);
   const [equityBusy, setEquityBusy] = useState(false);
@@ -67,7 +70,7 @@ export default function CampaignDetailScreen(): React.JSX.Element {
         termsCid: campaign.termsCid,
         ownerDid: activeDid,
       });
-      await syncBackendState(activeDid).catch(() => undefined);
+      await syncBackendState(activeDid).catch((error) => console.warn('backend sync failed', error));
       Alert.alert(
         'Equity issuance',
         'Issuance submitted. Funding opens once the order chain approves it.',
@@ -82,6 +85,17 @@ export default function CampaignDetailScreen(): React.JSX.Element {
     }
   };
 
+  if (!campaign && syncState === "syncing") {
+    return (
+      <Screen padded className="justify-center items-center bg-stone-950">
+        <ActivityIndicator color="#FFBB39" />
+        <Text className="text-xs text-stone-400 mt-3">
+          Syncing campaign…
+        </Text>
+      </Screen>
+    );
+  }
+
   if (!campaign) {
     return (
       <Screen padded className="justify-center items-center bg-stone-950">
@@ -93,6 +107,30 @@ export default function CampaignDetailScreen(): React.JSX.Element {
         </Text>
         <TouchableOpacity
           onPress={() => router.back()}
+          className="bg-amber-500 px-6 py-3 rounded-xl min-h-[44px]"
+        >
+          <Text className="text-stone-950 font-bold text-sm">
+            Back to Discovery
+          </Text>
+        </TouchableOpacity>
+      </Screen>
+    );
+  }
+
+  if (
+    !EQUITY_CAMPAIGNS_ENABLED &&
+    (campaign.model === "public-equity" || campaign.model === "private-equity")
+  ) {
+    return (
+      <Screen padded className="justify-center items-center bg-stone-950">
+        <Text className="text-lg font-bold text-white mb-2">
+          Campaign unavailable
+        </Text>
+        <Text className="text-xs text-stone-400 mb-6 text-center">
+          Equity campaigns are not available in this release.
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.replace("/(tabs)/funding" as never)}
           className="bg-amber-500 px-6 py-3 rounded-xl min-h-[44px]"
         >
           <Text className="text-stone-950 font-bold text-sm">
@@ -117,7 +155,7 @@ export default function CampaignDetailScreen(): React.JSX.Element {
   };
 
   const handleShare = async () => {
-    await Clipboard.setStringAsync(`idif://campaign/${campaign.id}`);
+    await Clipboard.setStringAsync(`${PUBLIC_APP_URL}/c/${encodeURIComponent(campaign.id)}`);
   };
 
   const isClosed = campaign.status === "closed" || campaign.isExpired;

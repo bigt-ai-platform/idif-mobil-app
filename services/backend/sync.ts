@@ -16,6 +16,7 @@ import {
   getProject,
   listCampaigns,
   listIps,
+  listInvites,
   listPaymentRequests,
   listPledges,
   listPlans,
@@ -34,6 +35,8 @@ import {
 import { getJson } from './http';
 import type { SignedRecord, RecordType, PayloadMap } from '@/types/records';
 import { useLedgerStore } from '@/store/ledgerStore';
+import { useSettingsStore } from '@/store/settingsStore';
+import { demoDataAllowed } from '@/utils/releaseSafety';
 
 const ANON_DID = 'did:idif:anonymous';
 const MAX_DETAILS = 25;
@@ -426,26 +429,70 @@ export interface BackendSyncResult {
  */
 export async function syncBackendState(didOverride?: string): Promise<BackendSyncResult | null> {
   if (!isBackendLive) return null;
+  if (demoDataAllowed(useSettingsStore.getState().demoDataEnabled, isBackendLive, __DEV__)) return null;
   const did = didOverride ?? (await ensureIdentity()).did;
+  useLedgerStore.getState().setSyncState('syncing');
 
+  try {
   // Keep the previous cache so a single failed detail read (worklogs, payouts,
   // licenses, KYC) does not erase information we already had for that entity.
   const previous = useLedgerStore.getState().records;
 
   // Private reads need a bearer token. A failure here means the backend is
   // unreachable or the session cannot be minted; keep the last cache.
-  const [ips, projects, campaigns, pledges, plans, subscriptions, payments] = await Promise.all([
-    listIps({ limit: 200 }),
-    listProjects({ did, limit: 200 }),
+  const [
+    ownedIps,
+    licensedIps,
+    projects,
+    publicCampaigns,
+    ownedCampaigns,
+    pledges,
+    plans,
+    subscriptions,
+    payments,
+    invites,
+  ] = await Promise.all([
+    // Scope the read to the caller. The server caps a page at 200; filtering a
+    // global page on the phone silently drops the user's own records once the
+    // indexer holds more than that.
+    listIps({ mine: true, limit: 200 }),
+    listIps({ licensed: true, limit: 200 }).catch(() => []),
+    listProjects({ mine: true, limit: 200 }),
     listCampaigns({ limit: 200 }),
+    listCampaigns({ mine: true, limit: 200 }).catch(() => []),
     listPledges(did),
     listPlans(),
     listSubscriptions(did),
     listPaymentRequests(did),
+    listInvites().catch(() => []),
   ]);
 
+  const campaigns = [...publicCampaigns];
+  const campaignSeen = new Set(campaigns.map((campaign) => campaign.campaignId));
+  for (const campaign of ownedCampaigns) {
+    if (campaignSeen.has(campaign.campaignId)) continue;
+    campaignSeen.add(campaign.campaignId);
+    campaigns.push(campaign);
+  }
+
+  // A licensee is usually neither the owner nor a co-author, so merge the
+  // licensed IPs into the list whose details are fetched below.
+  const ipIds = new Set(ownedIps.map((asset) => asset.ipId));
+  const ips = [...ownedIps];
+  for (const asset of licensedIps) {
+    if (ipIds.has(asset.ipId)) continue;
+    ipIds.add(asset.ipId);
+    ips.push(asset);
+  }
+
+  const licensedIpIds = new Set(licensedIps.map((asset) => asset.ipId));
   const myIpIds = ips
-    .filter((asset) => asset.owner === did || (asset.authors ?? []).includes(did))
+    .filter(
+      (asset) =>
+        asset.owner === did ||
+        (asset.authors ?? []).includes(did) ||
+        licensedIpIds.has(asset.ipId),
+    )
     .slice(0, MAX_DETAILS)
     .map((asset) => asset.ipId);
   const myProjectIds = projects
@@ -539,6 +586,39 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
       );
     }
   }
+  for (const invite of invites) {
+    const inv = invite.record as {
+      from?: unknown;
+      groupId?: unknown;
+      inviteeDid?: unknown;
+      role?: unknown;
+      taskDescription?: unknown;
+    };
+    const groupId = typeof inv.groupId === 'string' ? inv.groupId : '';
+    if (!groupId) continue;
+    records.push(
+      makeRecord(
+        'group-invite',
+        typeof inv.from === 'string' ? inv.from : ANON_DID,
+        groupId,
+        {
+          groupId,
+          inviteeDid:
+            typeof inv.inviteeDid === 'string' ? inv.inviteeDid : did,
+          role: (typeof inv.role === 'string'
+            ? inv.role
+            : 'contributor') as never,
+          status: 'pending',
+          taskDescription:
+            typeof inv.taskDescription === 'string'
+              ? inv.taskDescription
+              : undefined,
+        },
+        invite.txid,
+        invite.ts,
+      ),
+    );
+  }
   for (const campaign of campaigns) {
     records.push(...campaignRecords(campaign, campaignDetailById.get(campaign.campaignId), planById));
     if (failedCampaignDetails.has(campaign.campaignId)) {
@@ -580,5 +660,15 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
   const unique = [...byKey.values()];
 
   useLedgerStore.getState().replace(unique);
+  useLedgerStore.getState().setSyncState('ready');
   return { did, records: unique.length };
+  } catch (error) {
+    useLedgerStore
+      .getState()
+      .setSyncState(
+        'error',
+        error instanceof Error ? error.message : 'Sync failed.',
+      );
+    throw error;
+  }
 }

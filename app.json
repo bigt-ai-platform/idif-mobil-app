@@ -2,7 +2,7 @@
   "expo": {
     "name": "IDIF",
     "slug": "idif",
-    "version": "1.0.4",
+    "version": "1.0.9",
     "orientation": "portrait",
     "icon": "./assets/logo.png",
     "userInterfaceStyle": "dark",
@@ -16,7 +16,7 @@
     },
     "android": {
       "package": "com.idif.app",
-      "versionCode": 1000004,
+      "versionCode": 1000009,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/logo.png",
@@ -58,6 +58,21 @@
             {
               "scheme": "https",
               "host": "idif.app",
+              "pathPrefix": "/verify"
+            },
+            {
+              "scheme": "https",
+              "host": "idif.bigt.ai",
+              "pathPrefix": "/join"
+            },
+            {
+              "scheme": "https",
+              "host": "idif.bigt.ai",
+              "pathPrefix": "/c"
+            },
+            {
+              "scheme": "https",
+              "host": "idif.bigt.ai",
               "pathPrefix": "/verify"
             }
           ],

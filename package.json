@@ -1,6 +1,6 @@
 {
   "name": "idif",
-  "version": "1.0.7",
+  "version": "1.0.9",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -86,7 +86,8 @@
     "test": "jest --runInBand",
     "check": "node scripts/check-hardcoded-strings.js && jest --runInBand",
     "check:release": "node --experimental-strip-types scripts/release-check.ts",
-    "eas-build-post-install": "rm -rf \"${TMPDIR:-/tmp}/metro-cache\"; if [ \"$EAS_BUILD_PROFILE\" = \"production\" ]; then npm run check:release; fi",
+    "assetlinks": "node scripts/assetlinks.mjs",
+    "eas-build-post-install": "node scripts/assetlinks.mjs; rm -rf \"${TMPDIR:-/tmp}/metro-cache\"; if [ \"$EAS_BUILD_PROFILE\" = \"production\" ]; then npm run check:release; fi",
     "e2e": "bash e2e/e2etest.sh",
     "e2e:live": "bash e2e/e2etest.sh --live",
     "e2e:dai": "bash e2e/e2etest.sh --dai",

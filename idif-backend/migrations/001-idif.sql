@@ -24,6 +24,9 @@ CREATE TABLE IF NOT EXISTS idif_records (
   chain_confirm_attempts INTEGER NOT NULL DEFAULT 0,
   chain_skipped BOOLEAN NOT NULL DEFAULT false,
   confirmed_at TIMESTAMPTZ,
+  confirmation_attempts INTEGER NOT NULL DEFAULT 0,
+  confirmation_next_attempt_at TIMESTAMPTZ,
+  redacted_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 ALTER TABLE idif_records ADD COLUMN IF NOT EXISTS chain_status TEXT NOT NULL DEFAULT 'pending';
@@ -35,6 +38,9 @@ ALTER TABLE idif_records ADD COLUMN IF NOT EXISTS chain_attempts INTEGER NOT NUL
 ALTER TABLE idif_records ADD COLUMN IF NOT EXISTS chain_confirm_attempts INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE idif_records ADD COLUMN IF NOT EXISTS chain_skipped BOOLEAN NOT NULL DEFAULT false;
 ALTER TABLE idif_records ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
+ALTER TABLE idif_records ADD COLUMN IF NOT EXISTS confirmation_attempts INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE idif_records ADD COLUMN IF NOT EXISTS confirmation_next_attempt_at TIMESTAMPTZ;
+ALTER TABLE idif_records ADD COLUMN IF NOT EXISTS redacted_at TIMESTAMPTZ;
 CREATE INDEX IF NOT EXISTS idif_records_type_idx ON idif_records (type, ts DESC);
 CREATE INDEX IF NOT EXISTS idif_records_status_idx ON idif_records (chain_status, ts DESC);
 CREATE INDEX IF NOT EXISTS idif_records_unanchored_idx ON idif_records (ts)
@@ -427,3 +433,51 @@ CREATE TABLE IF NOT EXISTS crash_reports (
 );
 CREATE INDEX IF NOT EXISTS crash_reports_received_idx
   ON crash_reports (received_at DESC, id DESC);
+
+-- User content reports. Play requires an in-app reporting path with an
+-- operator-visible record; reports are off-chain and never delete the signed
+-- record they refer to.
+CREATE TABLE IF NOT EXISTS content_reports (
+  id            BIGSERIAL PRIMARY KEY,
+  reporter_hash CHAR(64) NOT NULL,
+  reporter_did  TEXT NOT NULL,
+  target_id     TEXT NOT NULL,
+  target_type   TEXT NOT NULL,
+  reason        TEXT NOT NULL,
+  details       TEXT,
+  status        TEXT NOT NULL DEFAULT 'submitted',
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS content_reports_created_idx
+  ON content_reports (created_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS content_reports_status_idx
+  ON content_reports (status, created_at DESC);
+
+-- Account deletion requests. Projections and push tokens are removed in the
+-- same transaction; the reference lets support match the app's confirmation
+-- screen to the server row.
+CREATE TABLE IF NOT EXISTS account_deletions (
+  id            BIGSERIAL PRIMARY KEY,
+  reference     TEXT NOT NULL UNIQUE,
+  did_hash      CHAR(64) NOT NULL,
+  removed_projects INTEGER NOT NULL DEFAULT 0,
+  removed_ips      INTEGER NOT NULL DEFAULT 0,
+  removed_push     INTEGER NOT NULL DEFAULT 0,
+  redacted_records INTEGER NOT NULL DEFAULT 0,
+  requested_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS account_deletions_did_idx
+  ON account_deletions (did_hash, requested_at DESC);
+
+-- Small, user-scoped preferences that must survive a reinstall: follows,
+-- blocks, read notifications and the file-vault folder list. The app keeps a
+-- local cache for offline use and reconciles it with these rows on launch.
+CREATE TABLE IF NOT EXISTS user_state (
+  did_hash   CHAR(64) NOT NULL,
+  did        TEXT NOT NULL,
+  key        TEXT NOT NULL,
+  value      JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (did_hash, key)
+);
+CREATE INDEX IF NOT EXISTS user_state_did_idx ON user_state (did_hash);

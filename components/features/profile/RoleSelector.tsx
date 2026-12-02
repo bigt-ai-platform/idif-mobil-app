@@ -24,13 +24,6 @@ export function RoleSelector({ value, onChange }: { value?: Role; onChange: (rol
 
 export default RoleSelector;
 
-export const PERSONAS = [
-  { name: 'Dr. Ada Okoye', role: 'creator' as Role },
-  { name: 'Ben Iro', role: 'freelancer' as Role },
-  { name: 'Talia Osei', role: 'investor' as Role },
-  { name: 'NimbusWorks GmbH', role: 'supporter' as Role },
-];
-
 export function roleLabel(role: Role) {
   return roles.find((item) => item.value === role)?.title ?? 'Creator';
 }
@@ -38,7 +31,6 @@ export function roleLabel(role: Role) {
 export { roles };
 
 // Keep the role catalog in one place so onboarding and profile use identical labels.
-void PERSONAS;
 void roleLabel;
 void roles;
 void RoleSelector;

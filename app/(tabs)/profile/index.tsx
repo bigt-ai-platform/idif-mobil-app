@@ -12,6 +12,7 @@ import { useIdifState } from "@/hooks/useIdifState";
 import { useProfileStore } from "@/store/profileStore";
 import { getEntitlements } from "@/utils/entitlements";
 import { useMatches } from "@/hooks/useMatches";
+import { AI_ASSIST_ENABLED } from "@/constants/config";
 import { useT } from "@/hooks/useT";
 import { useNow } from "@/hooks/useNow";
 
@@ -173,11 +174,13 @@ export default function ProfileScreen() {
             value={t("profile.directory", "Directory")}
             onPress={() => router.push("/people" as any)}
           />
-          <ProfileRow
-            label={t("profile.matches", "Matches")}
-            value={matchValue}
-            onPress={() => router.push("/matches" as any)}
-          />
+          {AI_ASSIST_ENABLED ? (
+            <ProfileRow
+              label={t("profile.matches", "Matches")}
+              value={matchValue}
+              onPress={() => router.push("/matches" as any)}
+            />
+          ) : null}
           <ProfileRow
             label={t("profile.myLicenses", "My licenses")}
             value={licenseValue}

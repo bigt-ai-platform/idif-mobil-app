@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { AlertCircle, ArrowRight, Fingerprint, KeyRound } from 'lucide-react-native';
 import { authService } from '@/services/authService';
 import { useAuthStore } from '@/store/authStore';
+import { useProfileStore } from '@/store/profileStore';
 import { Colors } from '@/constants/theme';
 import { useT } from '@/hooks/useT';
 
@@ -50,7 +51,18 @@ export function SignInForm(): React.JSX.Element {
       // session, so direct callers cannot bypass the OS prompt.
       const { user, session } = await authService.biometricSignIn();
       setAuth(user, session);
-      router.replace('/(tabs)');
+      const profile = useProfileStore.getState();
+      const pendingInvite = profile.pendingInviteCode;
+      const pendingCampaign = profile.pendingCampaignId;
+      if (pendingInvite) {
+        profile.setPendingInviteCode(null);
+        router.replace(`/join/${encodeURIComponent(pendingInvite)}` as never);
+      } else if (pendingCampaign) {
+        profile.setPendingCampaignId(null);
+        router.replace(`/c/${encodeURIComponent(pendingCampaign)}` as never);
+      } else {
+        router.replace('/(tabs)');
+      }
     } catch (err) {
       setApiError(
         err instanceof Error ? err.message : t('auth.unlockFailed', 'Could not unlock the wallet key.'),

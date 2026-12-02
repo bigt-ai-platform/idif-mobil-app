@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getLocales } from 'expo-localization';
-import { resolveLocale, type AppLocale } from '@/constants/config';
+import { isBackendLive, resolveLocale, type AppLocale } from '@/constants/config';
+import { demoDataAllowed } from '@/utils/releaseSafety';
 import i18n from '@/i18n';
 
 const deviceLocale: AppLocale = resolveLocale(getLocales()[0]?.languageCode);
@@ -25,9 +26,15 @@ interface SettingsState {
   smartIdEnabled: boolean;
   autoLockMinutes: number;
   pseudoGermanEnabled: boolean;
+  /** Use local seed data instead of syncing the backend projections. */
+  demoDataEnabled: boolean;
+  /** The user declined the push permission explainer; do not ask again. */
+  pushPromptDismissed: boolean;
   /** Whether the user has acknowledged the risk disclosure at least once */
   riskAcknowledged: boolean;
   setPseudoGermanEnabled: (v: boolean) => void;
+  setDemoDataEnabled: (v: boolean) => void;
+  setPushPromptDismissed: (v: boolean) => void;
   resetLocalData: () => Promise<void>;
   setLocale: (locale: AppLocale) => void;
   setSmartIdEnabled: (v: boolean) => void;
@@ -49,6 +56,8 @@ export const useSettingsStore = create<SettingsState>()(
       previewEscrow: false,
       showTechDetails: false,
       pseudoGermanEnabled: false,
+      demoDataEnabled: false,
+      pushPromptDismissed: false,
       riskAcknowledged: false,
       filesSortKey: 'date',
       filesViewMode: 'list',
@@ -56,6 +65,11 @@ export const useSettingsStore = create<SettingsState>()(
       smartIdEnabled: true,
       autoLockMinutes: 5,
       setPseudoGermanEnabled: (pseudoGermanEnabled) => set({ pseudoGermanEnabled }),
+      setDemoDataEnabled: (demoDataEnabled) =>
+        set({
+          demoDataEnabled: demoDataAllowed(demoDataEnabled, isBackendLive, __DEV__),
+        }),
+      setPushPromptDismissed: (pushPromptDismissed) => set({ pushPromptDismissed }),
       resetLocalData: async () => {
         const keys = await AsyncStorage.getAllKeys();
         const localKeys = keys.filter((k) => k.startsWith('idif-') || k.startsWith('idif_'));
@@ -66,6 +80,8 @@ export const useSettingsStore = create<SettingsState>()(
           previewEscrow: false,
           showTechDetails: false,
           pseudoGermanEnabled: false,
+          demoDataEnabled: false,
+          pushPromptDismissed: false,
         });
       },
       setLocale: (locale) => {
@@ -89,6 +105,8 @@ export const useSettingsStore = create<SettingsState>()(
         if (persisted && typeof persisted === 'object') {
           const rest = { ...persisted };
           delete rest.userPin;
+          if (typeof rest.demoDataEnabled !== 'boolean') rest.demoDataEnabled = false;
+          if (typeof rest.pushPromptDismissed !== 'boolean') rest.pushPromptDismissed = false;
           return rest;
         }
         return persisted;
@@ -97,6 +115,11 @@ export const useSettingsStore = create<SettingsState>()(
       onRehydrateStorage: () => (state) => {
         if (state?.locale) {
           void i18n.changeLanguage(state.locale);
+        }
+        // A persisted opt-in from a developer build must not keep a live
+        // release offline: normalise it back to the backend projection.
+        if (state && !demoDataAllowed(state.demoDataEnabled, isBackendLive, __DEV__)) {
+          state.setDemoDataEnabled(false);
         }
       },
     }

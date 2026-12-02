@@ -1,4 +1,22 @@
 {
+  "join": {
+    "signedOutTitle": "Connectez-vous pour accepter cette invitation",
+    "signedOutBody": "Cette invitation est liée à votre clé de portefeuille IDIF. Connectez-vous, puis rouvrez le lien pour rejoindre le projet.",
+    "signIn": "Se connecter",
+    "missingCode": "Ce lien d’invitation ne contient pas de code.",
+    "loading": "Chargement de l’invitation…",
+    "notFoundTitle": "Invitation introuvable",
+    "notFoundBody": "Cette invitation a peut-être déjà été utilisée ou a été envoyée à une autre clé de portefeuille.",
+    "openProjects": "Ouvrir les projets",
+    "acceptTitle": "Vous avez été invité",
+    "acceptBody": "Acceptez cette invitation pour rejoindre l’espace de projet."
+  },
+  "push": {
+    "title": "Notifications",
+    "body": "IDIF vous alerte lorsqu’un enregistrement est confirmé, qu’une campagne est financée ou qu’un collaborateur vous invite. Vous pouvez modifier ceci plus tard dans les réglages.",
+    "notNow": "Plus tard",
+    "enable": "Activer"
+  },
   "auth": {
     "signIn": "Se connecter",
     "register": "Créer un compte",
@@ -85,7 +103,10 @@
     "rejected": "Rejeté",
     "versions": "Versions",
     "timestamp": "Horodatage",
-    "certificate": "Certificat"
+    "certificate": "Certificat",
+    "title": "Preuve et certificat",
+    "shareTitle": "IDIF",
+    "shareMessage": "Vérifier cette preuve IDIF : {{url}}"
   },
   "common": {
     "language": "Langue",
@@ -164,7 +185,7 @@
     "pendingAlert": "Votre promesse de {{amount}} est en attente de règlement. Les totaux seront mis à jour après vérification.",
     "fundsReceived": "Fonds reçus",
     "fundsReceivedDesc": "Les promesses sont réglées de pair à pair dans votre portefeuille. Aucun retrait nécessaire.",
-    "simulateWallet": "Simuler le paiement dans le portefeuille",
+    "simulateWallet": "Ouvrir le portefeuille pour payer",
     "stepAwaiting": "En attente du transfert…",
     "stepVerifying": "Vérification du règlement…",
     "stepConfirmed": "Confirmé sur la chaîne !",
@@ -206,7 +227,14 @@
       "pending": "En attente",
       "verified": "Vérifié",
       "failed": "Échoué"
-    }
+    },
+    "settlementConfirmed": "Virement vérifié et engagement ancré dans le registre.",
+    "stepPendingIndexer": "Virement confirmé — en attente de la réconciliation de l’indexeur",
+    "txIdHintLive": "Collez l’identifiant de transaction renvoyé par votre portefeuille. Il est vérifié sur la chaîne avant l’enregistrement de l’engagement.",
+    "txIdHintMock": "Laissez vide pour utiliser la référence simulée locale, ou collez une référence pour le flux simulé.",
+    "txIdLabel": "Identifiant de transaction",
+    "txIdRequired": "Saisissez l’identifiant de transaction renvoyé par votre portefeuille après le virement.",
+    "verifyTransfer": "Vérifier le virement"
   },
   "feed": {
     "forYou": "Pour vous",
@@ -307,7 +335,7 @@
     "dueInDays": "À régler dans {{days}} j",
     "requestQR": "QR de la demande de paiement",
     "walletOpened": "Portefeuille externe ouvert pour le paiement.",
-    "paymentSent": "Paiement simulé envoyé",
+    "paymentSent": "Paiement envoyé depuis le portefeuille",
     "cancelConfirmTitle": "Annuler la demande de paiement ?",
     "cancelConfirmMsg": "La demande sera marquée comme annulée.",
     "confirmCancel": "Oui, annuler",
@@ -318,7 +346,7 @@
     "entitlementsGained": "Avantages débloqués",
     "storage": "stockage cloud chiffré",
     "campaignAccess": "Création de campagnes et accès au financement",
-    "premiumMatching": "Mise en relation premium par IA et investisseurs",
+    "premiumMatching": "Mise en relation premium avec les investisseurs",
     "continueToPayment": "Continuer vers le paiement",
     "paymentDetails": "Transfert du règlement",
     "recipientAddress": "Adresse de la plateforme",
@@ -326,7 +354,7 @@
     "requiredMemo": "Mémo requis",
     "openInWallet": "Ouvrir dans un portefeuille externe",
     "txRefLabel": "Référence de transaction",
-    "txRefHint": "Saisissez la référence renvoyée par votre portefeuille ou utilisez le transfert simulé ci-dessus.",
+    "txRefHint": "Collez la référence de transaction renvoyée par votre portefeuille après le virement.",
     "verifyAndAnchor": "Vérifier et activer",
     "subscribeSuccess": "Abonnement activé !",
     "subscribeFailed": "Paiement incomplet",
@@ -351,7 +379,9 @@
     "recipientRequired": "Veuillez saisir un DID de destinataire.",
     "invalidAmount": "Veuillez saisir un montant valide.",
     "requestCreatedTitle": "Demande créée",
-    "requestCreatedMsg": "Votre demande de paiement a été signée et ancrée."
+    "requestCreatedMsg": "Votre demande de paiement a été signée et ancrée.",
+    "noWalletTitle": "Aucun portefeuille compatible installé",
+    "noWalletMsg": "Installez une application de portefeuille compatible, ou copiez les détails de paiement et effectuez le virement manuellement."
   },
   "identity": {
     "title": "Vérification d'identité",
@@ -379,25 +409,28 @@
     "fact2Desc": "Seule une signature cryptographique infalsifiable est ancrée à votre DID.",
     "fact3Title": "Conformité réglementaire",
     "fact3Desc": "Prouve la conformité aux réglementations financières sans divulguer votre identité privée.",
-    "privacyTitle": "Confidentialité à divulgation nulle",
-    "privacyNote": "IDIF utilise des assertions d'identité à divulgation nulle. Votre passeport, votre carte d'identité et vos données biométriques ne touchent jamais nos serveurs ni le registre distribué. Seuls la validité et le niveau d'accréditation sont certifiés.",
-    "providerTitle": "Fournisseur d'identité simulé",
-    "providerSubtitle": "Choisissez un résultat de vérification pour simuler la vérification d'identité et l'attestation de l'émetteur.",
-    "anchoringAttestation": "Génération de la preuve ZK et ancrage de l'attestation…",
-    "approveBasic": "Approuver la vérification de base",
-    "basicScope": "Contrôle d'identité et de présence validé",
-    "approveAccredited": "Approuver l'investisseur accrédité",
-    "accreditedScope": "Accréditation de revenus/patrimoine vérifiée",
-    "simulateReject": "Simuler un rejet",
+    "privacyTitle": "Attestations sans données personnelles",
+    "privacyNote": "IDIF enregistre uniquement une attestation sans données personnelles : validité, niveau, émetteur, expiration et un hash. Cette version ne collecte ni ne stocke votre passeport, carte d'identité ou données biométriques ; un prestataire KYC externe traiterait ces données séparément.",
+    "providerTitle": "Vérifiez votre identité",
+    "providerSubtitle": "Continuez avec notre fournisseur d’identité pour confirmer votre identité et émettre une attestation.",
+    "anchoringAttestation": "Ancrage de l'attestation…",
+    "approveBasic": "Continuer avec la vérification de base",
+    "basicScope": "Contrôle d'identité et de présence",
+    "approveAccredited": "Continuer avec la vérification d'investisseur accrédité",
+    "accreditedScope": "Accréditation des revenus ou du patrimoine",
+    "simulateReject": "Tester le rejet",
     "rejectScope": "Document illisible ou invalide",
     "verifiedTitle": "Identité vérifiée !",
     "verifiedMsg": "Votre DID est désormais vérifié sur la chaîne.",
     "rejectedTitle": "Vérification rejetée",
-    "rejectedMsg": "Erreur simulée du fournisseur : document expiré ou pays d'identité non reconnu.",
+    "rejectedMsg": "Le fournisseur d’identité a rejeté cette vérification.",
     "kycRequiredTitle": "Vérification d'identité requise",
     "accreditedRequiredDesc": "La vérification d'investisseur accrédité est requise pour participer au financement participatif en actions.",
     "basicRequiredDesc": "La vérification d'identité est requise pour créer des campagnes et recevoir des versements.",
-    "verifyNow": "Vérifier l'identité"
+    "verifyNow": "Vérifier l'identité",
+    "notVerifiedTitle": "Vérification incomplète",
+    "pendingMsg": "Le fournisseur d’identité n’a pas encore approuvé cette vérification.",
+    "providerUnavailable": "La vérification d'identité est temporairement indisponible. Veuillez réessayer plus tard."
   },
   "settings": {
     "title": "Réglages",
@@ -455,7 +488,17 @@
     "testnet": "Testnet",
     "paymentRail": "Canal de paiement par défaut",
     "paymentRailDesc": "Chaîne d'appariement d'ordres L1 · sans frais",
-    "l1OrderChain": "Chaîne d'ordres L1"
+    "l1OrderChain": "Chaîne d'ordres L1",
+    "demoDataDesc": "Charge des projets, campagnes et enregistrements d’exemple. La synchronisation backend est suspendue tant que cette option est active.",
+    "demoDataOff": "Données de démo effacées. Rechargement des données backend.",
+    "demoDataOn": "Données de démo chargées. La synchronisation backend est suspendue jusqu’à désactivation.",
+    "demoDataSection": "Données de démo",
+    "demoDataToggle": "Utiliser les données de démo locales",
+    "manageWalletKeys": "Gérer les clés du portefeuille",
+    "manageWalletKeysDesc": "Créer, importer, exporter ou charger un fichier de portefeuille complet",
+    "walletSection": "Portefeuille et clés",
+    "walletSecurity": "Sécurité du portefeuille",
+    "walletSecurityDesc": "Les clés sont stockées sur cet appareil et déverrouillées par l’identifiant du système"
   },
   "help": {
     "title": "Aide et support",
@@ -471,18 +514,17 @@
     "faq3Q": "Les abonnements se renouvellent-ils automatiquement ?",
     "faq3A": "Non. IDIF privilégie la transparence et la souveraineté des utilisateurs. Les abonnements nécessitent une confirmation explicite à chaque période, réglée directement par transfert de jetons.",
     "faq4Q": "Comment fonctionne le financement par jalons ?",
-    "faq4A": "Les fonds des campagnes sont conservés sous séquestre et libérés progressivement à mesure que les créateurs soumettent des preuves de jalon vérifiées par les contributeurs.",
+    "faq4A": "Les fonds des campagnes passent directement des contributeurs aux créateurs. Les preuves de jalons sont ancrées dans le registre, mais IDIF ne détient pas les fonds sous séquestre.",
     "faq5Q": "Où sont stockées mes données privées ?",
-    "faq5A": "Les données personnelles ne sont jamais conservées sur la chaîne. Seules des empreintes cryptographiques (CID et hachages à divulgation nulle) sont ancrées pour garantir une confidentialité vérifiable.",
+    "faq5A": "Les données personnelles ne sont jamais stockées on-chain. Seules des empreintes cryptographiques (CID et digests SHA-256) sont ancrées ; cela prouve l'intégrité, pas la confidentialité.",
     "feedbackTitle": "Envoyer un avis",
     "suggestion": "Suggestion",
     "bug": "Signalement de bug",
     "question": "Question",
     "feedbackPlaceholder": "Partagez vos idées, suggestions ou problèmes…",
     "submitFeedback": "Envoyer le message",
-    "feedbackSentTitle": "Avis reçu",
-    "feedbackSentMsg": "Merci de nous aider à améliorer la plateforme IDIF !",
-    "reportProblem": "Signaler un problème"
+    "reportProblem": "Signaler un problème",
+    "feedbackFailed": "Impossible d’ouvrir votre application e-mail. Écrivez à {{email}}."
   },
   "matching": {
     "recommendedForYou": "Recommandé pour vous",
@@ -682,7 +724,9 @@
     "exportSuccess": "Export prêt : {{file}}",
     "exportCancelled": "Export annulé",
     "exportFailed": "Impossible de créer l’export. Réessayez.",
-    "blockedByReason": "Bloqué : {{reason}}"
+    "blockedByReason": "Bloqué : {{reason}}",
+    "verification": "Vérification des données du compte",
+    "verificationUnavailable": "Impossible de vérifier vos données en direct. Réessayez avant de supprimer."
   },
   "update": {
     "requiredTitle": "Mise à jour requise",
@@ -752,7 +796,10 @@
     "expired": "Expiré",
     "newCount": "{{count}} nouveau(x)",
     "member": "Membre",
-    "idifMember": "Membre IDIF"
+    "idifMember": "Membre IDIF",
+    "editProfile": "Modifier le profil",
+    "editProfileHint": "Nom, rôle, compétences",
+    "viewWallet": "Voir"
   },
   "demo": {
     "banner": "Version de démonstration. Rien n'est enregistré sur une blockchain réelle."
@@ -777,5 +824,64 @@
     "unavailable": "Vérification indisponible.",
     "failed": "Échec de la mise à jour",
     "failedDetail": "Impossible d'installer la mise à jour."
+  },
+  "guide": {
+    "title": "Guide utilisateur IDIF",
+    "shortcut": "2 parcours · 11 étapes",
+    "heading": "Deux parcours — portefeuille et financement",
+    "intro": "Commencez par le fichier portefeuille complet (clés post-quantique + Ethereum) pour examiner les frais et payer en BIG ou en Ethereum, puis suivez le parcours de l'idée à la licence financée. Chaque étape ancre un enregistrement social.* signé et lit la projection reconstruisible. Utilisez un backend live et votre propre portefeuille approvisionné ; une installation contient une identité de connexion et un fichier portefeuille.",
+    "liveOnly": "Le backend live est désactivé. Compilez/exécutez avec EXPO_PUBLIC_BACKEND_MODE=live et les URL des services dai — ce guide ne fonctionne pas avec des données simulées.",
+    "walletSection": "Guide du portefeuille — fichier et paiements USDT",
+    "aquaSection": "De l’idée à la licence financée",
+    "feeTitle": "Modèle de frais (depuis l'application portefeuille)",
+    "feeBody": "La chaîne L1 order-match (ordermatch) de Bigt-Ai est le rail de paiement par défaut d'IDIF et est sans frais. Règlement L0 explicite : 0,001 BIG par dépense, toujours payé en BIG — envoyer un autre jeton nécessite une transaction de frais BIG séparée. EVM : gas × maxFee, payé en ETH ; un transfert ERC-20 nécessite toujours de l'ETH pour le gas. Débit total en ETH natif = montant + frais maximum.",
+    "pdf": "Guide utilisateur (PDF)",
+    "download": "Télécharger",
+    "pdfAccessibility": "Télécharger le guide utilisateur en PDF",
+    "open": "Ouvrir",
+    "step1": {
+      "title": "Enregistrer l'idée",
+      "body": "Publier → brevet, licence, juridictions. Ancre social.ip-register et apparaît sous Profil → Ma propriété intellectuelle."
+    },
+    "step2": {
+      "title": "Prouver l'antériorité",
+      "body": "Ouvrez le certificat de revendication : empreinte du document, signataire et ancre on-chain (bloc, longueur de chaîne, confirmation)."
+    },
+    "step3": {
+      "title": "Espace de travail privé",
+      "body": "L'espace reste privé, puis une ACL admet le collaborateur. Seule l'enveloppe chiffrée est ancrée."
+    },
+    "step4": {
+      "title": "Construire ensemble",
+      "body": "Créez le projet prototype ; les collaborateurs enregistrent leurs heures (social.worklog) et le propriétaire enregistre un paiement vérifié (social.payout)."
+    },
+    "step5": {
+      "title": "Financer le pilote",
+      "body": "Créez la campagne avec un objectif et des jalons ; un soutien s'engage et le transfert est vérifié avant d'être comptabilisé."
+    },
+    "step6": {
+      "title": "Licencier et vendre les droits",
+      "body": "Profil → Ma propriété intellectuelle → Accorder une licence (social.ip-license) ; un transfert (social.ip-transfer) transfère la propriété."
+    },
+    "step7": {
+      "title": "Abonnement et KYC",
+      "body": "Activez un forfait sous Abonnement et facturation, puis complétez la vérification d'identité ; seule une attestation sans données personnelles atteint la chaîne."
+    },
+    "wallet1": {
+      "title": "Créer le fichier portefeuille complet",
+      "body": "Profil → Portefeuille → Gérer les clés → Créer un portefeuille. Les nouveaux portefeuilles sont à double clé : une clé post-quantique Bigtangle et une clé Ethereum (EC). Exportez le fichier JSON — c'est la seule sauvegarde. Définissez un mot de passe de portefeuille (obligatoire sur le web) ; sur mobile, le PIN, l'empreinte ou le visage du système peuvent déverrouiller un portefeuille sans mot de passe."
+    },
+    "wallet2": {
+      "title": "Vérifier les frais",
+      "body": "L'étape de révision affiche les frais avant la signature. Les paiements utilisent par défaut la chaîne L1 order-match de Bigt-Ai (ordermatch), sans frais. Une dépense L0, si vous choisissez explicitement le règlement, coûte 0,001 BIG (toujours en BIG ; un autre jeton nécessite des frais BIG séparés). Les envois EVM paient gas × maxFee en ETH, estimé avec eth_estimateGas × 1,2 et eth_feeHistory."
+    },
+    "wallet3": {
+      "title": "Payer avec le portefeuille (BIG)",
+      "body": "Soutenez une campagne ou payez une demande. Les paiements utilisent par défaut la chaîne L1 order-match sans frais (ordermatch), le même rail que l’application portefeuille. Le portefeuille sélectionne les UTXO, signe SIGHASH_ALL sur l’appareil, diffuse et suit en attente → confirmé ; le règlement L0 n’est utilisé que s’il est explicitement sélectionné et ajoute 0,001 BIG de frais."
+    },
+    "wallet4": {
+      "title": "Payer avec Ethereum (clé EC)",
+      "body": "L'adresse Ethereum est dérivée du même secret EC et affichée sous Gérer les clés. Le portefeuille compagnon envoie de l'ETH ou USDT/USDC sur Ethereum ou Sepolia avec des frais EIP-1559 ; la feuille de confirmation affiche l'adresse EIP-55 complète avant la signature sur l'appareil."
+    }
   }
 }

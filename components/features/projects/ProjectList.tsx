@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, Alert, Pressable, RefreshControl, ScrollView } from 'react-native';
-import { ShieldCheck, ExternalLink } from 'lucide-react-native';
+import { ShieldCheck } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { ProjectListItem } from './ProjectListItem';
 import { ProjectsEmpty } from './ProjectsEmpty';
@@ -112,19 +112,14 @@ export function ProjectList({
               <ShieldCheck size={22} color="#FFBB39" />
             </View>
             <View>
-              <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, color: '#E9E1D8' }}>4.8 GB secured</Text>
+              <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, color: '#E9E1D8' }}>
+                {totalPublished} {totalPublished === 1 ? 'record' : 'records'} secured
+              </Text>
               <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 10, color: '#9D8F7A' }}>
                 Across {totalPublished} immutable ledger anchors
               </Text>
             </View>
           </View>
-          <Pressable
-            style={{ width: 32, height: 32, borderRadius: 8, backgroundColor: '#231F1A', alignItems: 'center', justifyContent: 'center' }}
-            accessibilityRole="button"
-            accessibilityLabel="Open stats"
-          >
-            <ExternalLink size={16} color="#9D8F7A" />
-          </Pressable>
         </View>
       )}
     </ScrollView>

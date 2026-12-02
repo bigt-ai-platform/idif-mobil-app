@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.idif.app",
+      "sha256_cert_fingerprints": [
+        "C9:90:68:AD:61:B1:3D:96:FC:04:45:B2:35:00:4B:0A:4C:2B:86:54:A7:9F:2C:D6:FC:61:07:26:18:34:54:69"
+      ]
+    }
+  }
+]

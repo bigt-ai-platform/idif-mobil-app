@@ -330,10 +330,26 @@ async function myDid(): Promise<string> {
 
 // ── IP registry ───────────────────────────────────────────────────────────
 
-export async function listIps(opts: { did?: string; mine?: boolean; kind?: string; q?: string; limit?: number } = {}): Promise<IpAssetDto[]> {
+export async function listIps(opts: {
+  did?: string;
+  mine?: boolean;
+  licensed?: boolean;
+  kind?: string;
+  q?: string;
+  docHash?: string;
+  limit?: number;
+} = {}): Promise<IpAssetDto[]> {
   const body = await getJson<{ items?: IpAssetDto[] }>(
     'idif',
-    `/ip${qs({ did: opts.did, mine: opts.mine ? 1 : undefined, kind: opts.kind, q: opts.q, limit: opts.limit })}`,
+    `/ip${qs({
+      did: opts.did,
+      mine: opts.mine ? 1 : undefined,
+      licensed: opts.licensed ? 1 : undefined,
+      kind: opts.kind,
+      q: opts.q,
+      docHash: opts.docHash,
+      limit: opts.limit,
+    })}`,
   );
   return body.items ?? [];
 }
@@ -411,6 +427,18 @@ export async function transferIp(input: { ipId: string; newOwner: string }): Pro
 }
 
 // ── projects / workspace ──────────────────────────────────────────────────
+
+export interface ProjectInviteDto {
+  txid: string;
+  record: Record<string, unknown>;
+  ts: number;
+}
+
+/** Pending project invitations addressed to the signed-in DID. */
+export async function listInvites(): Promise<ProjectInviteDto[]> {
+  const body = await getJson<{ items?: ProjectInviteDto[] }>('idif', '/invites');
+  return body.items ?? [];
+}
 
 export async function listProjects(opts: { did?: string; mine?: boolean; q?: string; limit?: number } = {}): Promise<ProjectDto[]> {
   const body = await getJson<{ items?: ProjectDto[] }>(
@@ -751,7 +779,7 @@ export async function anchorKycAttestation(): Promise<void> {
   // Refresh the projection cache so the identity screen flips to verified
   // without requiring a reload.
   const { syncBackendState } = await import('./sync');
-  await syncBackendState(did).catch(() => undefined);
+  await syncBackendState(did).catch((error) => console.warn('backend sync failed', error));
 }
 
 // ── feeds ─────────────────────────────────────────────────────────────────
@@ -810,8 +838,62 @@ export async function listNotifications(did?: string): Promise<NotificationDto[]
   return body.notifications ?? [];
 }
 
+/** Send a content report to the backend operator queue. */
+export async function submitContentReport(input: {
+  targetId: string;
+  targetType: 'post' | 'profile' | 'campaign' | 'message';
+  reason: string;
+  details?: string;
+}): Promise<{ ok: boolean; id: string }> {
+  return postJson<{ ok: boolean; id: string }>('idif', '/reports', input);
+}
+
+/** Remove the signed-in DID's server-side projections and push tokens. */
+export async function deleteAccountData(): Promise<{
+  ok: boolean;
+  referenceId: string;
+  removedProjects: number;
+  removedIps: number;
+  removedPushTokens: number;
+}> {
+  return postJson('idif', '/account/delete', {});
+}
+
+// ── user preferences (survive reinstall) ──────────────────────────────────
+
+export async function getUserState<T>(key: string): Promise<T | null> {
+  const body = await getJson<{ value: T | null }>(
+    'idif',
+    `/user-state/${encodeURIComponent(key)}`,
+  );
+  return body.value ?? null;
+}
+
+export async function setUserState<T>(key: string, value: T): Promise<T> {
+  const body = await request<{ value: T }>(
+    'idif',
+    `/user-state/${encodeURIComponent(key)}`,
+    { method: 'PUT', body: { value } },
+  );
+  return body.value;
+}
+
+/** Server-side slice of the account export (local ledger data is added app-side). */
+export function getServerAccountExport(): Promise<Record<string, unknown>> {
+  return getJson<Record<string, unknown>>('idif', '/account/export');
+}
+
 // ── chain relay ───────────────────────────────────────────────────────────
 
 export function chainTransactionStatus(txid: string): Promise<ChainStatusDto> {
   return postJson<ChainStatusDto>('feed', '/chain/getTransactionStatus', { txHash: txid });
+}
+
+/** Status of an IDIF submission authored by the signed-in DID. */
+export function getRecordStatus(txid: string): Promise<{
+  status: 'pending' | 'confirmed';
+  chainTxid: string | null;
+  chainConfirmedAt: string | null;
+}> {
+  return getJson('idif', `/events/${encodeURIComponent(txid)}`);
 }

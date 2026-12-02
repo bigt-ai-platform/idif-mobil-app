@@ -18,7 +18,7 @@ import {
 } from "../../../components/features/help";
 import { LegalLinksGroup } from "@/components/features/legal/LegalLinksGroup";
 import { useT } from "@/hooks/useT";
-import { DEMO_GUIDE_PDF_PATH } from "@/constants/config";
+import { USER_GUIDE_PDF_PATH } from "@/constants/config";
 import { regionalAssetUrl } from "@/services/regionService";
 
 const TAB_BAR_HEIGHT = 80;
@@ -31,7 +31,7 @@ export default function HelpScreen() {
 
   /** Open the guide on the nearest regional replica (Asia has its own copy). */
   async function openGuidePdf() {
-    const url = await regionalAssetUrl(DEMO_GUIDE_PDF_PATH);
+    const url = await regionalAssetUrl(USER_GUIDE_PDF_PATH);
     await Linking.openURL(url).catch(() => undefined);
   }
 
@@ -64,10 +64,10 @@ export default function HelpScreen() {
           accessibilityRole="button"
         >
           <Text className="text-white text-sm font-semibold">
-            {t("guide.title", "IDIF demo guide")}
+            {t("guide.title", "IDIF user guide")}
           </Text>
           <Text className="text-amber-500 text-xs font-semibold">
-            {t("guide.shortcut", "2 demos · 11 steps")} →
+            {t("guide.shortcut", "2 walkthroughs · 11 steps")} →
           </Text>
         </TouchableOpacity>
 
@@ -75,10 +75,10 @@ export default function HelpScreen() {
           onPress={() => void openGuidePdf()}
           className="flex-row items-center justify-between p-4 mb-3 rounded-2xl bg-[#25211B] border border-[#35302A]"
           accessibilityRole="button"
-          accessibilityLabel={t("guide.pdfAccessibility", "Download the demo guide as PDF")}
+          accessibilityLabel={t("guide.pdfAccessibility", "Download the user guide as PDF")}
         >
           <Text className="text-white text-sm font-semibold">
-            {t("guide.pdf", "Demo guide (PDF)")}
+            {t("guide.pdf", "User guide (PDF)")}
           </Text>
           <Text className="text-amber-500 text-xs font-semibold">
             {t("guide.download", "Download")} ↓

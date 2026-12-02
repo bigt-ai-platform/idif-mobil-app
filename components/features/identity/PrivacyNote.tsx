@@ -12,13 +12,13 @@ export function PrivacyNote() {
       <View className="flex-row items-center gap-2 mb-1.5">
         <Icon icon={ShieldAlert} size={16} color="#E0A01B" />
         <Text className="text-primary/90 text-xs font-bold uppercase tracking-wider">
-          {t("identity.privacyTitle", "Zero-Knowledge Privacy")}
+          {t("identity.privacyTitle", "PII-free Attestations")}
         </Text>
       </View>
       <Text className="text-[#D3CBBF] text-xs leading-4">
         {t(
           "identity.privacyNote",
-          "IDIF utilizes zero-knowledge identity assertions. Your passport, national ID, and biometric data never touch our servers or the distributed ledger. Only validity and accreditation level are certified.",
+          "IDIF records only a PII-free attestation: validity, tier, issuer, expiry and a hash. This build does not capture or store your passport, national ID or biometric data; an external KYC provider would handle that data separately.",
         )}
       </Text>
     </View>

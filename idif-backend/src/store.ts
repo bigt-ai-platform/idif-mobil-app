@@ -6,10 +6,12 @@
  * pre-removal dai projections, but lives in the IDIF-owned `idif` schema.
  */
 import type pg from 'pg';
+import { randomBytes } from 'node:crypto';
 import { ChainFundingError, type ChainSubmitter } from './chain.ts';
 import type { CrashReportInput } from './crash.ts';
 import { anchorPayload } from './anchor.ts';
 import { platformPriceBig, type BillingPeriod } from './pricing.ts';
+import type { PaymentVerifier } from './payments.ts';
 import {
   hashDid,
   sha256Hex,
@@ -26,6 +28,24 @@ const number = (value: unknown, fallback = 0): number =>
 const text = (value: unknown, fallback: string | null = null): string | null =>
   typeof value === 'string' ? value : fallback;
 
+/** Replace a deleted DID everywhere in a stored record payload. */
+function redactDid(value: unknown, did: string): unknown {
+  if (typeof value === 'string') return value.split(did).join('[deleted]');
+  if (Array.isArray(value)) {
+    return value
+      .filter((entry) => entry !== did)
+      .map((entry) => redactDid(entry, did));
+  }
+  if (value && typeof value === 'object') {
+    const result: Record<string, unknown> = {};
+    for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
+      result[key.split(did).join('[deleted]')] = redactDid(entry, did);
+    }
+    return result;
+  }
+  return value;
+}
+
 export interface ApplyResult {
   applied: boolean;
   reason?: string;
@@ -39,17 +59,31 @@ export class IdifStore {
   private readonly autoConfirm: boolean;
   private readonly kycIssuer: string;
   private readonly chain: ChainSubmitter | null;
+  private readonly payments: PaymentVerifier | null;
+  private readonly requireChainConfirmation: boolean;
   private anchoring = false;
   private anchorTimer: ReturnType<typeof setInterval> | null = null;
+  private confirming = false;
+  private confirmationTimer: ReturnType<typeof setInterval> | null = null;
+  private settling = false;
+  private settlementTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(
     pool: pg.Pool,
-    options: { autoConfirm?: boolean; kycIssuer?: string; chain?: ChainSubmitter | null } = {},
+    options: {
+      autoConfirm?: boolean;
+      kycIssuer?: string;
+      chain?: ChainSubmitter | null;
+      payments?: PaymentVerifier | null;
+      requireChainConfirmation?: boolean;
+    } = {},
   ) {
     this.pool = pool;
     this.autoConfirm = options.autoConfirm === true;
     this.kycIssuer = options.kycIssuer ?? process.env.KYC_ISSUER ?? 'did:web:kyc.idif.local';
     this.chain = options.chain ?? null;
+    this.payments = options.payments ?? null;
+    this.requireChainConfirmation = options.requireChainConfirmation === true;
   }
 
   async apply(event: ChainEvent): Promise<ApplyResult> {
@@ -151,6 +185,104 @@ export class IdifStore {
   }
 
   /**
+   * Server-side confirmation service.
+   *
+   * Re-validates the stored signed record (shape + author signature) and only
+   * then projects it. This replaces the unsafe `IDIF_AUTO_CONFIRM` shortcut: an
+   * accepted event is not visible until this independent pass approves it.
+   */
+  async confirmValidatedPending(limit = 50): Promise<number> {
+    if (this.confirming) return 0;
+    this.confirming = true;
+    let confirmed = 0;
+    try {
+      const pending = await this.pool.query(
+        `SELECT txid, record, chain_confirmed_at, chain_skipped FROM idif_records
+          WHERE chain_status='pending'
+            AND (confirmation_next_attempt_at IS NULL
+                 OR confirmation_next_attempt_at <= now())
+          ORDER BY ts ASC, txid ASC
+          LIMIT $1`,
+        [limit],
+      );
+      for (const row of pending.rows) {
+        const txid = String(row.txid);
+        // A signed record is not final merely because it was accepted. When
+        // chain confirmation is required, wait until the relay transaction
+        // itself is CONFIRMED on L1-SOCIAL before projecting it. Records the
+        // anchor policy deliberately keeps off-chain (anonymous pledges) are
+        // the only exception: there is no transaction to wait for.
+        if (
+          this.requireChainConfirmation &&
+          !row.chain_confirmed_at &&
+          !row.chain_skipped
+        ) {
+          continue;
+        }
+        const validated = validateEvent({
+          txid,
+          memoKey: 'social.v1',
+          memoValue: JSON.stringify(row.record),
+          final: true,
+        });
+        if (!validated.ok) {
+          // A record whose author signature or shape is invalid can never be
+          // confirmed. Mark it rejected so it stops occupying the head of the
+          // pending queue and cannot starve newer records.
+          await this.pool.query(
+            `UPDATE idif_records
+                SET chain_status='rejected', chain_error=$2,
+                    confirmation_attempts=confirmation_attempts+1
+              WHERE txid=$1`,
+            [txid, `confirmation rejected: ${validated.error}`.slice(0, 500)],
+          );
+          continue;
+        }
+        try {
+          await this.confirm(txid);
+          confirmed += 1;
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          // Transient failures stay pending, but back off so a poison row
+          // cannot be retried on every pass and block newer records.
+          await this.pool.query(
+            `UPDATE idif_records
+                SET chain_error=$2,
+                    confirmation_attempts=confirmation_attempts+1,
+                    confirmation_next_attempt_at=now()
+                      + (LEAST(confirmation_attempts + 1, 60) * interval '1 minute')
+              WHERE txid=$1`,
+            [txid, `confirmation failed: ${message}`.slice(0, 500)],
+          );
+        }
+      }
+    } finally {
+      this.confirming = false;
+    }
+    return confirmed;
+  }
+
+  /** Poll pending records and confirm the valid ones. */
+  startConfirmationWorker(intervalMs = 4000): () => void {
+    this.kickConfirmation();
+    this.confirmationTimer = setInterval(
+      () => this.kickConfirmation(),
+      intervalMs,
+    );
+    this.confirmationTimer.unref?.();
+    return () => {
+      if (this.confirmationTimer) clearInterval(this.confirmationTimer);
+      this.confirmationTimer = null;
+    };
+  }
+
+  private kickConfirmation(): void {
+    void this.confirmValidatedPending().catch((error) => {
+      console.error('confirmation pass failed', error);
+    });
+  }
+
+  /**
    * Anchor accepted records that have not reached L1-SOCIAL yet.
    *
    * Runs asynchronously (startAnchorWorker) so an offline or slow chain never
@@ -168,7 +300,7 @@ export class IdifStore {
       const pending = await this.pool.query(
         `SELECT txid, record FROM idif_records
           WHERE chain_txid IS NULL AND chain_skipped=false
-            AND chain_status='confirmed'
+            AND chain_status IN ('pending','confirmed')
             ${scoped ? 'AND txid = ANY($2)' : ''}
           ORDER BY ts ASC, txid ASC
           LIMIT $1`,
@@ -353,8 +485,254 @@ export class IdifStore {
     };
   }
 
-  /** Persist one validated mobile crash report. */
-  async recordCrashReport(report: CrashReportInput): Promise<{ id: string }> {
+  /** Persist one user content report for operator review. */
+  async recordContentReport(input: {
+    reporterDid: string;
+    targetId: string;
+    targetType: string;
+    reason: string;
+    details?: string | null;
+  }): Promise<{ id: string }> {
+    const result = await this.pool.query(
+      `INSERT INTO content_reports
+         (reporter_hash, reporter_did, target_id, target_type, reason, details)
+       VALUES ($1,$2,$3,$4,$5,$6)
+       RETURNING id`,
+      [
+        hashDid(input.reporterDid),
+        input.reporterDid,
+        input.targetId,
+        input.targetType,
+        input.reason,
+        input.details ?? null,
+      ],
+    );
+    return { id: String(result.rows[0]?.id ?? '') };
+  }
+
+  /** Operator view of content reports (newest first). */
+  async contentReports(limit = 50): Promise<
+    Array<{
+      id: string;
+      reporterDid: string;
+      targetId: string;
+      targetType: string;
+      reason: string;
+      details: string | null;
+      status: string;
+      createdAt: string;
+    }>
+  > {
+    const bounded = Math.min(Math.max(Math.trunc(limit) || 50, 1), 200);
+    const result = await this.pool.query(
+      `SELECT id, reporter_did, target_id, target_type, reason, details, status, created_at
+         FROM content_reports
+        ORDER BY created_at DESC, id DESC
+        LIMIT $1`,
+      [bounded],
+    );
+    return result.rows.map((row) => ({
+      id: String(row.id),
+      reporterDid: row.reporter_did,
+      targetId: row.target_id,
+      targetType: row.target_type,
+      reason: row.reason,
+      details: row.details ?? null,
+      status: row.status,
+      createdAt: new Date(row.created_at).toISOString(),
+    }));
+  }
+
+  /**
+   * Delete the caller's projections and device tokens, then record a support
+   * reference. Records authored by the DID are deleted from the raw audit
+   * table, and records authored by others have the DID redacted so a replay
+   * cannot resurrect the deleted account. The deletion log keeps only the DID
+   * hash, never the plain DID.
+   */
+  async deleteAccount(did: string): Promise<{
+    reference: string;
+    removedProjects: number;
+    removedIps: number;
+    removedPush: number;
+    redactedRecords: number;
+  }> {
+    const didHash = hashDid(did);
+    const reference = `DEL-${Date.now().toString(36).toUpperCase()}-${randomBytes(4)
+      .toString('hex')
+      .toUpperCase()}`;
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const projects = await client.query('DELETE FROM projects WHERE owner_hash=$1', [didHash]);
+      const ips = await client.query('DELETE FROM ip_assets WHERE owner_hash=$1', [didHash]);
+      // Remove memberships and co-authorship from rows owned by someone else.
+      // Otherwise `mine=1` would still surface the deleted DID.
+      await client.query(
+        'UPDATE projects SET roles = roles - $1::text WHERE roles ? $1::text',
+        [did],
+      );
+      await client.query(
+        'UPDATE ip_assets SET authors = authors - $1::text WHERE authors ? $1::text',
+        [did],
+      );
+      await client.query('DELETE FROM ip_licenses WHERE licensor_hash=$1 OR licensee_hash=$1', [didHash]);
+      await client.query('DELETE FROM ip_transfers WHERE from_hash=$1 OR to_hash=$1', [didHash]);
+      await client.query('DELETE FROM worklogs WHERE contributor_hash=$1', [didHash]);
+      await client.query('DELETE FROM project_applications WHERE applicant_hash=$1', [didHash]);
+      await client.query('DELETE FROM subscriptions WHERE subscriber_hash=$1', [didHash]);
+      await client.query('DELETE FROM kyc_sessions WHERE did_hash=$1', [didHash]);
+      await client.query('DELETE FROM kyc_attestations WHERE owner_hash=$1', [didHash]);
+      await client.query('DELETE FROM payment_requests WHERE issuer_hash=$1 OR payer_did=$2', [didHash, did]);
+      // Campaigns are public under the owner's DID. Remove the campaign, its
+      // updates/milestones, pledges and equity rows so deletion does not leave
+      // the user's content discoverable by DID or campaign link.
+      await client.query(
+        `DELETE FROM campaign_updates
+          WHERE campaign_id IN (SELECT campaign_id FROM campaigns WHERE owner_hash=$1)`,
+        [didHash],
+      );
+      await client.query(
+        `DELETE FROM campaign_milestones
+          WHERE campaign_id IN (SELECT campaign_id FROM campaigns WHERE owner_hash=$1)`,
+        [didHash],
+      );
+      await client.query(
+        `DELETE FROM equity_distributions
+          WHERE backer_hash=$1
+             OR campaign_id IN (SELECT campaign_id FROM campaigns WHERE owner_hash=$2)`,
+        [didHash, didHash],
+      );
+      await client.query(
+        `DELETE FROM pledges
+          WHERE backer_hash=$1
+             OR campaign_id IN (SELECT campaign_id FROM campaigns WHERE owner_hash=$2)`,
+        [didHash, didHash],
+      );
+      await client.query('DELETE FROM pledge_verifications WHERE backer_hash=$1', [didHash]);
+      await client.query(
+        `DELETE FROM equity_issuances
+          WHERE campaign_id IN (SELECT campaign_id FROM campaigns WHERE owner_hash=$1)`,
+        [didHash],
+      );
+      await client.query('DELETE FROM campaigns WHERE owner_hash=$1', [didHash]);
+      await client.query(
+        'DELETE FROM payouts WHERE payer_hash=$1 OR payee_hash=$2',
+        [didHash, didHash],
+      );
+      await client.query('DELETE FROM payout_verifications WHERE payee_did=$1', [did]);
+      await client.query('DELETE FROM user_state WHERE did_hash=$1', [didHash]);
+      const push = await client.query('DELETE FROM push_tokens WHERE did_hash=$1', [didHash]);
+      // The projection tables are rebuildable from idif_records. Delete the
+      // user's own signed records and redact their DID from anyone else's
+      // record so a replay cannot bring the deleted content back.
+      await client.query('DELETE FROM idif_records WHERE from_did=$1', [did]);
+      const referenced = await client.query(
+        `SELECT txid, record FROM idif_records WHERE record::text LIKE $1`,
+        [`%${did}%`],
+      );
+      for (const row of referenced.rows) {
+        await client.query(
+          `UPDATE idif_records
+              SET record=$2, redacted_at=now(),
+                  chain_error='author account deleted'
+            WHERE txid=$1`,
+          [row.txid, JSON.stringify(redactDid(row.record, did))],
+        );
+      }
+      await client.query(
+        `INSERT INTO account_deletions
+           (reference, did_hash, removed_projects, removed_ips, removed_push,
+            redacted_records)
+         VALUES ($1,$2,$3,$4,$5,$6)`,
+        [
+          reference,
+          didHash,
+          projects.rowCount ?? 0,
+          ips.rowCount ?? 0,
+          push.rowCount ?? 0,
+          referenced.rowCount ?? 0,
+        ],
+      );
+      await client.query('COMMIT');
+      return {
+        reference,
+        removedProjects: projects.rowCount ?? 0,
+        removedIps: ips.rowCount ?? 0,
+        removedPush: push.rowCount ?? 0,
+        redactedRecords: referenced.rowCount ?? 0,
+      };
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  /** Read one small user preference blob. */
+  async getUserState(did: string, key: string): Promise<unknown | null> {
+    const res = await this.pool.query(
+      'SELECT value FROM user_state WHERE did_hash=$1 AND key=$2',
+      [hashDid(did), key],
+    );
+    return (res.rowCount ?? 0) === 0 ? null : res.rows[0].value;
+  }
+
+  /** Upsert one small user preference blob and return the stored value. */
+  async setUserState(did: string, key: string, value: unknown): Promise<unknown> {
+    const res = await this.pool.query(
+      `INSERT INTO user_state (did_hash, did, key, value)
+       VALUES ($1,$2,$3,$4)
+       ON CONFLICT (did_hash, key) DO UPDATE
+         SET did=EXCLUDED.did, value=EXCLUDED.value, updated_at=now()
+       RETURNING value`,
+      [hashDid(did), did, key, JSON.stringify(value)],
+    );
+    return res.rows[0].value;
+  }
+
+  /** All preference blobs for one DID (used by the account export). */
+  async userStateFor(did: string): Promise<Array<{ key: string; value: unknown; updatedAt: string }>> {
+    const res = await this.pool.query(
+      `SELECT key, value, updated_at FROM user_state
+        WHERE did_hash=$1 ORDER BY key`,
+      [hashDid(did)],
+    );
+    return res.rows.map((row) => ({
+      key: String(row.key),
+      value: row.value,
+      updatedAt: new Date(row.updated_at).toISOString(),
+    }));
+  }
+
+  /**
+   * Server-side slice of the GDPR export. The app adds its local ledger cache
+   * and settings; this covers rows that exist only in the backend.
+   */
+  async accountExport(did: string) {
+    const [projects, ips, campaigns, pledges, subscriptions, userState] =
+      await Promise.all([
+        this.projectList({ ownerDid: did, limit: 200 }),
+        this.ipList({ ownerDid: did, limit: 200 }),
+        this.campaignList({ ownerDid: did, limit: 200 }),
+        this.pledgesByBacker(did),
+        this.subscriptions(did),
+        this.userStateFor(did),
+      ]);
+    return {
+      did,
+      exportedAt: new Date().toISOString(),
+      projects,
+      ips,
+      campaigns,
+      pledges,
+      subscriptions,
+      userState,
+    };
+  }
+
+  /** Persist one validated mobile crash report. */  async recordCrashReport(report: CrashReportInput): Promise<{ id: string }> {
     const result = await this.pool.query(
       `INSERT INTO crash_reports
          (message, stack, component_stack, source, client_ts, app_version, build, platform, app_env)
@@ -829,6 +1207,21 @@ export class IdifStore {
         if (existing && existing.owner_did !== r.from) {
           return 'campaign already owned by another did';
         }
+        const groupId = text(r.groupId);
+        if (groupId) {
+          const project = await q.query(
+            'SELECT owner_did, roles FROM projects WHERE project_id=$1',
+            [groupId],
+          );
+          if ((project.rowCount ?? 0) === 0) return 'unknown project';
+          const roles = (project.rows[0].roles ?? {}) as Record<string, string>;
+          if (
+            project.rows[0].owner_did !== r.from &&
+            !['owner', 'maintainer'].includes(String(roles[r.from] ?? ''))
+          ) {
+            return 'only project members may create a campaign';
+          }
+        }
         const effective = {
           model:
             r.campaignModel === undefined
@@ -966,16 +1359,28 @@ export class IdifStore {
           [r.to],
         );
         if ((campaign.rowCount ?? 0) === 0) return 'unknown campaign';
+        const campaignModel = String(campaign.rows[0].campaign_model);
+        const isEquity = ['public-equity', 'private-equity'].includes(campaignModel);
         if (
-          ['public-equity', 'private-equity'].includes(
-            String(campaign.rows[0].campaign_model),
-          ) &&
+          isEquity &&
           (!campaign.rows[0].approved_at ||
             campaign.rows[0].issuance_status !== 'approved' ||
             String(campaign.rows[0].token_id ?? '').toLowerCase() !==
               String(campaign.rows[0].issuance_token_id ?? '').toLowerCase())
         ) {
           return 'equity token is not approved by the order chain';
+        }
+        if (isEquity) {
+          const requiredTier = campaignModel === 'private-equity' ? 'accredited' : 'basic';
+          const kyc = await q.query(
+            `SELECT 1 FROM kyc_attestations
+              WHERE owner_hash=$1 AND status='active' AND expires_at > $2
+                AND (tier=$3 OR tier='accredited')`,
+            [fromHash, Date.now(), requiredTier],
+          );
+          if ((kyc.rowCount ?? 0) === 0) {
+            return `KYC ${requiredTier} attestation required for equity pledges`;
+          }
         }
         await q.query(
           `INSERT INTO pledges (campaign_id, backer_hash, backer_did, amount, currency, tx_ref, anon, status, units, txid, ts)
@@ -1002,6 +1407,50 @@ export class IdifStore {
         return null;
       }
 
+      case 'social.group-invite': {
+        const groupId = String(r.groupId ?? '');
+        const invitee = String(r.inviteeDid ?? r.to);
+        const status = String(r.status ?? 'pending');
+        const project = await q.query(
+          'SELECT owner_did, roles FROM projects WHERE project_id=$1 FOR UPDATE',
+          [groupId],
+        );
+        if ((project.rowCount ?? 0) === 0) return 'unknown project';
+        const owner = String(project.rows[0].owner_did);
+        const roles = (project.rows[0].roles ?? {}) as Record<string, string>;
+
+        if (status === 'pending') {
+          if (
+            r.from !== owner &&
+            !['owner', 'maintainer'].includes(String(roles[r.from] ?? ''))
+          ) {
+            return 'only project leads may invite';
+          }
+        } else if (r.from !== invitee) {
+          return 'only the invitee may respond to an invitation';
+        }
+
+        if (status === 'accepted') {
+          // Never trust the role claimed by the acceptance record. Reuse the
+          // role from the pending invitation signed by the project lead.
+          const pending = await q.query(
+            `SELECT record FROM idif_records
+              WHERE type='social.group-invite' AND to_ref=$1
+                AND record->>'groupId'=$2 AND record->>'status'='pending'
+              ORDER BY created_at DESC LIMIT 1`,
+            [invitee, groupId],
+          );
+          if ((pending.rowCount ?? 0) === 0) return 'invitation not found';
+          const invited = pending.rows[0].record as SocialRecord;
+          roles[invitee] = String(invited.role ?? 'contributor');
+          await q.query('UPDATE projects SET roles=$2 WHERE project_id=$1', [
+            groupId,
+            JSON.stringify(roles),
+          ]);
+        }
+        return null;
+      }
+
       case 'social.group-create':
         // Group state is already represented by the project row; keep the
         // record for audit/replay.
@@ -1024,12 +1473,41 @@ export class IdifStore {
 
   // ── reads ────────────────────────────────────────────────────────────────
 
-  async ipList({ ownerDid, kind, q, limit }: { ownerDid?: string; kind?: string; q?: string; limit: number }) {
+  async ipList({
+    ownerDid,
+    licensedDid,
+    kind,
+    q,
+    docHash,
+    limit,
+  }: {
+    ownerDid?: string;
+    licensedDid?: string;
+    kind?: string;
+    q?: string;
+    docHash?: string;
+    limit: number;
+  }) {
     const conds: string[] = [];
     const params: unknown[] = [];
     if (ownerDid) {
       params.push(hashDid(ownerDid));
-      conds.push(`owner_hash=$${params.length}`);
+      params.push(ownerDid);
+      // "mine" means owned or co-authored. A co-author still needs the asset
+      // on the phone even though the page is scoped to this DID.
+      conds.push(
+        `(owner_hash=$${params.length - 1} OR authors ? $${params.length})`,
+      );
+    }
+    if (licensedDid) {
+      params.push(licensedDid);
+      conds.push(
+        `EXISTS (
+           SELECT 1 FROM ip_licenses l
+            WHERE l.ip_id=a.ip_id AND l.licensee_did=$${params.length}
+              AND l.status='active'
+         )`,
+      );
     }
     if (kind) {
       params.push(kind);
@@ -1038,6 +1516,10 @@ export class IdifStore {
     if (q) {
       params.push(`%${q}%`);
       conds.push(`(title ILIKE $${params.length} OR license ILIKE $${params.length})`);
+    }
+    if (docHash) {
+      params.push(docHash.toLowerCase());
+      conds.push(`doc_hash=$${params.length}`);
     }
     const where = conds.length ? `WHERE ${conds.join(' AND ')}` : '';
     const res = await this.pool.query(
@@ -1077,6 +1559,34 @@ export class IdifStore {
     };
   }
 
+  /** Pending group invitations addressed to one DID, newest first. */
+  async invitesFor(did: string): Promise<
+    Array<{ txid: string; record: SocialRecord; ts: number }>
+  > {
+    const res = await this.pool.query(
+      `SELECT i.txid, i.record, EXTRACT(EPOCH FROM i.created_at)*1000 AS ts
+         FROM idif_records i
+        WHERE i.type='social.group-invite'
+          AND i.to_ref=$1
+          AND i.record->>'status'='pending'
+          AND NOT EXISTS (
+            SELECT 1 FROM idif_records x
+             WHERE x.type='social.group-invite'
+               AND x.from_did=$1
+               AND x.record->>'groupId'=i.record->>'groupId'
+               AND x.record->>'status' IN ('accepted','declined')
+               AND x.created_at > i.created_at
+          )
+        ORDER BY i.created_at DESC LIMIT 50`,
+      [did],
+    );
+    return res.rows.map((row) => ({
+      txid: row.txid,
+      record: row.record as SocialRecord,
+      ts: Number(row.ts),
+    }));
+  }
+
   async projectList({
     ownerDid,
     viewerDid,
@@ -1092,7 +1602,12 @@ export class IdifStore {
     const params: unknown[] = [];
     if (ownerDid) {
       params.push(hashDid(ownerDid));
-      conds.push(`owner_hash=$${params.length}`);
+      params.push(ownerDid);
+      // "mine" means owned or a project member. Filtering only on owner_hash
+      // silently dropped collaborations from the mobile projection cache.
+      conds.push(
+        `(owner_hash=$${params.length - 1} OR roles ? $${params.length})`,
+      );
     }
     if (viewerDid) {
       params.push(hashDid(viewerDid));
@@ -1100,7 +1615,7 @@ export class IdifStore {
       conds.push(
         `(visibility='public' OR owner_hash=$${params.length - 1} OR roles ? $${params.length})`,
       );
-    } else {
+    } else if (!ownerDid) {
       conds.push(`visibility='public'`);
     }
     if (q) {
@@ -1309,6 +1824,109 @@ export class IdifStore {
     } finally {
       client.release();
     }
+  }
+
+  /**
+   * Automatically settle confirmed pledges and payouts.
+   *
+   * The signed records only request a transfer. Settlement is therefore gated
+   * on an external payment verifier checking that the referenced transfer
+   * exists, to the correct payee, for the recorded amount and currency. The
+   * verifier's answer is the trusted receipt; the store's own row is never
+   * treated as proof. Without a configured verifier nothing is settled
+   * automatically.
+   */
+  async settlePending(limit = 50): Promise<{ pledges: number; payouts: number }> {
+    if (!this.payments || this.settling) return { pledges: 0, payouts: 0 };
+    this.settling = true;
+    let pledges = 0;
+    let payouts = 0;
+    try {
+      const pendingPledges = await this.pool.query(
+        `SELECT p.campaign_id, p.backer_did, p.tx_ref, p.amount, p.currency,
+                c.owner_did
+           FROM pledges p
+           JOIN campaigns c ON c.campaign_id = p.campaign_id
+           JOIN idif_records r ON r.txid = p.txid
+            AND r.chain_status='confirmed' AND r.confirmed_at IS NOT NULL
+          WHERE p.status='pending'
+            AND p.tx_ref IS NOT NULL AND p.tx_ref <> ''
+          ORDER BY p.ts ASC
+          LIMIT $1`,
+        [limit],
+      );
+      for (const row of pendingPledges.rows) {
+        const verified = await this.payments.verify({
+          kind: 'pledge',
+          txRef: String(row.tx_ref),
+          amount: Number(row.amount),
+          currency: String(row.currency),
+          payeeDid: String(row.owner_did),
+          payerDid: String(row.backer_did),
+        });
+        if (!verified) continue;
+        const result = await this.settlePledge({
+          campaignId: String(row.campaign_id),
+          backerDid: String(row.backer_did),
+          txRef: String(row.tx_ref),
+          amount: Number(row.amount),
+          currency: String(row.currency),
+          payeeDid: String(row.owner_did),
+        });
+        if (result.settled) pledges += 1;
+      }
+
+      const pendingPayouts = await this.pool.query(
+        `SELECT p.id, p.amount, p.currency, p.payee_did, p.payer_did, p.tx_ref
+           FROM payouts p
+           JOIN idif_records r ON r.txid = p.txid
+            AND r.chain_status='confirmed' AND r.confirmed_at IS NOT NULL
+          WHERE p.status <> 'settled'
+          ORDER BY p.ts ASC
+          LIMIT $1`,
+        [limit],
+      );
+      for (const row of pendingPayouts.rows) {
+        const txRef = row.tx_ref ? String(row.tx_ref) : '';
+        if (!txRef) continue;
+        const verified = await this.payments.verify({
+          kind: 'payout',
+          txRef,
+          amount: Number(row.amount),
+          currency: String(row.currency),
+          payeeDid: String(row.payee_did),
+          payerDid: String(row.payer_did),
+        });
+        if (!verified) continue;
+        const settled = await this.settlePayout({
+          txid: String(row.id),
+          amount: Number(row.amount),
+          currency: String(row.currency),
+          payeeDid: String(row.payee_did),
+          txRef,
+        });
+        if (settled) payouts += 1;
+      }
+    } finally {
+      this.settling = false;
+    }
+    return { pledges, payouts };
+  }
+
+  /** Poll confirmed requests and apply settlement without an operator call. */
+  startSettlementWorker(intervalMs = 6000): () => void {
+    const kick = () => {
+      void this.settlePending().catch((error) => {
+        console.error('settlement pass failed', error);
+      });
+    };
+    kick();
+    this.settlementTimer = setInterval(kick, intervalMs);
+    this.settlementTimer.unref?.();
+    return () => {
+      if (this.settlementTimer) clearInterval(this.settlementTimer);
+      this.settlementTimer = null;
+    };
   }
 
   async paymentRequests(did: string, limit: number) {

@@ -140,7 +140,7 @@ export default function PublishUploadScreen() {
                     fontSize: 9,
                   }}
                 >
-                  Zero-Knowledge Ready
+                  Local Hashing
                 </Text>
               </View>
             </View>

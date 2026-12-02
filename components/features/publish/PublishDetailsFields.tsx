@@ -77,7 +77,7 @@ export function PublishDetailsFields({ control, errors }: PublishDetailsFieldsPr
       <View style={{ gap: 9 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           <Text style={labelStyle}>Vault Visibility</Text>
-          <Text numberOfLines={1} style={{ color: '#FFBB39', fontFamily: 'Inter_600SemiBold', fontSize: 9, flexShrink: 1 }}>Zero-Knowledge Encrypted</Text>
+          <Text numberOfLines={1} style={{ color: '#FFBB39', fontFamily: 'Inter_600SemiBold', fontSize: 9, flexShrink: 1 }}>Signed Metadata</Text>
         </View>
         <Controller control={control} name="visibility" render={({ field: { value, onChange } }) => (
           <VisibilitySelector value={value ?? 'private'} onChange={onChange} />

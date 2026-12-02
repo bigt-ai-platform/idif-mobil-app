@@ -52,6 +52,12 @@ export function resolveDevToolsEnabled(isDev: boolean, demo: boolean): boolean {
 export const DEV_TOOLS_ENABLED = resolveDevToolsEnabled(__DEV__, DEMO_MODE);
 
 /**
+ * The assistant and recommendation screens currently run local keyword rules
+ * with no backend. Keep them out of live builds until a real service exists.
+ */
+export const AI_ASSIST_ENABLED = !isBackendLive;
+
+/**
  * Distribution channel. Play builds must not self-update (Google Play policy),
  * while the S3 APK channel keeps the in-app updater. `EXPO_PUBLIC_DISTRIBUTION`
  * is injected by `deploy.apk.sh` (apk) and `eas.json` (play).
@@ -82,11 +88,24 @@ export const LEGAL_URLS = {
   deletion: 'https://idif.app/delete-account',
 } as const;
 
-/** Printable version of the live demo guide (IDIF_DEMO.md), hosted on S3 next
- *  to the APK. Open it through `regionalAssetUrl` so Asian phones read the
- *  local replica; this EU URL is the fallback. */
-export const DEMO_GUIDE_PDF_PATH = '/apps/idif/docs/demo/idif.pdf';
-export const DEMO_GUIDE_PDF_URL = `https://s3.bigt.ai${DEMO_GUIDE_PDF_PATH}`;
+/**
+ * Canonical public web host used by share/proof links. Production deploy
+ * builds set EXPO_PUBLIC_APP_URL to the host that actually serves the app and
+ * `/.well-known/assetlinks.json`; the default keeps local/demo links stable.
+ */
+export const PUBLIC_APP_URL = (
+  process.env.EXPO_PUBLIC_APP_URL ?? 'https://idif.app'
+).replace(/\/+$/, '');
+
+/** Support inbox for in-app feedback and account help. */
+export const SUPPORT_EMAIL = 'support@idif.app';
+
+/** Printable user guide PDF hosted on S3 next to the APK. The hosted file is
+ *  still built from the demo walkthrough source, so the in-app guide only
+ *  links it in mock/developer builds. Open it through `regionalAssetUrl` so
+ *  Asian phones read the local replica; this EU URL is the fallback. */
+export const USER_GUIDE_PDF_PATH = '/apps/idif/docs/guide/idif.pdf';
+export const USER_GUIDE_PDF_URL = `https://s3.bigt.ai${USER_GUIDE_PDF_PATH}`;
 
 // ── Phase 9: App version gating ───────────────────────────────────────────────
 /** Minimum app version clients must have. Fetched from config service (mock). */
@@ -98,7 +117,7 @@ export const PLAY_STORE_URL_FALLBACK = 'https://play.google.com/store/apps/detai
 // ── Phase 9: Billing / financial features ────────────────────────────────────
 /** Controls how plan purchases are processed.
  *  "none"          → hide all prices and purchase buttons (Android release)
- *  "play-billing"  → use Google Play Billing (not yet implemented)
+ *  "play-billing"  → reserved for Google Play Billing (not offered yet)
  *  "external-us"   → external payment link (not for Android listing) */
 const requestedPlanMode = (process.env.EXPO_PUBLIC_PLAN_PURCHASE_MODE ?? 'none').trim();
 export const PLAN_PURCHASE_MODE: 'none' | 'play-billing' | 'external-us' =

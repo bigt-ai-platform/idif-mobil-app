@@ -90,6 +90,8 @@ source "$ROOT/deploy/region.conf"
 WEB_HOST="${WEB_HOST:-${REGION_DOMAIN[$WEB_REGION]:-idif.bigt.ai}}"
 export EXPO_PUBLIC_IDIF_URL="${EXPO_PUBLIC_IDIF_URL:-https://$WEB_HOST/api}"
 export EXPO_PUBLIC_KYC_URL="${EXPO_PUBLIC_KYC_URL:-https://$WEB_HOST/api}"
+export EXPO_PUBLIC_APP_URL="${EXPO_PUBLIC_APP_URL:-https://$WEB_HOST}"
+export EXPO_PUBLIC_CONFIG_URL="${EXPO_PUBLIC_CONFIG_URL:-https://$WEB_HOST/config.json}"
 export EXPO_PUBLIC_CRASH_REPORT_URL="${EXPO_PUBLIC_CRASH_REPORT_URL:-https://$WEB_HOST/api/crashes}"
 export EXPO_PUBLIC_L1_ORDER_URL="${EXPO_PUBLIC_L1_ORDER_URL:-https://$WEB_HOST/l1}"
 

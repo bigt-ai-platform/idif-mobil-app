@@ -30,7 +30,14 @@ const ROLE_DESCRIPTIONS: Record<TeamRole, string> = {
   Viewer: 'Read-only access to files and discussions',
 };
 
-export default function InviteCollaboratorScreen(): React.JSX.Element {
+interface InviteCollaboratorScreenProps {
+  /** Invite code carried by the public /join/<code> app link. */
+  inviteCode?: string;
+}
+
+export default function InviteCollaboratorScreen({
+  inviteCode,
+}: InviteCollaboratorScreenProps = {}): React.JSX.Element {
   const router = useRouter();
   const toast = useToast();
   const params = useLocalSearchParams<{ returnTo?: string; projectId?: string }>();
@@ -38,8 +45,9 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
   const state = useIdifState();
 
   // Resolve the real on-chain group id. The route param may be a project id
-  // (group id in live mode) or the app's label; never anchor to a placeholder.
-  const requestedProject = params.projectId ?? '';
+  // (group id in live mode), the public invite code, or the app's label; never
+  // anchor to a placeholder.
+  const requestedProject = params.projectId ?? inviteCode ?? '';
   const project =
     state.projects.find(
       (entry) =>
@@ -164,7 +172,7 @@ export default function InviteCollaboratorScreen(): React.JSX.Element {
             Invite Collaborator
           </Text>
           <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 11, color: '#A39B8F' }}>
-            Project Aether
+            {project?.title ?? 'Project workspace'}
           </Text>
         </View>
 

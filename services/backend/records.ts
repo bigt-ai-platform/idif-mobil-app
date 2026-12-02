@@ -396,13 +396,20 @@ export function buildSocialRecord(
       };
     }
     case 'group-invite': {
-      return {
+      const record: SocialRecord = {
         type: 'social.group-invite',
         from,
         to: p.inviteeDid,
         groupId: p.groupId ?? to,
         ts,
       };
+      optional(record, 'inviteeDid', p.inviteeDid);
+      // The app uses capitalised TeamRole values; the backend stores the
+      // canonical lower-case PROJECT_ROLES set.
+      optional(record, 'role', typeof p.role === 'string' ? p.role.toLowerCase() : undefined);
+      optional(record, 'status', p.status ?? 'pending');
+      optional(record, 'taskDescription', p.taskDescription);
+      return record;
     }
     case 'group-join':
     case 'group-leave':
@@ -466,6 +473,7 @@ const IDIF_RECORD_TYPES = new Set([
   'social.subscription',
   'social.kyc-attestation',
   'social.group-create',
+  'social.group-invite',
 ]);
 
 /** Anchor one signed record through a specific backend. */

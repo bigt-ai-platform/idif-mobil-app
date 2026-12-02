@@ -4,7 +4,6 @@ import { Bell, ShieldCheck } from "lucide-react-native";
 import { Avatar } from "@/components/ui";
 import { useAuthStore } from "@/store/authStore";
 import { useRouter } from "expo-router";
-import { useToast } from "@/hooks";
 
 const colors = {
   background: "#16130E",
@@ -20,7 +19,6 @@ const colors = {
 export function FundingHeaderBl(): React.JSX.Element {
   const router = useRouter();
   const user = useAuthStore((s) => s.user);
-  const toast = useToast();
 
   return (
     <View
@@ -74,7 +72,7 @@ export function FundingHeaderBl(): React.JSX.Element {
 
       <View className="flex-row items-center" style={{ gap: 8 }}>
         <Pressable
-          onPress={() => toast.show("Your vault is up to date.", "info")}
+          onPress={() => router.push("/(tabs)/profile/notifications")}
           accessibilityRole="button"
           accessibilityLabel="Notifications"
           className="items-center justify-center"
@@ -82,18 +80,6 @@ export function FundingHeaderBl(): React.JSX.Element {
           hitSlop={6}
         >
           <Bell size={22} color={colors.muted} />
-          <View
-            className="absolute rounded-full"
-            style={{
-              width: 8,
-              height: 8,
-              top: 10,
-              right: 10,
-              backgroundColor: colors.alert,
-              borderWidth: 2,
-              borderColor: colors.background,
-            }}
-          />
         </Pressable>
         <Pressable
           onPress={() => router.push("/(tabs)/profile")}

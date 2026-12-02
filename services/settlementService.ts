@@ -2,6 +2,7 @@ import { mockDelay } from '@/services/mockDelay';
 import { useSettingsStore, type SettlementFailureReason } from '@/store/settingsStore';
 import { isBackendLive } from './backend/config';
 import { chainTransactionStatus } from './backend/api';
+import { SETTLEMENT_FIXTURES } from '@/data/demoSettlementFixtures';
 
 export interface SettlementRequest {
   txRef: string;
@@ -16,13 +17,7 @@ export type SettlementResult =
   | { settled: false; pending: true; reason: string; txRef: string }
   | { settled: false; pending: false; reason: string; txRef: string; failureCode?: SettlementFailureReason };
 
-const fixtures: SettlementRequest[] = [
-  { txRef: 'TALIA-BIG-5000-VERIFIED', toAddress: 'did:idif:ada-okoye', token: 'BIG', amount: 5000, memo: 'AquaLoop campaign pledge' },
-  { txRef: 'BIG-TX-390-VERIFIED', toAddress: 'did:idif:ben-iro', token: 'BIG', amount: 390, memo: 'AquaLoop worklog payout' },
-  { txRef: 'NIMBUS-SUB-VERIFIED', toAddress: 'did:idif:nimbusworks', token: 'USD', amount: 250, memo: 'Business subscription' },
-  { txRef: 'GREENWAVE-TALIA-200', toAddress: 'did:idif:priya-sharma', token: 'BIG', amount: 200, memo: 'GreenWave pledge' },
-  { txRef: 'SOLAR-TALIA-15000', toAddress: 'did:idif:neelesh-chaudhary', token: 'BIG', amount: 15000, memo: 'SolarStream pledge' },
-];
+const fixtures: SettlementRequest[] = SETTLEMENT_FIXTURES;
 
 const FAILURE_MESSAGES: Record<SettlementFailureReason, string> = {
   none: '',

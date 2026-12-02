@@ -1,4 +1,22 @@
 {
+  "join": {
+    "signedOutTitle": "Masuk untuk menerima undangan ini",
+    "signedOutBody": "Undangan ini terikat pada kunci dompet IDIF Anda. Masuk, lalu buka tautan lagi untuk bergabung dengan proyek.",
+    "signIn": "Masuk",
+    "missingCode": "Tautan undangan ini tidak memiliki kode.",
+    "loading": "Memuat undangan…",
+    "notFoundTitle": "Undangan tidak ditemukan",
+    "notFoundBody": "Undangan ini mungkin sudah digunakan atau dikirim ke kunci dompet lain.",
+    "openProjects": "Buka proyek",
+    "acceptTitle": "Anda telah diundang",
+    "acceptBody": "Terima undangan ini untuk bergabung dengan ruang kerja proyek."
+  },
+  "push": {
+    "title": "Notifikasi",
+    "body": "IDIF mengirim pemberitahuan saat catatan dikonfirmasi, kampanye didanai, atau kolaborator mengundang Anda. Anda dapat mengubahnya nanti di Pengaturan.",
+    "notNow": "Nanti saja",
+    "enable": "Aktifkan"
+  },
   "auth": {
     "signIn": "Masuk",
     "register": "Buat akun",
@@ -85,7 +103,10 @@
     "rejected": "Ditolak",
     "versions": "Versi",
     "timestamp": "Stempel waktu",
-    "certificate": "Sertifikat"
+    "certificate": "Sertifikat",
+    "title": "Bukti & Sertifikat",
+    "shareTitle": "IDIF",
+    "shareMessage": "Verifikasi bukti IDIF ini: {{url}}"
   },
   "common": {
     "language": "Bahasa",
@@ -164,7 +185,7 @@
     "pendingAlert": "Janji Anda sebesar {{amount}} sedang menunggu penyelesaian. Total akan diperbarui setelah terverifikasi.",
     "fundsReceived": "Dana Diterima",
     "fundsReceivedDesc": "Janji diselesaikan secara peer-to-peer ke dompet Anda. Tidak perlu penarikan.",
-    "simulateWallet": "Simulasikan pembayaran di dompet",
+    "simulateWallet": "Buka dompet untuk membayar",
     "stepAwaiting": "Menunggu transfer...",
     "stepVerifying": "Memverifikasi penyelesaian...",
     "stepConfirmed": "Terkonfirmasi on-chain!",
@@ -206,7 +227,14 @@
       "pending": "Menunggu",
       "verified": "Terverifikasi",
       "failed": "Gagal"
-    }
+    },
+    "settlementConfirmed": "Transfer terverifikasi dan komitmen tercatat di ledger.",
+    "stepPendingIndexer": "Transfer dikonfirmasi — menunggu rekonsiliasi indexer",
+    "txIdHintLive": "Tempel ID transaksi dari dompet Anda. ID diverifikasi di chain sebelum komitmen dicatat.",
+    "txIdHintMock": "Biarkan kosong untuk memakai referensi mock lokal, atau tempel referensi apa pun untuk alur mock.",
+    "txIdLabel": "ID transaksi",
+    "txIdRequired": "Masukkan ID transaksi yang dikembalikan dompet Anda setelah transfer.",
+    "verifyTransfer": "Verifikasi transfer"
   },
   "feed": {
     "forYou": "Untuk Anda",
@@ -307,7 +335,7 @@
     "dueInDays": "Jatuh tempo dalam {{days}} hari",
     "requestQR": "QR Permintaan Pembayaran",
     "walletOpened": "Dompet eksternal dibuka untuk pembayaran.",
-    "paymentSent": "Pembayaran Simulasi Terkirim",
+    "paymentSent": "Pembayaran dikirim dari dompet",
     "cancelConfirmTitle": "Batalkan Permintaan Pembayaran?",
     "cancelConfirmMsg": "Ini akan menandai permintaan sebagai dibatalkan.",
     "confirmCancel": "Ya, Batalkan",
@@ -318,7 +346,7 @@
     "entitlementsGained": "Hak Akses Terbuka",
     "storage": "penyimpanan cloud terenkripsi",
     "campaignAccess": "Akses pembuatan & pendanaan kampanye",
-    "premiumMatching": "Pencocokan premium AI & Investor",
+    "premiumMatching": "Pencocokan premium investor",
     "continueToPayment": "Lanjut ke Pembayaran",
     "paymentDetails": "Serah Terima Penyelesaian",
     "recipientAddress": "Alamat Platform",
@@ -326,7 +354,7 @@
     "requiredMemo": "Memo Wajib",
     "openInWallet": "Buka di Dompet Eksternal",
     "txRefLabel": "Referensi Transaksi",
-    "txRefHint": "Masukkan referensi yang dikembalikan dompet Anda atau gunakan serah terima simulasi di atas.",
+    "txRefHint": "Tempel referensi transaksi dari dompet setelah transfer.",
     "verifyAndAnchor": "Verifikasi & Aktifkan",
     "subscribeSuccess": "Langganan Diaktifkan!",
     "subscribeFailed": "Pembayaran Belum Selesai",
@@ -351,7 +379,9 @@
     "recipientRequired": "Masukkan DID penerima.",
     "invalidAmount": "Masukkan jumlah yang valid.",
     "requestCreatedTitle": "Permintaan Dibuat",
-    "requestCreatedMsg": "Permintaan pembayaran Anda telah ditandatangani dan di-anchor."
+    "requestCreatedMsg": "Permintaan pembayaran Anda telah ditandatangani dan di-anchor.",
+    "noWalletTitle": "Tidak ada dompet yang kompatibel",
+    "noWalletMsg": "Pasang aplikasi dompet yang kompatibel, atau salin detail pembayaran dan kirim transfer secara manual."
   },
   "identity": {
     "title": "Verifikasi Identitas",
@@ -379,25 +409,28 @@
     "fact2Desc": "Hanya tanda tangan kriptografis yang tidak dapat dipalsukan yang di-anchor ke DID Anda.",
     "fact3Title": "Kepatuhan Regulasi",
     "fact3Desc": "Membuktikan kepatuhan terhadap regulasi keuangan tanpa membocorkan identitas pribadi Anda.",
-    "privacyTitle": "Privasi Zero-Knowledge",
-    "privacyNote": "IDIF menggunakan asersi identitas zero-knowledge. Paspor, KTP, dan data biometrik Anda tidak pernah menyentuh server kami atau buku besar terdistribusi. Hanya validitas dan tingkat akreditasi yang disertifikasi.",
-    "providerTitle": "Penyedia Identitas Simulasi",
-    "providerSubtitle": "Pilih hasil verifikasi untuk menyimulasikan verifikasi identitas dan atestasi penerbit.",
-    "anchoringAttestation": "Membuat bukti ZK & meng-anchor atestasi...",
-    "approveBasic": "Setujui Verifikasi Dasar",
-    "basicScope": "Pemeriksaan ID & liveness lulus",
-    "approveAccredited": "Setujui Investor Terakreditasi",
-    "accreditedScope": "Akreditasi penghasilan/kekayaan terverifikasi",
-    "simulateReject": "Simulasikan Penolakan",
+    "privacyTitle": "Atestasi tanpa data pribadi",
+    "privacyNote": "IDIF hanya mencatat atestasi tanpa data pribadi: validitas, tingkat, penerbit, kedaluwarsa, dan hash. Build ini tidak menangkap atau menyimpan paspor, KTP, atau data biometrik Anda; penyedia KYC eksternal akan menangani data tersebut secara terpisah.",
+    "providerTitle": "Verifikasi identitas Anda",
+    "providerSubtitle": "Lanjutkan dengan penyedia verifikasi identitas kami untuk mengonfirmasi identitas dan menerbitkan atestasi.",
+    "anchoringAttestation": "Meng-anchor atestasi...",
+    "approveBasic": "Lanjutkan verifikasi dasar",
+    "basicScope": "Pemeriksaan ID pemerintah dan liveness",
+    "approveAccredited": "Lanjutkan verifikasi investor terakreditasi",
+    "accreditedScope": "Akreditasi penghasilan atau kekayaan",
+    "simulateReject": "Uji penolakan",
     "rejectScope": "Dokumen tidak terbaca atau tidak valid",
     "verifiedTitle": "Identitas Terverifikasi!",
     "verifiedMsg": "DID Anda kini terverifikasi on-chain.",
     "rejectedTitle": "Verifikasi Ditolak",
-    "rejectedMsg": "Kesalahan penyedia simulasi: Dokumen kedaluwarsa atau ID negara tidak dikenali.",
+    "rejectedMsg": "Penyedia identitas menolak verifikasi ini.",
     "kycRequiredTitle": "Verifikasi Identitas Diperlukan",
     "accreditedRequiredDesc": "Verifikasi investor terakreditasi diperlukan untuk ikut serta dalam equity crowdfunding.",
     "basicRequiredDesc": "Verifikasi identitas diperlukan untuk membuat kampanye dan menerima pencairan.",
-    "verifyNow": "Verifikasi Identitas"
+    "verifyNow": "Verifikasi Identitas",
+    "notVerifiedTitle": "Verifikasi belum selesai",
+    "pendingMsg": "Penyedia identitas belum menyetujui verifikasi ini.",
+    "providerUnavailable": "Verifikasi identitas sementara tidak tersedia. Silakan coba lagi nanti."
   },
   "settings": {
     "title": "Pengaturan",
@@ -455,7 +488,17 @@
     "testnet": "Testnet",
     "paymentRail": "Jalur pembayaran default",
     "paymentRailDesc": "Chain pencocokan order L1 · tanpa biaya",
-    "l1OrderChain": "Chain order L1"
+    "l1OrderChain": "Chain order L1",
+    "demoDataDesc": "Muat contoh proyek, kampanye, dan catatan. Sinkronisasi backend dijeda selama aktif.",
+    "demoDataOff": "Data demo dihapus. Memuat ulang data backend.",
+    "demoDataOn": "Data demo dimuat. Sinkronisasi backend dijeda sampai Anda mematikannya.",
+    "demoDataSection": "Data demo",
+    "demoDataToggle": "Gunakan data demo lokal",
+    "manageWalletKeys": "Kelola kunci dompet",
+    "manageWalletKeysDesc": "Buat, impor, ekspor, atau muat file dompet lengkap",
+    "walletSection": "Dompet & Kunci",
+    "walletSecurity": "Keamanan dompet",
+    "walletSecurityDesc": "Kunci disimpan di perangkat ini dan dibuka dengan kredensial OS"
   },
   "help": {
     "title": "Bantuan & Dukungan",
@@ -471,18 +514,17 @@
     "faq3Q": "Apakah langganan diperpanjang otomatis?",
     "faq3A": "Tidak. IDIF mengutamakan transparansi dan kedaulatan pengguna. Langganan memerlukan konfirmasi eksplisit sebelum setiap periode, diselesaikan langsung melalui serah terima token.",
     "faq4Q": "Bagaimana pendanaan berbasis tonggak bekerja?",
-    "faq4A": "Dana kampanye disimpan dalam escrow dan dicairkan secara bertahap saat kreator mengajukan catatan bukti tonggak yang diverifikasi oleh pendukung.",
+    "faq4A": "Dana kampanye berpindah langsung dari pendukung ke kreator. Bukti milestone dicatat di ledger, tetapi IDIF tidak menyimpan dana dalam escrow.",
     "faq5Q": "Di mana data pribadi saya disimpan?",
-    "faq5A": "Detail pribadi tidak pernah disimpan on-chain. Hanya sidik kriptografis (CID dan hash zero-knowledge) yang di-anchor untuk memastikan privasi yang dapat diverifikasi.",
+    "faq5A": "Data pribadi tidak pernah disimpan on-chain. Hanya sidik kriptografis (CID dan digest SHA-256) yang di-anchor; ini membuktikan integritas, bukan kerahasiaan.",
     "feedbackTitle": "Kirim Umpan Balik",
     "suggestion": "Saran",
     "bug": "Laporan Bug",
     "question": "Pertanyaan",
     "feedbackPlaceholder": "Bagikan pemikiran, saran, atau masalah Anda...",
     "submitFeedback": "Kirim Pesan",
-    "feedbackSentTitle": "Umpan Balik Diterima",
-    "feedbackSentMsg": "Terima kasih telah membantu kami meningkatkan platform IDIF!",
-    "reportProblem": "Laporkan masalah"
+    "reportProblem": "Laporkan masalah",
+    "feedbackFailed": "Aplikasi email tidak dapat dibuka. Silakan tulis ke {{email}}."
   },
   "matching": {
     "recommendedForYou": "Direkomendasikan untuk Anda",
@@ -682,7 +724,9 @@
     "exportSuccess": "Ekspor siap: {{file}}",
     "exportCancelled": "Ekspor dibatalkan",
     "exportFailed": "Tidak dapat membuat ekspor. Coba lagi.",
-    "blockedByReason": "Diblokir: {{reason}}"
+    "blockedByReason": "Diblokir: {{reason}}",
+    "verification": "Pemeriksaan data akun",
+    "verificationUnavailable": "Data langsung Anda tidak dapat diverifikasi. Coba lagi sebelum menghapus."
   },
   "update": {
     "requiredTitle": "Pembaruan diperlukan",
@@ -752,7 +796,10 @@
     "expired": "Kedaluwarsa",
     "newCount": "{{count}} baru",
     "member": "Anggota",
-    "idifMember": "Anggota IDIF"
+    "idifMember": "Anggota IDIF",
+    "editProfile": "Edit profil",
+    "editProfileHint": "Nama, peran, keahlian",
+    "viewWallet": "Lihat"
   },
   "demo": {
     "banner": "Build demo. Tidak ada yang dicatat di chain sungguhan."
@@ -777,5 +824,64 @@
     "unavailable": "Pemeriksaan pembaruan tidak tersedia.",
     "failed": "Pembaruan gagal",
     "failedDetail": "Tidak dapat memasang pembaruan."
+  },
+  "guide": {
+    "title": "Panduan pengguna IDIF",
+    "shortcut": "2 panduan · 11 langkah",
+    "heading": "Dua panduan — dompet dan pendanaan",
+    "intro": "Mulai dengan file dompet lengkap (kunci pasca-kuantum + Ethereum) untuk meninjau biaya dan membayar dengan BIG atau Ethereum, lalu ikuti alur dari ide hingga lisensi yang didanai. Setiap langkah menambatkan catatan social.* bertanda tangan dan membaca proyeksi yang dapat dibangun ulang. Gunakan backend live dan dompet Anda yang sudah terisi; satu pemasangan menyimpan satu identitas masuk dan satu file dompet.",
+    "liveOnly": "Backend live nonaktif. Build/jalankan dengan EXPO_PUBLIC_BACKEND_MODE=live dan URL layanan dai — panduan ini tidak berjalan dengan data tiruan.",
+    "walletSection": "Panduan dompet — file dompet dan pembayaran USDT",
+    "aquaSection": "Dari ide menjadi lisensi yang didanai",
+    "feeTitle": "Model biaya (dari aplikasi dompet)",
+    "feeBody": "Rantai L1 order-match (ordermatch) Bigt-Ai adalah jalur pembayaran default IDIF dan bebas biaya. Penyelesaian L0 eksplisit: 0,001 BIG per pengeluaran, selalu dalam BIG — mengirim token lain memerlukan transaksi biaya BIG terpisah. EVM: gas × maxFee, dibayar dalam ETH; transfer ERC-20 tetap memerlukan ETH untuk gas. Total debit ETH native = jumlah + biaya maksimum.",
+    "pdf": "Panduan pengguna (PDF)",
+    "download": "Unduh",
+    "pdfAccessibility": "Unduh panduan pengguna sebagai PDF",
+    "open": "Buka",
+    "step1": {
+      "title": "Daftarkan ide",
+      "body": "Terbitkan → paten, lisensi, yurisdiksi. Menambatkan social.ip-register dan muncul di Profil → Kekayaan Intelektual Saya."
+    },
+    "step2": {
+      "title": "Buktikan prioritas",
+      "body": "Buka sertifikat klaim: hash dokumen, penanda tangan, dan jangkar on-chain (blok, panjang rantai, konfirmasi)."
+    },
+    "step3": {
+      "title": "Ruang kerja privat",
+      "body": "Ruang tetap privat, lalu ACL mengizinkan kolaborator. Hanya amplop terenkripsi yang ditambatkan."
+    },
+    "step4": {
+      "title": "Bangun bersama",
+      "body": "Buat proyek prototipe; kolaborator mencatat jam (social.worklog) dan pemilik mencatat pembayaran terverifikasi (social.payout)."
+    },
+    "step5": {
+      "title": "Danai pilot secara crowdfunding",
+      "body": "Buat kampanye dengan target dan tonggak; pendukung berjanji dan transfer diverifikasi sebelum dihitung."
+    },
+    "step6": {
+      "title": "Lisensikan dan jual hak",
+      "body": "Profil → Kekayaan Intelektual Saya → Berikan lisensi (social.ip-license); pengalihan (social.ip-transfer) memindahkan kepemilikan."
+    },
+    "step7": {
+      "title": "Langganan dan KYC",
+      "body": "Aktifkan paket di Langganan & Tagihan, lalu selesaikan verifikasi identitas; hanya atestasi tanpa data pribadi yang mencapai rantai."
+    },
+    "wallet1": {
+      "title": "Buat file dompet lengkap",
+      "body": "Profil → Dompet → Kelola Kunci → Buat dompet. Dompet baru memiliki dua kunci: kunci pasca-kuantum Bigtangle dan kunci Ethereum (EC). Ekspor file JSON — itulah satu-satunya cadangan. Tetapkan kata sandi dompet (wajib di web); di ponsel, PIN OS, sidik jari, atau wajah dapat membuka dompet tanpa kata sandi."
+    },
+    "wallet2": {
+      "title": "Tinjau biaya",
+      "body": "Langkah tinjauan menampilkan biaya sebelum menandatangani. Pembayaran secara default memakai rantai L1 order-match Bigt-Ai (ordermatch) yang bebas biaya. Pengeluaran L0, jika Anda memilih penyelesaian secara eksplisit, dikenai 0,001 BIG (selalu dalam BIG; token lain memerlukan biaya BIG terpisah). Pengiriman EVM membayar gas × maxFee dalam ETH, diperkirakan dengan eth_estimateGas × 1,2 dan eth_feeHistory."
+    },
+    "wallet3": {
+      "title": "Bayar dengan dompet (BIG)",
+      "body": "Dukung kampanye atau bayar permintaan. Pembayaran secara default memakai rantai L1 order-match bebas biaya (ordermatch), jalur yang sama dengan aplikasi dompet. Dompet memilih UTXO, menandatangani SIGHASH_ALL di perangkat, menyiarkan, dan melacak tertunda → terkonfirmasi; penyelesaian L0 hanya digunakan bila dipilih secara eksplisit dan menambah biaya 0,001 BIG."
+    },
+    "wallet4": {
+      "title": "Bayar dengan Ethereum (kunci EC)",
+      "body": "Alamat Ethereum diturunkan dari rahasia EC yang sama dan ditampilkan di Kelola Kunci. Dompet pendamping mengirim ETH atau USDT/USDC di Ethereum atau Sepolia dengan biaya EIP-1559; lembar konfirmasi menampilkan alamat EIP-55 lengkap sebelum penandatanganan di perangkat."
+    }
   }
 }

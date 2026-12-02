@@ -1,4 +1,22 @@
 {
+  "join": {
+    "signedOutTitle": "登录以接受邀请",
+    "signedOutBody": "此邀请与你的 IDIF 钱包密钥绑定。请先登录，然后重新打开链接加入项目。",
+    "signIn": "登录",
+    "missingCode": "此邀请链接缺少邀请码。",
+    "loading": "正在加载邀请…",
+    "notFoundTitle": "未找到邀请",
+    "notFoundBody": "此邀请可能已被使用，或发送给了其他钱包密钥。",
+    "openProjects": "打开项目",
+    "acceptTitle": "你收到了一份邀请",
+    "acceptBody": "接受邀请以加入项目工作区。"
+  },
+  "push": {
+    "title": "通知",
+    "body": "当记录确认、活动获得资金或协作者邀请你时，IDIF 会发送提醒。你可以稍后在设置中更改。",
+    "notNow": "暂不",
+    "enable": "启用"
+  },
   "auth": {
     "signIn": "登录",
     "register": "创建账户",
@@ -85,7 +103,10 @@
     "rejected": "已拒绝",
     "versions": "版本",
     "timestamp": "时间戳",
-    "certificate": "证书"
+    "certificate": "证书",
+    "title": "证明与证书",
+    "shareTitle": "IDIF",
+    "shareMessage": "验证此 IDIF 证明：{{url}}"
   },
   "common": {
     "language": "语言",
@@ -164,7 +185,7 @@
     "pendingAlert": "你的 {{amount}} 出资正在等待结算。验证后总额将更新。",
     "fundsReceived": "资金已到账",
     "fundsReceivedDesc": "出资将点对点结算至你的钱包，无需提现。",
-    "simulateWallet": "模拟钱包支付",
+    "simulateWallet": "打开钱包付款",
     "stepAwaiting": "等待转账...",
     "stepVerifying": "正在验证结算...",
     "stepConfirmed": "链上已确认！",
@@ -206,7 +227,14 @@
       "pending": "待确认",
       "verified": "已验证",
       "failed": "失败"
-    }
+    },
+    "settlementConfirmed": "转账已验证，承诺已锚定到账本。",
+    "stepPendingIndexer": "转账已确认——等待索引器对账",
+    "txIdHintLive": "粘贴钱包返回的交易 ID。记录承诺前会在链上验证。",
+    "txIdHintMock": "留空以使用本地模拟参考，或粘贴任意参考用于模拟流程。",
+    "txIdLabel": "交易 ID",
+    "txIdRequired": "请输入转账后钱包返回的交易 ID。",
+    "verifyTransfer": "验证转账"
   },
   "feed": {
     "forYou": "为你推荐",
@@ -307,7 +335,7 @@
     "dueInDays": "{{days}} 天后到期",
     "requestQR": "收款请求二维码",
     "walletOpened": "已打开外部钱包进行支付。",
-    "paymentSent": "模拟支付已发送",
+    "paymentSent": "已在钱包中发送付款",
     "cancelConfirmTitle": "取消付款请求？",
     "cancelConfirmMsg": "此操作会将请求标记为已取消。",
     "confirmCancel": "是，取消",
@@ -318,7 +346,7 @@
     "entitlementsGained": "已解锁权益",
     "storage": "加密云存储",
     "campaignAccess": "活动创建与筹资权限",
-    "premiumMatching": "AI 与投资人高级匹配",
+    "premiumMatching": "投资人高级匹配",
     "continueToPayment": "继续支付",
     "paymentDetails": "结算交接",
     "recipientAddress": "平台地址",
@@ -326,7 +354,7 @@
     "requiredMemo": "必填备注",
     "openInWallet": "在外部钱包中打开",
     "txRefLabel": "交易参考号",
-    "txRefHint": "输入钱包返回的参考号，或使用上方的模拟交接。",
+    "txRefHint": "转账后请粘贴钱包返回的交易参考。",
     "verifyAndAnchor": "验证并激活",
     "subscribeSuccess": "订阅已激活！",
     "subscribeFailed": "支付未完成",
@@ -351,7 +379,9 @@
     "recipientRequired": "请输入收款方 DID。",
     "invalidAmount": "请输入有效金额。",
     "requestCreatedTitle": "请求已创建",
-    "requestCreatedMsg": "你的付款请求已签名并锚定。"
+    "requestCreatedMsg": "你的付款请求已签名并锚定。",
+    "noWalletTitle": "未安装兼容的钱包",
+    "noWalletMsg": "请安装兼容的钱包应用，或复制付款详情后手动转账。"
   },
   "identity": {
     "title": "身份验证",
@@ -379,25 +409,28 @@
     "fact2Desc": "只有不可伪造的加密签名会锚定到你的 DID。",
     "fact3Title": "法规合规",
     "fact3Desc": "在不泄露你私人身份的前提下，证明符合金融监管要求。",
-    "privacyTitle": "零知识隐私",
-    "privacyNote": "IDIF 采用零知识身份断言。你的护照、身份证件和生物识别数据绝不会接触我们的服务器或分布式账本。仅认证有效性和资质等级。",
-    "providerTitle": "模拟身份提供方",
-    "providerSubtitle": "选择一个验证结果，以模拟身份验证和签发方证明。",
-    "anchoringAttestation": "正在生成零知识证明并锚定证明...",
-    "approveBasic": "批准基础验证",
-    "basicScope": "身份与活体检测已通过",
-    "approveAccredited": "批准合格投资者",
-    "accreditedScope": "收入/资产资质已验证",
-    "simulateReject": "模拟拒绝",
+    "privacyTitle": "无个人数据证明",
+    "privacyNote": "IDIF 仅记录不含个人数据的证明：有效性、等级、签发方、到期时间和哈希。此版本不会采集或存储您的护照、身份证或生物识别数据；外部 KYC 提供商将另行处理这些数据。",
+    "providerTitle": "验证你的身份",
+    "providerSubtitle": "继续使用我们的身份验证提供商来确认身份并签发证明。",
+    "anchoringAttestation": "正在锚定证明...",
+    "approveBasic": "继续基础验证",
+    "basicScope": "政府证件与活体检测",
+    "approveAccredited": "继续合格投资者验证",
+    "accreditedScope": "收入或资产资质核验",
+    "simulateReject": "测试拒绝",
     "rejectScope": "文件无法读取或无效",
     "verifiedTitle": "身份已验证！",
     "verifiedMsg": "你的 DID 现已在链上完成验证。",
     "rejectedTitle": "验证被拒绝",
-    "rejectedMsg": "模拟提供方错误：文件已过期或证件国家无法识别。",
+    "rejectedMsg": "身份提供商拒绝了此验证。",
     "kycRequiredTitle": "需要进行身份验证",
     "accreditedRequiredDesc": "参与股权众筹需要完成合格投资者验证。",
     "basicRequiredDesc": "创建活动和接收付款需要进行身份验证。",
-    "verifyNow": "验证身份"
+    "verifyNow": "验证身份",
+    "notVerifiedTitle": "验证未完成",
+    "pendingMsg": "身份提供商尚未批准此验证。",
+    "providerUnavailable": "身份验证暂时不可用，请稍后再试。"
   },
   "settings": {
     "title": "设置",
@@ -455,7 +488,17 @@
     "testnet": "测试网",
     "paymentRail": "默认支付通道",
     "paymentRailDesc": "L1 订单匹配链 · 免手续费",
-    "l1OrderChain": "L1 订单链"
+    "l1OrderChain": "L1 订单链",
+    "demoDataDesc": "加载示例项目、活动和记录。启用期间暂停后端同步。",
+    "demoDataOff": "演示数据已清除。正在重新加载后端数据。",
+    "demoDataOn": "演示数据已加载。关闭此选项前将暂停后端同步。",
+    "demoDataSection": "演示数据",
+    "demoDataToggle": "使用本地演示数据",
+    "manageWalletKeys": "管理钱包密钥",
+    "manageWalletKeysDesc": "创建、导入、导出或加载完整钱包文件",
+    "walletSection": "钱包与密钥",
+    "walletSecurity": "钱包安全",
+    "walletSecurityDesc": "密钥存储在此设备上，并由系统凭据解锁"
   },
   "help": {
     "title": "帮助与支持",
@@ -471,18 +514,17 @@
     "faq3Q": "订阅会自动续订吗？",
     "faq3A": "不会。IDIF 重视透明度和用户自主权。订阅在每个周期前都需要明确确认，并通过代币交接直接结算。",
     "faq4Q": "基于里程碑的筹资如何运作？",
-    "faq4A": "活动资金由托管保管，随着创作者提交经支持者验证的里程碑证明记录而逐步释放。",
+    "faq4A": "活动资金由支持者直接转给创作者。里程碑证明记录会锚定到账本，但 IDIF 不以托管方式持有资金。",
     "faq5Q": "我的私人数据存储在哪里？",
-    "faq5A": "个人详细信息绝不会存储在链上。仅锚定加密指纹（CID 和零知识哈希），以确保可验证的隐私。",
+    "faq5A": "个人数据永远不会存储在链上。仅锚定加密指纹（CID 和 SHA-256 摘要）；这证明完整性，而不是机密性。",
     "feedbackTitle": "发送反馈",
     "suggestion": "建议",
     "bug": "缺陷报告",
     "question": "问题",
     "feedbackPlaceholder": "分享你的想法、建议或遇到的问题...",
     "submitFeedback": "发送消息",
-    "feedbackSentTitle": "已收到反馈",
-    "feedbackSentMsg": "感谢你帮助改进 IDIF 平台！",
-    "reportProblem": "报告问题"
+    "reportProblem": "报告问题",
+    "feedbackFailed": "无法打开邮件应用。请发送邮件至 {{email}}。"
   },
   "matching": {
     "recommendedForYou": "为你推荐",
@@ -682,7 +724,9 @@
     "exportSuccess": "导出已就绪：{{file}}",
     "exportCancelled": "导出已取消",
     "exportFailed": "无法创建导出，请重试。",
-    "blockedByReason": "已阻止：{{reason}}"
+    "blockedByReason": "已阻止：{{reason}}",
+    "verification": "账户数据检查",
+    "verificationUnavailable": "无法验证你的实时数据。删除前请重试。"
   },
   "update": {
     "requiredTitle": "需要更新",
@@ -752,7 +796,10 @@
     "expired": "已过期",
     "newCount": "{{count}} 条新消息",
     "member": "成员",
-    "idifMember": "IDIF 成员"
+    "idifMember": "IDIF 成员",
+    "editProfile": "编辑个人资料",
+    "editProfileHint": "姓名、角色、技能",
+    "viewWallet": "查看"
   },
   "demo": {
     "banner": "演示版本。不会在真实链上记录任何内容。"
@@ -777,5 +824,64 @@
     "unavailable": "无法检查更新。",
     "failed": "更新失败",
     "failedDetail": "无法安装更新。"
+  },
+  "guide": {
+    "title": "IDIF 用户指南",
+    "shortcut": "2 个演练 · 11 个步骤",
+    "heading": "两个演练——钱包与融资",
+    "intro": "先创建完整钱包文件（后量子 + 以太坊密钥），查看费用并用 BIG 或以太坊支付，然后跟随从创意到获得资金的许可的流程。每个步骤都会锚定一条已签名的 social.* 记录，并读取可重建的投影。请使用实时后端和你自己的已充值钱包；一次安装只保存一个登录身份和一个钱包文件。",
+    "liveOnly": "实时后端未启用。请使用 EXPO_PUBLIC_BACKEND_MODE=live 和 dai 服务 URL 构建/运行——本指南不会针对模拟数据运行。",
+    "walletSection": "完整钱包指南——钱包文件与 USDT 支付",
+    "aquaSection": "从创意到获得资金的许可",
+    "feeTitle": "费用模型（来自钱包应用）",
+    "feeBody": "Bigt-Ai L1 订单撮合链（ordermatch）是 IDIF 的默认支付通道，免手续费。显式 L0 结算：每笔支出 0.001 BIG，始终以 BIG 支付——发送其他代币需要单独支付 BIG 手续费。EVM：gas × maxFee，以 ETH 支付；ERC-20 转账仍需要 ETH 支付 gas。原生 ETH 总扣款 = 金额 + 最高费用。",
+    "pdf": "用户指南（PDF）",
+    "download": "下载",
+    "pdfAccessibility": "下载 PDF 版用户指南",
+    "open": "打开",
+    "step1": {
+      "title": "注册创意",
+      "body": "发布 → 专利、许可、司法辖区。锚定 social.ip-register，并显示在个人资料 → 我的知识产权下。"
+    },
+    "step2": {
+      "title": "证明优先权",
+      "body": "打开权属证书：文档哈希、签名者和链上锚点（区块、链长度、确认数）。"
+    },
+    "step3": {
+      "title": "私人工作区",
+      "body": "空间保持私密，然后通过 ACL 允许协作者加入。仅锚定加密信封。"
+    },
+    "step4": {
+      "title": "共同构建",
+      "body": "创建原型项目；协作者记录工时（social.worklog），所有者记录已验证的付款（social.payout）。"
+    },
+    "step5": {
+      "title": "为试点众筹",
+      "body": "创建带有目标和里程碑的活动；支持者承诺付款，转账验证后才会计入。"
+    },
+    "step6": {
+      "title": "许可和出售权利",
+      "body": "个人资料 → 我的知识产权 → 授予许可（social.ip-license）；转让（social.ip-transfer）可转移所有权。"
+    },
+    "step7": {
+      "title": "订阅与 KYC",
+      "body": "在订阅与账单下激活套餐，然后完成身份验证；只有不含个人身份信息的证明会上链。"
+    },
+    "wallet1": {
+      "title": "创建完整钱包文件",
+      "body": "个人资料 → 钱包 → 管理密钥 → 创建钱包。新钱包为双密钥：后量子 Bigtangle 密钥和以太坊（EC）密钥。导出 JSON 文件——它是唯一的备份。设置钱包密码（网页端必需）；在移动端，操作系统 PIN、指纹或面容可在没有密码的情况下解锁钱包。"
+    },
+    "wallet2": {
+      "title": "查看费用",
+      "body": "审核步骤会在签名前显示费用。付款默认使用 Bigt-Ai L1 订单撮合链（ordermatch），免手续费。如果你明确选择结算，L0 支出需支付 0.001 BIG（始终以 BIG 支付；其他代币需要单独的 BIG 手续费）。EVM 发送以 ETH 支付 gas × maxFee，使用 eth_estimateGas × 1.2 和 eth_feeHistory 估算。"
+    },
+    "wallet3": {
+      "title": "使用钱包支付（BIG）",
+      "body": "支持活动或支付请求。付款默认使用免手续费的 L1 订单撮合链（ordermatch），与钱包应用使用同一通道。钱包选择 UTXO，在设备上签署 SIGHASH_ALL，广播，并跟踪待处理 → 已确认；只有在明确选择时才使用 L0 结算，并会增加 0.001 BIG 手续费。"
+    },
+    "wallet4": {
+      "title": "使用以太坊支付（EC 密钥）",
+      "body": "以太坊地址由同一 EC 密钥派生，并显示在管理密钥下。配套钱包通过 EIP-1559 费用在以太坊或 Sepolia 上发送 ETH 或 USDT/USDC；确认表会在设备签名前显示完整的 EIP-55 地址。"
+    }
   }
 }

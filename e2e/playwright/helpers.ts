@@ -62,6 +62,10 @@ export async function registerAccount(page: Page): Promise<void> {
   }
   await page.getByText('Create Account', { exact: true }).click({ timeout: 90_000 });
 
+  await page.getByPlaceholder('Your full name').fill('E2E User');
+  await page.getByPlaceholder('you@example.com').fill('e2e@example.com');
+  await page.getByPlaceholder('your.handle').fill('e2e.user');
+
   await page.getByText('I am 18 years of age or older').click();
   await page.getByText(/I agree to the Terms of Service/).click();
   await page.getByText('Next: Wallet key').click();
@@ -145,7 +149,9 @@ export async function publishToReview(
 
   await page.getByText('Copyright Protection', { exact: true }).click();
   await page.getByText('Continue to Step 4: Review').click();
-  await expect(page.getByText('SHA-256 DIGEST')).toBeVisible();
+  // Match only the digest label inside the fingerprint box; the surrounding
+  // card also renders a "Combined SHA-256 Digest" heading.
+  await expect(page.getByText(/^SHA-256 Digest$/)).toBeVisible();
 }
 
 /** Publish an idea and return its new `ipId` from the success URL. */

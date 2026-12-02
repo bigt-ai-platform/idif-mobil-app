@@ -27,7 +27,7 @@ export function FollowButton({ targetDid }: FollowButtonProps) {
     if (busy) return;
     if (isBackendLive && !isValidDidKey(targetDid)) {
       toast.show(
-        "This is a demo profile without a live did:key identity.",
+        "This profile has no verified identity.",
         "info",
       );
       return;

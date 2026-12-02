@@ -10,6 +10,7 @@ import { useIdifState } from '@/hooks/useIdifState';
 import { getEntitlements } from '@/utils/entitlements';
 import { matchingService, type MatchResult, type RecommendOptions } from '@/services/matchingService';
 import { useMatchingStore } from '@/store/matchingStore';
+import { AI_ASSIST_ENABLED } from '@/constants/config';
 
 export interface UseMatchesResult {
   data: MatchResult[];
@@ -47,6 +48,13 @@ export function useMatches(opts?: Partial<RecommendOptions>): UseMatchesResult {
   const [error, setError] = useState<string | null>(null);
 
   const fetch = useCallback(async () => {
+    if (!AI_ASSIST_ENABLED) {
+      setData([]);
+      setTotalCount(0);
+      setError(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError(null);
     try {

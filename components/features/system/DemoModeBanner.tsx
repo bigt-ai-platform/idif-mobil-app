@@ -1,7 +1,7 @@
 /**
  * components/features/system/DemoModeBanner.tsx
  * Persistent warning banner shown on Home when DEMO_MODE is active.
- * Clarifies that operations use simulated mock delay and do not anchor to real mainnets.
+ * Clarifies that operations use local mock latency and do not anchor to real mainnets.
  */
 
 import React from 'react';

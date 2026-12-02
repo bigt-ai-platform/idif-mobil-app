@@ -18,6 +18,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useAuthStore } from '@/store/authStore';
 import { useWalletStore } from '@/store/walletStore';
+import { useLedgerStore } from '@/store/ledgerStore';
+import { useSettingsStore } from '@/store/settingsStore';
+import { seedLedger } from '@/data/seedLedger';
 import { Toast } from '@/components/ui';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { OfflineBanner } from '@/components/features/offline/OfflineBanner';
@@ -26,6 +29,7 @@ import { MaintenanceScreen, UpdateRequiredScreen } from '@/components/features/s
 import { DEV_TOOLS_ENABLED, LEGAL_VERSION } from '@/constants/config';
 import { isBackendLive } from '@/services/backend/config';
 import { syncBackendState } from '@/services/backend/sync';
+import { syncUserStateFromServer } from '@/services/backend/userStateSync';
 import { useAutoUpdatePrompt } from '@/hooks/useAppUpdate';
 import { usePushRegistration } from '@/hooks/usePushRegistration';
 import { useQueryNetworkSync } from '@/hooks/useQueryNetworkSync';
@@ -33,6 +37,7 @@ import { configService } from '@/services/configService';
 import { installCrashHandlers } from '@/services/crashReporter';
 import { createQueryClient } from '@/lib/queryClient';
 import { compareVersions } from '@/utils/version';
+import { demoDataAllowed } from '@/utils/releaseSafety';
 import '../global.css';
 
 const queryClient = createQueryClient();
@@ -100,6 +105,14 @@ export default function RootLayout() {
     void hydrateWallet();
   }, [hydrateWallet]);
 
+  const storedDemoDataEnabled = useSettingsStore((s) => s.demoDataEnabled);
+  const demoDataEnabled = demoDataAllowed(storedDemoDataEnabled, isBackendLive, __DEV__);
+  useEffect(() => {
+    if (!demoDataEnabled) return;
+    const ledger = useLedgerStore.getState();
+    if (ledger.records.length === 0) ledger.replace(seedLedger);
+  }, [demoDataEnabled]);
+
   useEffect(() => {
     if (hasHydrated) resumeFromBackground();
     const subscription = AppState.addEventListener('change', (state) => {
@@ -109,7 +122,14 @@ export default function RootLayout() {
       if (state === 'background' || state === 'inactive') markBackgrounded();
       if (state === 'active') {
         resumeFromBackground();
-        if (isBackendLive && isAuthenticated) void syncBackendState().catch(() => undefined);
+        if (isBackendLive && isAuthenticated) {
+          void Promise.all([
+            syncBackendState(),
+            syncUserStateFromServer(),
+          ]).catch((error) => {
+            console.warn('resume sync failed', error);
+          });
+        }
       }
     });
     return () => subscription.remove();
@@ -118,19 +138,33 @@ export default function RootLayout() {
   // Live mode: hydrate the projection cache from the backend on cold start.
   useEffect(() => {
     if (!isBackendLive || !isAuthenticated || !hasHydrated) return;
-    void syncBackendState().catch(() => undefined);
+    void Promise.all([syncBackendState(), syncUserStateFromServer()]).catch(
+      (error) => {
+        console.warn('cold-start sync failed', error);
+      },
+    );
   }, [isAuthenticated, hasHydrated]);
 
   useEffect(() => {
     if (!isReady || !hasHydrated) return;
 
-    const inAuthGroup = segments[0] === '(auth)';
-    const inOnboardingGroup = segments[0] === '(onboarding)';
-    const isUiKit = segments[0] === 'ui-kit' && DEV_TOOLS_ENABLED;
-    const isLegal = segments[0] === 'legal';
+    const top = segments[0] as string | undefined;
+    const inAuthGroup = top === '(auth)';
+    const inOnboardingGroup = top === '(onboarding)';
+    const isUiKit = top === 'ui-kit' && DEV_TOOLS_ENABLED;
+    const isLegal = top === 'legal';
+    // Public app-link targets must render before sign-in so an invite or proof
+    // link shared in a chat does not silently land on the auth screen. The
+    // short links redirect to these content routes, so they must be public too.
+    const isPublicContent =
+      top === 'proof' ||
+      (top === 'funding' &&
+        ['campaign', 'support', 'backers'].includes(segments[1] as string));
+    const isPublicLink =
+      top === 'join' || top === 'c' || top === 'verify' || isPublicContent;
     const isSplash = pathname === '/';
 
-    if (isUiKit || isSplash || isLegal) return;
+    if (isUiKit || isSplash || isLegal || isPublicLink) return;
 
     if (!isAuthenticated) {
       if (!hasSeenOnboarding && !inOnboardingGroup) {

@@ -5,17 +5,18 @@ import { chainService } from '../../../services/chainService';
 import { isBackendLive, backendUrls } from '../../../services/backend/config';
 import { anchorKycAttestation, createKycSession, getKycStatus } from '../../../services/backend/api';
 import { useAuthStore } from '../../../store/authStore';
+import { canAutoCompleteStubKyc } from '@/utils/releaseSafety';
 import { useT } from '@/hooks/useT';
 import { Icon } from '../../ui/Icon';
 import { X, ShieldCheck, ShieldAlert, XCircle } from 'lucide-react-native';
 
-interface SimulatedProviderSheetProps {
+interface IdentityProviderSheetProps {
   visible: boolean;
   onClose: () => void;
   onSuccess?: () => void;
 }
 
-export function SimulatedProviderSheet({ visible, onClose, onSuccess }: SimulatedProviderSheetProps) {
+export function IdentityProviderSheet({ visible, onClose, onSuccess }: IdentityProviderSheetProps) {
   const { t } = useT();
   const activeDid = useAuthStore((s) => s.activeDid) || 'did:idif:local-user';
   const [loading, setLoading] = useState(false);
@@ -29,6 +30,14 @@ export function SimulatedProviderSheet({ visible, onClose, onSuccess }: Simulate
         // for the status, then sign + anchor the PII-free attestation.
         const session = await createKycSession(tier);
         if (session.provider === 'stub') {
+          if (!canAutoCompleteStubKyc(isBackendLive, __DEV__)) {
+            throw new Error(
+              t(
+                'identity.providerUnavailable',
+                'Identity verification is temporarily unavailable. Please try again later.',
+              ),
+            );
+          }
           const url =
             `${backendUrls.kyc}/kyc/complete` +
             `?reference=${encodeURIComponent(session.reference)}` +
@@ -120,7 +129,7 @@ export function SimulatedProviderSheet({ visible, onClose, onSuccess }: Simulate
   const handleSimulateReject = () => {
     Alert.alert(
       t('identity.rejectedTitle', 'Verification Rejected'),
-      t('identity.rejectedMsg', 'Simulated provider error: Document expired or unrecognized country ID.'),
+      t('identity.rejectedMsg', 'The identity provider rejected this verification.'),
       [{ text: t('common.close', 'Close'), onPress: onClose }]
     );
   };
@@ -131,7 +140,7 @@ export function SimulatedProviderSheet({ visible, onClose, onSuccess }: Simulate
         <View className="bg-[#25211B] rounded-t-3xl border-t border-[#35302A] p-6 pb-8">
           <View className="flex-row items-center justify-between mb-4">
             <Text className="text-white text-base font-bold">
-              {t('identity.providerTitle', 'Simulated Identity Provider')}
+              {t('identity.providerTitle', 'Verify your identity')}
             </Text>
             <TouchableOpacity onPress={onClose} disabled={loading}>
               <Icon icon={X} size={20} color="#A39B8F" />
@@ -141,7 +150,7 @@ export function SimulatedProviderSheet({ visible, onClose, onSuccess }: Simulate
           <Text className="text-[#A39B8F] text-xs mb-5">
             {t(
               'identity.providerSubtitle',
-              'Choose a verification outcome to simulate identity verification and issuer attestation.'
+              'Continue with our identity verification provider to confirm your identity and issue an attestation.'
             )}
           </Text>
 
@@ -149,7 +158,7 @@ export function SimulatedProviderSheet({ visible, onClose, onSuccess }: Simulate
             <View className="py-8 items-center justify-center">
               <ActivityIndicator size="large" color="#E0A01B" />
               <Text className="text-white text-xs mt-3">
-                {t('identity.anchoringAttestation', 'Generating ZK proof & anchoring attestation...')}
+                {t('identity.anchoringAttestation', 'Anchoring attestation...')}
               </Text>
             </View>
           ) : (
@@ -161,10 +170,16 @@ export function SimulatedProviderSheet({ visible, onClose, onSuccess }: Simulate
                 <Icon icon={ShieldCheck} size={20} color="#10B981" />
                 <View className="flex-1">
                   <Text className="text-white text-sm font-semibold">
-                    {t('identity.approveBasic', 'Approve Basic Verification')}
+                    {t(
+                      'identity.approveBasic',
+                      'Continue with basic verification',
+                    )}
                   </Text>
                   <Text className="text-[#A39B8F] text-[11px]">
-                    {t('identity.basicScope', 'ID & liveness check passed')}
+                    {t(
+                      'identity.basicScope',
+                      'Government ID and liveness check',
+                    )}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -176,28 +191,36 @@ export function SimulatedProviderSheet({ visible, onClose, onSuccess }: Simulate
                 <Icon icon={ShieldCheck} size={20} color="#E0A01B" />
                 <View className="flex-1">
                   <Text className="text-white text-sm font-semibold">
-                    {t('identity.approveAccredited', 'Approve Accredited Investor')}
+                    {t(
+                      'identity.approveAccredited',
+                      'Continue with accredited verification',
+                    )}
                   </Text>
                   <Text className="text-[#A39B8F] text-[11px]">
-                    {t('identity.accreditedScope', 'Income/wealth accreditation verified')}
+                    {t(
+                      'identity.accreditedScope',
+                      'Income or wealth accreditation',
+                    )}
                   </Text>
                 </View>
               </TouchableOpacity>
 
-              <TouchableOpacity
-                onPress={handleSimulateReject}
-                className="p-3.5 rounded-xl bg-[#1D1A16] border border-rose-500/30 flex-row items-center gap-3 active:bg-rose-500/10"
-              >
-                <Icon icon={XCircle} size={20} color="#F43F5E" />
-                <View className="flex-1">
-                  <Text className="text-rose-400 text-sm font-semibold">
-                    {t('identity.simulateReject', 'Simulate Rejection')}
-                  </Text>
-                  <Text className="text-[#A39B8F] text-[11px]">
-                    {t('identity.rejectScope', 'Document unreadable or invalid')}
-                  </Text>
-                </View>
-              </TouchableOpacity>
+              {!isBackendLive ? (
+                <TouchableOpacity
+                  onPress={handleSimulateReject}
+                  className="p-3.5 rounded-xl bg-[#1D1A16] border border-rose-500/30 flex-row items-center gap-3 active:bg-rose-500/10"
+                >
+                  <Icon icon={XCircle} size={20} color="#F43F5E" />
+                  <View className="flex-1">
+                    <Text className="text-rose-400 text-sm font-semibold">
+                      {t('identity.simulateReject', 'Test rejection')}
+                    </Text>
+                    <Text className="text-[#A39B8F] text-[11px]">
+                      {t('identity.rejectScope', 'Document unreadable or invalid')}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              ) : null}
             </View>
           )}
         </View>

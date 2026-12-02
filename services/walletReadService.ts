@@ -4,6 +4,7 @@ import { buildState } from '@/domain/projectors';
 import { isBackendLive } from './backend/config';
 import { defaultL1OrderUrl } from '@/constants/chains';
 import { hexToBytes } from './backend/did';
+import { PERSONA_BASE_BALANCES } from '@/data/demoPersonaBalances';
 import type { WalletFile } from './walletFileService';
 
 export interface WalletBalances {
@@ -21,16 +22,6 @@ export interface WalletBalances {
     campaignTitle: string;
   }>;
 }
-
-const PERSONA_BASE_BALANCES: Record<string, number> = {
-  'did:idif:ada-okoye': 12450,
-  'did:idif:ben-iro': 3420,
-  'did:idif:talia-osei': 85000,
-  'did:idif:nimbusworks': 140000,
-  'did:idif:neelesh-chaudhary': 6800,
-  'did:idif:priya-sharma': 15200,
-  'did:idif:kai-western': 92000,
-};
 
 const BIG_DECIMALS = 8;
 

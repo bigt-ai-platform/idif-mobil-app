@@ -40,7 +40,7 @@ async function anchorLive<T extends RecordType>(
           ? p.visibility
           : undefined,
     });
-    await syncBackendState(from).catch(() => undefined);
+    await syncBackendState(from).catch((error) => console.warn('backend sync failed', error));
     notify();
     return { txid: created.txid, status: created.status };
   }
@@ -55,7 +55,7 @@ async function anchorLive<T extends RecordType>(
 
   const record = buildSocialRecord(type, payload, from, to);
   const anchored = await postSignedRecord(record);
-  await syncBackendState(from).catch(() => undefined);
+  await syncBackendState(from).catch((error) => console.warn('backend sync failed', error));
   notify();
   return { txid: anchored.txid, status: anchored.status };
 }

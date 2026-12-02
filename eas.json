@@ -1,7 +1,7 @@
 {
   "cli": {
     "version": ">= 25.3.0",
-    "appVersionSource": "remote"
+    "appVersionSource": "local"
   },
   "build": {
     "development": {
@@ -25,14 +25,25 @@
       }
     },
     "production": {
-      "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
       },
       "env": {
         "EXPO_PUBLIC_APP_ENV": "production",
         "EXPO_PUBLIC_BACKEND_MODE": "live",
-        "EXPO_PUBLIC_DISTRIBUTION": "play"
+        "EXPO_PUBLIC_DISTRIBUTION": "play",
+        "EXPO_PUBLIC_APP_URL": "https://idif.bigt.ai",
+        "EXPO_PUBLIC_AUTH_URL": "https://api.eu.bigt.ai/auth",
+        "EXPO_PUBLIC_GATEWAY_URL": "https://api.eu.bigt.ai/gateway",
+        "EXPO_PUBLIC_INDEXER_URL": "https://api.eu.bigt.ai/indexer",
+        "EXPO_PUBLIC_FEED_URL": "https://api.eu.bigt.ai/feed",
+        "EXPO_PUBLIC_IDIF_URL": "https://idif.bigt.ai/api",
+        "EXPO_PUBLIC_KYC_URL": "https://idif.bigt.ai/api",
+        "EXPO_PUBLIC_DAI_URL": "https://api.eu.bigt.ai/dai",
+        "EXPO_PUBLIC_L1_ORDER_URL": "https://idif.bigt.ai/l1",
+        "EXPO_PUBLIC_OTA_BASE": "https://s3.bigt.ai/apps/idif/apk",
+        "EXPO_PUBLIC_CRASH_REPORT_URL": "https://idif.bigt.ai/api/crashes",
+        "EXPO_PUBLIC_CONFIG_URL": "https://idif.bigt.ai/config.json"
       }
     }
   },

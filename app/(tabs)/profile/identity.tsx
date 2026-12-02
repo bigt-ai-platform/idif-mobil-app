@@ -7,7 +7,7 @@ import {
   KycFacts,
   UnlockList,
   PrivacyNote,
-  SimulatedProviderSheet,
+  IdentityProviderSheet,
 } from '../../../components/features/identity';
 import { useIdifState } from '../../../hooks/useIdifState';
 import { useAuthStore } from '../../../store/authStore';
@@ -65,7 +65,7 @@ export default function IdentityScreen() {
         <PrivacyNote />
       </ScrollView>
 
-      <SimulatedProviderSheet
+      <IdentityProviderSheet
         visible={sheetVisible}
         onClose={() => setSheetVisible(false)}
       />

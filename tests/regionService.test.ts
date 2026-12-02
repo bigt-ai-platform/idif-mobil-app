@@ -28,8 +28,8 @@ describe('regionService', () => {
       ok: true,
       json: async () => ({ region: 'asia', endpoint: 'https://s3-asia.bigt.ai' }),
     }) as unknown as typeof fetch;
-    await expect(regionalAssetUrl('/apps/idif/docs/demo/idif.pdf')).resolves.toBe(
-      'https://s3-asia.bigt.ai/apps/idif/docs/demo/idif.pdf',
+    await expect(regionalAssetUrl('/apps/idif/docs/guide/idif.pdf')).resolves.toBe(
+      'https://s3-asia.bigt.ai/apps/idif/docs/guide/idif.pdf',
     );
   });
 
@@ -45,8 +45,8 @@ describe('regionService', () => {
 
   it('falls back to a reachable origin when /geo is unavailable', async () => {
     globalThis.fetch = jest.fn().mockRejectedValue(new Error('offline')) as unknown as typeof fetch;
-    await expect(regionalAssetUrl('/apps/idif/docs/demo/idif.pdf')).resolves.toMatch(
-      /^https:\/\/s3(-asia)?\.bigt\.ai\/apps\/idif\/docs\/demo\/idif\.pdf$/,
+    await expect(regionalAssetUrl('/apps/idif/docs/guide/idif.pdf')).resolves.toMatch(
+      /^https:\/\/s3(-asia)?\.bigt\.ai\/apps\/idif\/docs\/guide\/idif\.pdf$/,
     );
   });
 });

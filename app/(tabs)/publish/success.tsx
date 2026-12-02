@@ -5,6 +5,7 @@ import { Check } from "lucide-react-native";
 import * as Clipboard from "expo-clipboard";
 import { Screen, Button, ChainStatusBadge } from "@/components/ui";
 import { useRecordStatus } from "@/hooks/useRecordStatus";
+import { useSubmissionStatus } from "@/hooks/useSubmissionStatus";
 import { useToast } from "@/hooks";
 
 const colors = {
@@ -32,6 +33,13 @@ export default function PublishSuccessScreen() {
   const router = useRouter();
   const toast = useToast();
   const record = useRecordStatus(txid ?? null);
+  const { submission, setSubmission } = useSubmissionStatus();
+
+  React.useEffect(() => {
+    if (txid) setSubmission({ txid, status: "pending" });
+  }, [txid, setSubmission]);
+
+  const status = submission?.status ?? record?.status ?? null;
 
   async function copyTxid() {
     if (!txid) return;
@@ -78,8 +86,8 @@ export default function PublishSuccessScreen() {
           className="text-muted"
           style={{ marginTop: 8, textAlign: "center", lineHeight: 20 }}
         >
-          Your record is on the ledger. It stays pending until the chain
-          confirms it — usually within a minute.
+          Your record was accepted. It stays pending until the backend or
+          chain confirmer confirms it; this screen updates automatically.
         </Text>
 
         {/* Status card */}
@@ -91,8 +99,8 @@ export default function PublishSuccessScreen() {
             <Text className="text-xs uppercase tracking-wider text-muted">
               Status
             </Text>
-            {record ? (
-              <ChainStatusBadge status={record.status} />
+            {status ? (
+              <ChainStatusBadge status={status} />
             ) : (
               <Text className="text-xs text-muted">Waiting…</Text>
             )}

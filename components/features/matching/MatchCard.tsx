@@ -118,11 +118,12 @@ export function MatchCard({ item }: MatchCardProps) {
           </Text>
         )}
 
-        {item.kind === 'project' && (
+        {item.kind === 'project' &&
+        ((item as any).rolesNeeded as string[]).length > 0 ? (
           <Text className="text-xs text-muted mt-0.5" numberOfLines={1}>
             {((item as any).rolesNeeded as string[]).slice(0, 2).join(' · ')}
           </Text>
-        )}
+        ) : null}
 
         <MatchReasons reasons={item.reasons} maxReasons={2} />
 

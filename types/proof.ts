@@ -8,6 +8,8 @@ export interface Certificate {
   protectionType: string;
   timestamp: string; // ISO
   inventorName: string;
+  /** Owner DID when the certificate comes from the live indexer. */
+  ownerDid?: string;
   verificationUrl: string;
 }
 

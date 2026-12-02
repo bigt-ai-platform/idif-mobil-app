@@ -121,7 +121,7 @@ export function SubmitMilestoneSheet({
           </ScrollView>
 
           <Text className="text-xs font-semibold text-stone-300 mb-1">
-            Evidence IPFS CID / Link
+            Evidence CID / Link
           </Text>
           <TextInput
             value={evidenceCid}

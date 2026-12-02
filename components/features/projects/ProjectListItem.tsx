@@ -161,7 +161,7 @@ export const ProjectListItem = React.memo(function ProjectListItem({
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
             <Fingerprint size={16} color={isPublished ? '#FFBB39' : '#7EFBB0'} />
             <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#D5C4AE', flexShrink: 0 }}>
-              Merkle Root
+SHA-256 Digest
             </Text>
             <Text numberOfLines={1} style={{ fontFamily: 'Inter_400Regular', fontSize: 11, color: '#E9E1D8', flex: 1 }}>
               {shortHash(project.hash)}

@@ -10,6 +10,7 @@ import {
   SettingsGroup,
   SettingsRow,
   SwitchRow,
+  DemoDataSection,
   DevSection,
 } from "../../../../components/features/settings";
 import { useSettingsStore } from "../../../../store/settingsStore";
@@ -124,6 +125,8 @@ export default function SettingsScreen() {
             onValueChange={setShowTechDetails}
           />
         </SettingsGroup>
+
+        {DEV_TOOLS_ENABLED ? <DemoDataSection /> : null}
 
         {/* Network — deployment-controlled, read-only (same config as ../wallet) */}
         <SettingsGroup title={t("settings.networkSection", "Network")}>

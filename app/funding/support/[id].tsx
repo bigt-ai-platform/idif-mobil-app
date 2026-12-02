@@ -5,6 +5,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
+  ActivityIndicator,
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Screen, AmountInput, ModelTag } from "@/components/ui";
@@ -17,6 +18,8 @@ import { useSettingsStore } from "@/store/settingsStore";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { useT } from "@/hooks/useT";
 import { useNow } from "@/hooks/useNow";
+import { EQUITY_CAMPAIGNS_ENABLED } from "@/constants/config";
+import { useLedgerStore } from "@/store/ledgerStore";
 
 export default function SupportCampaignScreen(): React.JSX.Element {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -24,6 +27,7 @@ export default function SupportCampaignScreen(): React.JSX.Element {
   const { t } = useT();
   const state = useIdifState();
   const activeDid = useAuthStore((s) => s.activeDid);
+  const syncState = useLedgerStore((s) => s.syncState);
   const walletLocked = useAuthStore((s) => s.walletLocked);
   const riskAcknowledged = useSettingsStore((s) => s.riskAcknowledged);
   const now = useNow();
@@ -40,6 +44,15 @@ export default function SupportCampaignScreen(): React.JSX.Element {
   // Declared before the early return so the hook order is stable when the
   // campaign arrives from a background sync.
   const riskSheetRef = React.useRef<BottomSheetModal>(null);
+
+  if (!campaign && syncState === "syncing") {
+    return (
+      <Screen padded className="justify-center items-center bg-stone-950">
+        <ActivityIndicator color="#FFBB39" />
+        <Text className="text-xs text-stone-400 mt-3">Syncing campaign…</Text>
+      </Screen>
+    );
+  }
 
   if (!campaign) {
     return (
@@ -60,12 +73,36 @@ export default function SupportCampaignScreen(): React.JSX.Element {
   const isEquity =
     campaign.model === "public-equity" || campaign.model === "private-equity";
 
-  const userHasKyc = state.kyc.some(
-    (k) =>
+  if (!EQUITY_CAMPAIGNS_ENABLED && isEquity) {
+    return (
+      <Screen padded className="justify-center items-center bg-stone-950">
+        <Text className="text-white font-bold mb-4">
+          Equity campaigns are not available in this release.
+        </Text>
+        <TouchableOpacity
+          onPress={() => router.replace("/(tabs)/funding" as never)}
+          className="bg-amber-500 px-5 py-2.5 rounded-xl min-h-[44px]"
+        >
+          <Text className="font-bold text-stone-950">Go Back</Text>
+        </TouchableOpacity>
+      </Screen>
+    );
+  }
+
+  const requiredKycTier =
+    campaign.model === "private-equity" ? "accredited" : "basic";
+  const userHasKyc = state.kyc.some((k) => {
+    const tier = (k.payload as { tier?: string }).tier;
+    const tierOk =
+      tier === "accredited" ||
+      (requiredKycTier === "basic" && tier === "basic");
+    return (
       (k.to === activeDid || k.from === activeDid) &&
       k.status === "confirmed" &&
-      Date.parse(k.payload.expiresAt) > now,
-  );
+      tierOk &&
+      Date.parse(k.payload.expiresAt) > now
+    );
+  });
 
   const equityUnits = isEquity ? Math.round(amount * 2) : 0;
   const equityReady = !isEquity || campaign.tokenApproved === true;

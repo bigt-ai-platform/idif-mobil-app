@@ -25,43 +25,6 @@ interface PostItemProps {
   last?: boolean;
 }
 
-const PERSONA_INFO: Record<
-  string,
-  { name: string; handle: string; role: any }
-> = {
-  "did:idif:ada-okoye": {
-    name: "Dr. Ada Okoye",
-    handle: "@ada",
-    role: "creator",
-  },
-  "did:idif:ben-iro": { name: "Ben Iro", handle: "@ben", role: "freelancer" },
-  "did:idif:talia-osei": {
-    name: "Talia Osei",
-    handle: "@talia",
-    role: "investor",
-  },
-  "did:idif:nimbusworks": {
-    name: "NimbusWorks GmbH",
-    handle: "@nimbus",
-    role: "supporter",
-  },
-  "did:idif:neelesh-chaudhary": {
-    name: "Neelesh Chaudhary",
-    handle: "@neelesh",
-    role: "creator",
-  },
-  "did:idif:priya-sharma": {
-    name: "Priya Sharma",
-    handle: "@priya",
-    role: "creator",
-  },
-  "did:idif:kai-western": {
-    name: "Kai Western",
-    handle: "@kai",
-    role: "investor",
-  },
-};
-
 function formatRelativeTime(iso: string): string {
   try {
     const diffMs = Date.now() - Date.parse(iso);
@@ -100,9 +63,9 @@ export function PostItem({ post, last }: PostItemProps) {
     return <RemovedContentPlaceholder />;
   }
 
-  const author = PERSONA_INFO[post.authorDid] ?? {
-    name: post.authorDid.replace("did:idif:", ""),
-    handle: `@${post.authorDid.replace("did:idif:", "").slice(0, 10)}`,
+  const author = {
+    name: post.authorDid.replace("did:idif:", "").replace("did:key:", "").slice(0, 16),
+    handle: `@${post.authorDid.replace("did:idif:", "").replace("did:key:", "").slice(-8)}`,
     role: "member",
   };
 

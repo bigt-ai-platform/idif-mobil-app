@@ -19,7 +19,7 @@ export function useSubmissionStatus() {
           : chainService.getStatus(txid);
         if (active && record && record.status !== 'pending') {
           setSubmission({ txid, status: record.status });
-          if (isBackendLive && record.status === 'confirmed') void syncBackendState().catch(() => undefined);
+          if (isBackendLive && record.status === 'confirmed') void syncBackendState().catch((error) => console.warn('backend sync failed', error));
           return;
         }
       } catch { /* A failed status read does not invalidate a submission. */ }

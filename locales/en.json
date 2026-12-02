@@ -1,4 +1,22 @@
 {
+  "join": {
+    "signedOutTitle": "Sign in to accept this invitation",
+    "signedOutBody": "This invitation is tied to your IDIF wallet key. Sign in, then open the link again to join the project.",
+    "signIn": "Sign in",
+    "missingCode": "This invitation link is missing its code.",
+    "loading": "Loading invitation…",
+    "notFoundTitle": "Invitation not found",
+    "notFoundBody": "This invitation may have been used already, or it was sent to a different wallet key.",
+    "openProjects": "Open projects",
+    "acceptTitle": "You have been invited",
+    "acceptBody": "Accept this invitation to join the project workspace."
+  },
+  "push": {
+    "title": "Notifications",
+    "body": "IDIF sends alerts when a record is confirmed, a campaign is funded, or a collaborator invites you. You can change this later in Settings.",
+    "notNow": "Not now",
+    "enable": "Enable"
+  },
   "auth": {
     "signIn": "Sign in",
     "register": "Create account",
@@ -85,7 +103,10 @@
     "rejected": "Rejected",
     "versions": "Versions",
     "timestamp": "Timestamp",
-    "certificate": "Certificate"
+    "certificate": "Certificate",
+    "title": "Proof & Certificate",
+    "shareTitle": "IDIF proof",
+    "shareMessage": "Verify this IDIF proof: {{url}}"
   },
   "common": {
     "language": "Language",
@@ -164,7 +185,7 @@
     "pendingAlert": "Your pledge of {{amount}} is pending settlement. Totals will update once verified.",
     "fundsReceived": "Funds Received",
     "fundsReceivedDesc": "Pledges settle peer-to-peer into your wallet. No withdrawal required.",
-    "simulateWallet": "Simulate payment in wallet",
+    "simulateWallet": "Open wallet to pay",
     "stepAwaiting": "Awaiting transfer...",
     "stepVerifying": "Verifying settlement...",
     "stepConfirmed": "Confirmed on-chain!",
@@ -206,7 +227,14 @@
       "pending": "Pending",
       "verified": "Verified",
       "failed": "Failed"
-    }
+    },
+    "settlementConfirmed": "Transfer verified and pledge anchored to the ledger.",
+    "stepPendingIndexer": "Transfer confirmed — waiting for indexer reconciliation",
+    "txIdHintLive": "Paste the transaction ID from your wallet. It is verified on chain before the pledge is recorded.",
+    "txIdHintMock": "Leave empty to use the local mock reference, or paste any reference for the mock flow.",
+    "txIdLabel": "Transaction ID",
+    "txIdRequired": "Enter the transaction ID returned by your wallet after the transfer.",
+    "verifyTransfer": "Verify transfer"
   },
   "feed": {
     "forYou": "For You",
@@ -307,7 +335,7 @@
     "dueInDays": "Due in {{days}}d",
     "requestQR": "Payment Request QR",
     "walletOpened": "External wallet opened for payment.",
-    "paymentSent": "Simulated Payment Sent",
+    "paymentSent": "Payment sent in wallet",
     "cancelConfirmTitle": "Cancel Payment Request?",
     "cancelConfirmMsg": "This will mark the request as cancelled.",
     "confirmCancel": "Yes, Cancel",
@@ -318,7 +346,7 @@
     "entitlementsGained": "Entitlements Unlocked",
     "storage": "encrypted cloud storage",
     "campaignAccess": "Campaign creation & funding access",
-    "premiumMatching": "AI & Investor premium matching",
+    "premiumMatching": "Investor premium matching",
     "continueToPayment": "Continue to Payment",
     "paymentDetails": "Settlement Handoff",
     "recipientAddress": "Platform Address",
@@ -326,7 +354,7 @@
     "requiredMemo": "Required Memo",
     "openInWallet": "Open in External Wallet",
     "txRefLabel": "Transaction Reference",
-    "txRefHint": "Enter the reference returned by your wallet or use the simulated handoff above.",
+    "txRefHint": "Paste the transaction reference returned by your wallet after the transfer.",
     "verifyAndAnchor": "Verify & Activate",
     "subscribeSuccess": "Subscription Activated!",
     "subscribeFailed": "Payment Incomplete",
@@ -351,7 +379,9 @@
     "recipientRequired": "Please enter a recipient DID.",
     "invalidAmount": "Please enter a valid amount.",
     "requestCreatedTitle": "Request Created",
-    "requestCreatedMsg": "Your payment request has been signed and anchored."
+    "requestCreatedMsg": "Your payment request has been signed and anchored.",
+    "noWalletTitle": "No compatible wallet installed",
+    "noWalletMsg": "Install a compatible wallet app, or copy the payment details and send the transfer manually."
   },
   "identity": {
     "title": "Identity Verification",
@@ -379,25 +409,28 @@
     "fact2Desc": "Only an unforgeable cryptographic signature is anchored to your DID.",
     "fact3Title": "Regulatory Compliance",
     "fact3Desc": "Proves compliance with financial regulations without leaking your private identity.",
-    "privacyTitle": "Zero-Knowledge Privacy",
-    "privacyNote": "IDIF utilizes zero-knowledge identity assertions. Your passport, national ID, and biometric data never touch our servers or the distributed ledger. Only validity and accreditation level are certified.",
-    "providerTitle": "Simulated Identity Provider",
-    "providerSubtitle": "Choose a verification outcome to simulate identity verification and issuer attestation.",
-    "anchoringAttestation": "Generating ZK proof & anchoring attestation...",
-    "approveBasic": "Approve Basic Verification",
-    "basicScope": "ID & liveness check passed",
-    "approveAccredited": "Approve Accredited Investor",
-    "accreditedScope": "Income/wealth accreditation verified",
-    "simulateReject": "Simulate Rejection",
+    "privacyTitle": "PII-free Attestations",
+    "privacyNote": "IDIF records only a PII-free attestation: validity, tier, issuer, expiry and a hash. This build does not capture or store your passport, national ID or biometric data; an external KYC provider would handle that data separately.",
+    "providerTitle": "Verify your identity",
+    "providerSubtitle": "Continue with our identity verification provider to confirm your identity and issue an attestation.",
+    "anchoringAttestation": "Anchoring attestation...",
+    "approveBasic": "Continue with basic verification",
+    "basicScope": "Government ID and liveness check",
+    "approveAccredited": "Continue with accredited verification",
+    "accreditedScope": "Income or wealth accreditation",
+    "simulateReject": "Test rejection",
     "rejectScope": "Document unreadable or invalid",
     "verifiedTitle": "Identity Verified!",
     "verifiedMsg": "Your DID is now verified on-chain.",
     "rejectedTitle": "Verification Rejected",
-    "rejectedMsg": "Simulated provider error: Document expired or unrecognized country ID.",
+    "rejectedMsg": "The identity provider rejected this verification.",
     "kycRequiredTitle": "Identity Verification Required",
     "accreditedRequiredDesc": "Accredited investor verification is required to participate in equity crowdfunding.",
     "basicRequiredDesc": "Identity verification is required to create campaigns and receive payouts.",
-    "verifyNow": "Verify Identity"
+    "verifyNow": "Verify Identity",
+    "notVerifiedTitle": "Verification not complete",
+    "pendingMsg": "The identity provider has not approved this verification yet.",
+    "providerUnavailable": "Identity verification is temporarily unavailable. Please try again later."
   },
   "settings": {
     "title": "Settings",
@@ -436,7 +469,7 @@
     "backupExportedTitle": "Backup Exported",
     "backupExportedMsg": "Your identity configuration backup has been copied to clipboard.",
     "developerTools": "Developer Tools",
-    "simulateFailure": "Simulate Chain / Wallet Failure",
+    "simulateFailure": "Inject Chain / Wallet Failure",
     "simulateFailureDesc": "Causes anchors and wallet payments to reject",
     "failureReason": "Failure Reason",
     "fastForwardClock": "Fast-Forward Virtual Clock",
@@ -455,7 +488,17 @@
     "testnet": "Testnet",
     "paymentRail": "Default payment rail",
     "paymentRailDesc": "L1 order-match chain · fee-free",
-    "l1OrderChain": "L1 order chain"
+    "l1OrderChain": "L1 order chain",
+    "demoDataDesc": "Load sample projects, campaigns and records. Backend sync is paused while enabled.",
+    "demoDataOff": "Demo data cleared. Reloading backend data.",
+    "demoDataOn": "Demo data loaded. Backend sync is paused until you turn this off.",
+    "demoDataSection": "Demo data",
+    "demoDataToggle": "Use local demo data",
+    "manageWalletKeys": "Manage wallet keys",
+    "manageWalletKeysDesc": "Create, import, export or load a full wallet file",
+    "walletSection": "Wallet & Keys",
+    "walletSecurity": "Wallet security",
+    "walletSecurityDesc": "Keys are stored on this device and unlocked by the OS credential"
   },
   "help": {
     "title": "Help & Support",
@@ -471,18 +514,17 @@
     "faq3Q": "Do subscriptions auto-renew?",
     "faq3A": "No. IDIF values transparency and user sovereignty. Subscriptions require explicit confirmation before each period, settled directly with token handoffs.",
     "faq4Q": "How does milestone-based funding work?",
-    "faq4A": "Campaign funds are held in escrow and released progressively as creators submit milestone proof records verified by backers.",
+    "faq4A": "Campaign funds move directly between backers and creators. Milestone proof records are anchored on the ledger, but IDIF does not hold the funds in escrow.",
     "faq5Q": "Where is my private data stored?",
-    "faq5A": "Personal details are never held on-chain. Only cryptographic fingerprints (CIDs and zero-knowledge hashes) are anchored to ensure verifiable privacy.",
+    "faq5A": "Personal details are never held on-chain. Only cryptographic fingerprints (CIDs and SHA-256 digests) are anchored; this proves integrity, not confidentiality.",
     "feedbackTitle": "Send Feedback",
     "suggestion": "Suggestion",
     "bug": "Bug Report",
     "question": "Question",
     "feedbackPlaceholder": "Share your thoughts, suggestions, or issues...",
     "submitFeedback": "Send Message",
-    "feedbackSentTitle": "Feedback Received",
-    "feedbackSentMsg": "Thank you for helping us improve the IDIF platform!",
-    "reportProblem": "Report a problem"
+    "reportProblem": "Report a problem",
+    "feedbackFailed": "Could not open your email app. Please write to {{email}}."
   },
   "matching": {
     "recommendedForYou": "Recommended for you",
@@ -682,7 +724,9 @@
     "exportSuccess": "Export ready: {{file}}",
     "exportCancelled": "Export cancelled",
     "exportFailed": "Could not create the export. Try again.",
-    "blockedByReason": "Blocked: {{reason}}"
+    "blockedByReason": "Blocked: {{reason}}",
+    "verification": "Account data checks",
+    "verificationUnavailable": "Couldn't verify your live data. Try again before deleting."
   },
   "update": {
     "requiredTitle": "Update required",
@@ -752,7 +796,10 @@
     "expired": "Expired",
     "newCount": "{{count}} new",
     "member": "Member",
-    "idifMember": "IDIF Member"
+    "idifMember": "IDIF Member",
+    "editProfile": "Edit profile",
+    "editProfileHint": "Name, role, skills",
+    "viewWallet": "View"
   },
   "demo": {
     "banner": "Demo build. Nothing is recorded on a real chain."
@@ -777,5 +824,64 @@
     "unavailable": "Update check unavailable.",
     "failed": "Update failed",
     "failedDetail": "Could not install the update."
+  },
+  "guide": {
+    "title": "IDIF user guide",
+    "shortcut": "2 walkthroughs · 11 steps",
+    "heading": "Two walkthroughs — wallet and funding",
+    "intro": "Start with the full wallet file (post-quantum + Ethereum keys) to review fees and pay with BIG or Ethereum, then follow the path from idea to funded licence. Every step anchors a signed social.* record and reads the rebuildable projection. Use a live backend and your own funded wallet; a single install holds one sign-in identity and one wallet file.",
+    "liveOnly": "Live backend is off. Build/run with EXPO_PUBLIC_BACKEND_MODE=live and the dai service URLs — this guide does not run against mock data.",
+    "walletSection": "Full-wallet guide — wallet file and USDT payments",
+    "aquaSection": "From idea to funded licence",
+    "feeTitle": "Fee model (from the wallet app)",
+    "feeBody": "Bigt-Ai L1 order-match (ordermatch) is IDIF's default payment rail and is fee-free. Explicit L0 settlement: 0.001 BIG per spend, always paid in BIG — sending another token needs a separate BIG fee transaction. EVM: gas × maxFee, paid in ETH; an ERC-20 transfer still needs ETH for gas. Native ETH total debit = amount + max fee.",
+    "pdf": "User guide (PDF)",
+    "download": "Download",
+    "pdfAccessibility": "Download the user guide as PDF",
+    "open": "Open",
+    "step1": {
+      "title": "Register the idea",
+      "body": "Publish → patent, licence, jurisdictions. Anchors social.ip-register and appears under Profile → My Intellectual Property."
+    },
+    "step2": {
+      "title": "Prove priority",
+      "body": "Open the claim certificate: document hash, signer and on-chain anchor (block, chain length, confirmation)."
+    },
+    "step3": {
+      "title": "Private workspace",
+      "body": "Space stays private, then an ACL admits the collaborator. Only the encrypted envelope is anchored."
+    },
+    "step4": {
+      "title": "Build together",
+      "body": "Create the prototype project; collaborators log hours (social.worklog) and the owner records a verified payout (social.payout)."
+    },
+    "step5": {
+      "title": "Crowdfund the pilot",
+      "body": "Create the campaign with a goal and milestones; a backer pledges and the transfer is verified before it counts."
+    },
+    "step6": {
+      "title": "License and sell rights",
+      "body": "Profile → My Intellectual Property → Grant licence (social.ip-license); transfer (social.ip-transfer) moves ownership."
+    },
+    "step7": {
+      "title": "Subscription and KYC",
+      "body": "Activate a plan under Subscription & Billing, then complete Identity verification; only a PII-free attestation reaches the chain."
+    },
+    "wallet1": {
+      "title": "Create the full wallet file",
+      "body": "Profile → Wallet → Manage Keys → Create wallet. New wallets are dual-key: a post-quantum Bigtangle key and an Ethereum (EC) key. Export the JSON file — it is the only backup. Set a wallet password (required on web); on mobile the OS PIN, fingerprint or face can unlock a wallet without one."
+    },
+    "wallet2": {
+      "title": "Review the fee",
+      "body": "The review step shows the fee before signing. Payments default to the Bigt-Ai L1 order-match chain (ordermatch), which is fee-free. An L0 spend, if you explicitly pick settlement, pays 0.001 BIG (always in BIG; another token needs a separate BIG fee). EVM sends pay gas × maxFee in ETH, estimated with eth_estimateGas × 1.2 and eth_feeHistory."
+    },
+    "wallet3": {
+      "title": "Pay with the wallet (BIG)",
+      "body": "Back a campaign or pay a request. Payments default to the fee-free L1 order-match chain (ordermatch), the same rail as the wallet app. The wallet selects UTXOs, signs SIGHASH_ALL on device, broadcasts, and tracks pending → confirmed; L0 settlement is only used when explicitly selected and adds the 0.001 BIG fee."
+    },
+    "wallet4": {
+      "title": "Pay with Ethereum (EC key)",
+      "body": "The Ethereum address is derived from the same EC secret and shown under Manage Keys. The companion wallet sends ETH or USDT/USDC on Ethereum or Sepolia with an EIP-1559 fee; the confirm sheet shows the full EIP-55 address before on-device signing."
+    }
   }
 }

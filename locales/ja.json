@@ -1,4 +1,22 @@
 {
+  "join": {
+    "signedOutTitle": "この招待を承認するにはサインインしてください",
+    "signedOutBody": "この招待は IDIF ウォレットキーに紐づいています。サインインしてからリンクを再度開き、プロジェクトに参加してください。",
+    "signIn": "サインイン",
+    "missingCode": "この招待リンクにはコードがありません。",
+    "loading": "招待を読み込み中…",
+    "notFoundTitle": "招待が見つかりません",
+    "notFoundBody": "この招待はすでに使用されたか、別のウォレットキーに送信された可能性があります。",
+    "openProjects": "プロジェクトを開く",
+    "acceptTitle": "招待が届いています",
+    "acceptBody": "この招待を承認してプロジェクトワークスペースに参加します。"
+  },
+  "push": {
+    "title": "通知",
+    "body": "IDIF は、記録の確認、キャンペーンの資金調達、コラボレーターからの招待の際に通知します。後で設定から変更できます。",
+    "notNow": "後で",
+    "enable": "有効にする"
+  },
   "auth": {
     "signIn": "サインイン",
     "register": "アカウント作成",
@@ -85,7 +103,10 @@
     "rejected": "却下",
     "versions": "バージョン",
     "timestamp": "タイムスタンプ",
-    "certificate": "証明書"
+    "certificate": "証明書",
+    "title": "證明と証明書",
+    "shareTitle": "IDIF",
+    "shareMessage": "このIDIF証明を検証: {{url}}"
   },
   "common": {
     "language": "言語",
@@ -164,7 +185,7 @@
     "pendingAlert": "{{amount}} の出資は決済待ちです。確認が完了すると合計が更新されます。",
     "fundsReceived": "資金を受け取りました",
     "fundsReceivedDesc": "出資はピアツーピアでウォレットに決済されます。出金手続きは不要です。",
-    "simulateWallet": "ウォレットでの支払いをシミュレート",
+    "simulateWallet": "ウォレットで支払う",
     "stepAwaiting": "送金を待っています...",
     "stepVerifying": "決済を確認中...",
     "stepConfirmed": "オンチェーンで確認されました！",
@@ -206,7 +227,14 @@
       "pending": "保留中",
       "verified": "確認済み",
       "failed": "失敗"
-    }
+    },
+    "settlementConfirmed": "送金が確認され、誓約が台帳に記録されました。",
+    "stepPendingIndexer": "送金を確認しました — インデクサーの照合を待っています",
+    "txIdHintLive": "ウォレットから返されたトランザクション ID を貼り付けてください。誓約の記録前にオンチェーンで確認されます。",
+    "txIdHintMock": "空欄の場合はローカルのモック参照を使用します。モックフローでは任意の参照を貼り付けられます。",
+    "txIdLabel": "トランザクション ID",
+    "txIdRequired": "送金後にウォレットから返されたトランザクション ID を入力してください。",
+    "verifyTransfer": "送金を確認"
   },
   "feed": {
     "forYou": "おすすめ",
@@ -307,7 +335,7 @@
     "dueInDays": "あと {{days}} 日で期限",
     "requestQR": "支払いリクエスト QR",
     "walletOpened": "支払い用に外部ウォレットを開きました。",
-    "paymentSent": "支払いをシミュレートしました",
+    "paymentSent": "ウォレットで支払いを送信しました",
     "cancelConfirmTitle": "支払いリクエストを取り消しますか？",
     "cancelConfirmMsg": "このリクエストはキャンセル済みになります。",
     "confirmCancel": "はい、取り消す",
@@ -318,7 +346,7 @@
     "entitlementsGained": "利用可能になる特典",
     "storage": "の暗号化クラウドストレージ",
     "campaignAccess": "キャンペーンの作成と資金調達へのアクセス",
-    "premiumMatching": "AI と投資家のプレミアムマッチング",
+    "premiumMatching": "投資家向けプレミアムマッチング",
     "continueToPayment": "支払いへ進む",
     "paymentDetails": "決済の受け渡し",
     "recipientAddress": "プラットフォームアドレス",
@@ -326,7 +354,7 @@
     "requiredMemo": "必須メモ",
     "openInWallet": "外部ウォレットで開く",
     "txRefLabel": "取引リファレンス",
-    "txRefHint": "ウォレットから返された参照を入力するか、上記のシミュレーション引き渡しを使用してください。",
+    "txRefHint": "送金後にウォレットから返された取引参照を貼り付けてください。",
     "verifyAndAnchor": "検証して有効化",
     "subscribeSuccess": "サブスクリプションが有効になりました！",
     "subscribeFailed": "支払いが完了していません",
@@ -351,7 +379,9 @@
     "recipientRequired": "受取人の DID を入力してください。",
     "invalidAmount": "有効な金額を入力してください。",
     "requestCreatedTitle": "リクエストを作成しました",
-    "requestCreatedMsg": "支払いリクエストに署名し、台帳に記録しました。"
+    "requestCreatedMsg": "支払いリクエストに署名し、台帳に記録しました。",
+    "noWalletTitle": "対応ウォレットがインストールされていません",
+    "noWalletMsg": "対応するウォレットアプリをインストールするか、支払い情報をコピーして手動で送金してください。"
   },
   "identity": {
     "title": "本人確認",
@@ -379,25 +409,28 @@
     "fact2Desc": "偽造不可能な暗号署名のみがあなたの DID に記録されます。",
     "fact3Title": "規制への準拠",
     "fact3Desc": "個人の身元を漏らさずに金融規制への準拠を証明します。",
-    "privacyTitle": "ゼロ知識プライバシー",
-    "privacyNote": "IDIF はゼロ知識のアイデンティティ表明を利用しています。パスポート、身分証、生体データが当社のサーバーや分散台帳に保存されることはありません。証明されるのは有効性と確認レベルのみです。",
-    "providerTitle": "シミュレーション用アイデンティティプロバイダー",
-    "providerSubtitle": "確認結果を選択して、本人確認と発行者認証をシミュレートします。",
-    "anchoringAttestation": "ZK 証明を生成して認証を記録中...",
-    "approveBasic": "基本確認を承認",
-    "basicScope": "身分証とライブネスチェックに合格",
-    "approveAccredited": "適格投資家を承認",
-    "accreditedScope": "所得・資産の適格性を確認済み",
-    "simulateReject": "却下をシミュレート",
+    "privacyTitle": "個人情報を含まない証明",
+    "privacyNote": "IDIF は有効性、レベル、発行者、有効期限、ハッシュのみを含む個人情報なしの証明を記録します。このビルドはパスポート、身分証明書、生体データを取得・保存しません。外部 KYC プロバイダーがこれらのデータを別途処理します。",
+    "providerTitle": "本人確認",
+    "providerSubtitle": "本人確認プロバイダーに進み、本人確認を行って証明を発行します。",
+    "anchoringAttestation": "認証を記録中...",
+    "approveBasic": "基本確認に進む",
+    "basicScope": "公的IDとライブネスチェック",
+    "approveAccredited": "適格投資家確認に進む",
+    "accreditedScope": "所得・資産の適格性確認",
+    "simulateReject": "拒否をテスト",
     "rejectScope": "書類が読み取れないか無効です",
     "verifiedTitle": "本人確認が完了しました！",
     "verifiedMsg": "あなたの DID がオンチェーンで確認されました。",
     "rejectedTitle": "確認が却下されました",
-    "rejectedMsg": "プロバイダーエラー（シミュレーション）: 書類の期限切れ、または未対応の国の ID です。",
+    "rejectedMsg": "本人確認プロバイダーがこの確認を拒否しました。",
     "kycRequiredTitle": "本人確認が必要です",
     "accreditedRequiredDesc": "株式型クラウドファンディングに参加するには適格投資家の確認が必要です。",
     "basicRequiredDesc": "キャンペーンの作成と支払いの受け取りには本人確認が必要です。",
-    "verifyNow": "本人確認を行う"
+    "verifyNow": "本人確認を行う",
+    "notVerifiedTitle": "確認が完了していません",
+    "pendingMsg": "本人確認プロバイダーはまだこの確認を承認していません。",
+    "providerUnavailable": "本人確認は一時的にご利用いただけません。後でもう一度お試しください。"
   },
   "settings": {
     "title": "設定",
@@ -455,7 +488,17 @@
     "testnet": "テストネット",
     "paymentRail": "既定の支払いレール",
     "paymentRailDesc": "L1 オーダーマッチチェーン・手数料無料",
-    "l1OrderChain": "L1 オーダーチェーン"
+    "l1OrderChain": "L1 オーダーチェーン",
+    "demoDataDesc": "サンプルのプロジェクト、キャンペーン、記録を読み込みます。有効な間はバックエンド同期が一時停止します。",
+    "demoDataOff": "デモデータを消去しました。バックエンドデータを再読み込みしています。",
+    "demoDataOn": "デモデータを読み込みました。オフにするまでバックエンド同期は一時停止します。",
+    "demoDataSection": "デモデータ",
+    "demoDataToggle": "ローカルデモデータを使用",
+    "manageWalletKeys": "ウォレットキーを管理",
+    "manageWalletKeysDesc": "完全なウォレットファイルの作成、インポート、エクスポート、読み込み",
+    "walletSection": "ウォレットとキー",
+    "walletSecurity": "ウォレットのセキュリティ",
+    "walletSecurityDesc": "キーはこのデバイスに保存され、OS の認証情報でロック解除されます"
   },
   "help": {
     "title": "ヘルプとサポート",
@@ -471,18 +514,17 @@
     "faq3Q": "サブスクリプションは自動更新されますか？",
     "faq3A": "いいえ。IDIF は透明性とユーザーの主権を重視しています。サブスクリプションは期間ごとに明示的な確認が必要で、トークンの受け渡しによって直接決済されます。",
     "faq4Q": "マイルストーン型の資金調達はどのように機能しますか？",
-    "faq4A": "キャンペーン資金はエスクローに保管され、クリエイターが支援者の検証を受けたマイルストーン証明を提出するたびに段階的に解放されます。",
+    "faq4A": "キャンペーン資金は支援者からクリエイターへ直接移動します。マイルストーン証明は台帳に記録されますが、IDIF が資金をエスクローで保管することはありません。",
     "faq5Q": "個人データはどこに保存されますか？",
-    "faq5A": "個人情報がオンチェーンに保存されることはありません。検証可能なプライバシーを確保するため、暗号学的フィンガープリント（CID とゼロ知識ハッシュ）のみが記録されます。",
+    "faq5A": "個人情報はオンチェーンに保存されません。暗号学的フィンガープリント（CID と SHA-256 ダイジェスト）のみがアンカーされ、完全性を証明しますが機密性は保証しません。",
     "feedbackTitle": "フィードバックを送信",
     "suggestion": "提案",
     "bug": "不具合報告",
     "question": "質問",
     "feedbackPlaceholder": "ご意見、提案、問題点をお聞かせください...",
     "submitFeedback": "メッセージを送信",
-    "feedbackSentTitle": "フィードバックを受け取りました",
-    "feedbackSentMsg": "IDIF プラットフォームの改善にご協力いただきありがとうございます！",
-    "reportProblem": "問題を報告"
+    "reportProblem": "問題を報告",
+    "feedbackFailed": "メールアプリを開けませんでした。{{email}} までご連絡ください。"
   },
   "matching": {
     "recommendedForYou": "あなたへのおすすめ",
@@ -682,7 +724,9 @@
     "exportSuccess": "エクスポートの準備ができました: {{file}}",
     "exportCancelled": "エクスポートをキャンセルしました",
     "exportFailed": "エクスポートを作成できませんでした。もう一度お試しください。",
-    "blockedByReason": "ブロック中: {{reason}}"
+    "blockedByReason": "ブロック中: {{reason}}",
+    "verification": "アカウントデータの確認",
+    "verificationUnavailable": "ライブデータを確認できませんでした。削除する前にもう一度お試しください。"
   },
   "update": {
     "requiredTitle": "アップデートが必要です",
@@ -752,7 +796,10 @@
     "expired": "期限切れ",
     "newCount": "新着 {{count}} 件",
     "member": "メンバー",
-    "idifMember": "IDIF メンバー"
+    "idifMember": "IDIF メンバー",
+    "editProfile": "プロフィールを編集",
+    "editProfileHint": "名前、役割、スキル",
+    "viewWallet": "表示"
   },
   "demo": {
     "banner": "デモビルドです。実際のチェーンには何も記録されません。"
@@ -777,5 +824,64 @@
     "unavailable": "更新を確認できません。",
     "failed": "更新に失敗しました",
     "failedDetail": "更新をインストールできませんでした。"
+  },
+  "guide": {
+    "title": "IDIF ユーザーガイド",
+    "shortcut": "2 つのウォークスルー · 11 ステップ",
+    "heading": "2 つのウォークスルー — ウォレットと資金調達",
+    "intro": "まず完全なウォレットファイル（ポスト量子＋Ethereumキー）を作成して手数料を確認し、BIGまたはEthereumで支払ってから、アイデアから資金調達済みライセンスまでの流れを進めます。各ステップは署名済みの social.* レコードをアンカーし、再構築可能なプロジェクションを読み取ります。ライブバックエンドとご自身の入金済みウォレットを使用してください。1つのインストールには1つのサインインIDと1つのウォレットファイルが保持されます。",
+    "liveOnly": "ライブバックエンドがオフです。EXPO_PUBLIC_BACKEND_MODE=live と dai サービスのURLでビルド/実行してください。このガイドはモックデータでは動作しません。",
+    "walletSection": "ウォレットガイド — ウォレットファイルと USDT 支払い",
+    "aquaSection": "アイデアから資金提供されたライセンスまで",
+    "feeTitle": "手数料モデル（ウォレットアプリより）",
+    "feeBody": "Bigt-Ai L1 オーダーマッチ（ordermatch）はIDIFの既定の支払いレールで、手数料は無料です。明示的なL0決済は1回の支出につき0.001 BIGで、常にBIGで支払います。別トークンを送るには別途BIG手数料が必要です。EVM：gas × maxFeeをETHで支払います。ERC-20送金でもガス用のETHが必要です。ネイティブETHの総引き落とし額 = 金額 + 最大手数料。",
+    "pdf": "ユーザーガイド（PDF）",
+    "download": "ダウンロード",
+    "pdfAccessibility": "ユーザーガイドを PDF でダウンロード",
+    "open": "開く",
+    "step1": {
+      "title": "アイデアを登録",
+      "body": "公開 → 特許、ライセンス、管轄。social.ip-register をアンカーし、プロフィール → マイ知的財産に表示されます。"
+    },
+    "step2": {
+      "title": "優先性を証明",
+      "body": "クレーム証明書を開きます：文書ハッシュ、署名者、オンチェーンアンカー（ブロック、チェーン長、確認数）。"
+    },
+    "step3": {
+      "title": "プライベートワークスペース",
+      "body": "スペースは非公開のままで、ACLが共同作業者を許可します。アンカーされるのは暗号化されたエンベロープのみです。"
+    },
+    "step4": {
+      "title": "共同で構築",
+      "body": "プロトタイププロジェクトを作成します。共同作業者は時間を記録し（social.worklog）、所有者は検証済みの支払いを記録します（social.payout）。"
+    },
+    "step5": {
+      "title": "パイロットをクラウドファンディング",
+      "body": "目標とマイルストーンを設定してキャンペーンを作成します。支援者が誓約し、送金が検証されてから計上されます。"
+    },
+    "step6": {
+      "title": "ライセンスと権利販売",
+      "body": "プロフィール → マイ知的財産 → ライセンス付与（social.ip-license）。譲渡（social.ip-transfer）で所有権が移ります。"
+    },
+    "step7": {
+      "title": "サブスクリプションとKYC",
+      "body": "サブスクリプションと請求でプランを有効化し、本人確認を完了します。チェーンに届くのはPIIを含まない証明だけです。"
+    },
+    "wallet1": {
+      "title": "完全なウォレットファイルを作成",
+      "body": "プロフィール → ウォレット → キー管理 → ウォレット作成。新しいウォレットは二重キーです：ポスト量子BigtangleキーとEthereum（EC）キー。JSONファイルをエクスポートしてください。これが唯一のバックアップです。ウォレットパスワードを設定します（Webでは必須）。モバイルではOSのPIN、指紋、顔でパスワードなしに解除できます。"
+    },
+    "wallet2": {
+      "title": "手数料を確認",
+      "body": "レビュー手順で署名前に手数料が表示されます。支払いは既定で手数料無料のBigt-Ai L1オーダーマッチチェーン（ordermatch）を使用します。L0支出を明示的に選ぶと0.001 BIG（常にBIG。別トークンには別途BIG手数料）を支払います。EVM送金はETHでgas × maxFeeを支払い、eth_estimateGas × 1.2 と eth_feeHistory で見積もります。"
+    },
+    "wallet3": {
+      "title": "ウォレットで支払う（BIG）",
+      "body": "キャンペーンを支援するか支払いリクエストを支払います。支払いは既定で手数料無料のL1オーダーマッチチェーン（ordermatch）を使用し、ウォレットアプリと同じレールです。ウォレットはUTXOを選択し、デバイス上でSIGHASH_ALLに署名し、ブロードキャストして保留 → 確認済みを追跡します。L0決済は明示的に選択した場合のみ使用され、0.001 BIGの手数料が加算されます。"
+    },
+    "wallet4": {
+      "title": "Ethereumで支払う（ECキー）",
+      "body": "Ethereumアドレスは同じECシークレットから導出され、キー管理に表示されます。コンパニオンウォレットはEIP-1559手数料でEthereumまたはSepolia上のETHまたはUSDT/USDCを送信します。確認シートはデバイス署名前に完全なEIP-55アドレスを表示します。"
+    }
   }
 }

@@ -94,7 +94,7 @@ function LegacySettingsScreen(): React.JSX.Element {
           Fast-Forward Time (Deterministic Clock)
         </Text>
         <Text className="text-xs text-stone-400 mb-2">
-          Current simulated offset: +{offsetDays} days. Used for deadline
+          Current virtual-clock offset: +{offsetDays} days. Used for deadline
           testing and auto-closing.
         </Text>
         <View className="flex-row gap-2 mb-2">
@@ -123,14 +123,14 @@ function LegacySettingsScreen(): React.JSX.Element {
           </TouchableOpacity>
         </View>
 
-        {/* Failure Simulation */}
+        {/* Failure Injection */}
         <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mt-5 mb-2">
-          Settlement Simulator Fixtures
+          Settlement Test Fixtures
         </Text>
         <View className="p-4 rounded-xl bg-stone-900 border border-stone-800 mb-4">
           <View className="flex-row justify-between items-center mb-3">
             <Text className="text-sm font-semibold text-white">
-              Simulate Settlement Failure
+              Force Settlement Failure
             </Text>
             <Switch
               value={simulateFailure}
