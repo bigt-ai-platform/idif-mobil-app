@@ -60,6 +60,38 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export type ChainTxStatus = 'confirmed' | 'pending' | 'unknown';
 
+/**
+ * Combine status replies from multiple L1 nodes.
+ *
+ * The SOCIAL network runs a validator and a sync follower. The follower can
+ * report an old `BATCHED` status for a transaction the validator has already
+ * confirmed, so a single endpoint is not authoritative. A confirmation from
+ * any node wins; otherwise keep polling if any node still sees the tx.
+ */
+export function mergeChainStatuses(statuses: ChainTxStatus[]): ChainTxStatus {
+  if (statuses.includes('confirmed')) return 'confirmed';
+  if (statuses.length === 0 || statuses.every((status) => status === 'unknown')) {
+    return 'unknown';
+  }
+  return 'pending';
+}
+
+/** Status endpoints: explicit list, otherwise the submit endpoint alone. */
+export function chainStatusUrls(
+  submitUrl: string,
+  raw = process.env.BIGT_AI_L1_STATUS_URLS,
+): string[] {
+  const configured = (raw ?? '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean);
+  return [...new Set((configured.length > 0 ? configured : [submitUrl]).map(normalizeUrl))];
+}
+
+function normalizeUrl(url: string): string {
+  return url.endsWith('/') ? url : `${url}/`;
+}
+
 /** Transient: every funded UTXO is spent and change is not confirmed yet. */
 export class ChainFundingError extends Error {
   constructor() {
@@ -77,6 +109,7 @@ export class ChainRelay implements ChainSubmitter {
   private readonly params: NetworkParameters;
   private readonly wallet: any;
   private readonly url: string;
+  private readonly statusUrls: string[];
   /** Serialize submissions: two concurrent txs must not select one UTXO. */
   private tail: Promise<unknown> = Promise.resolve();
 
@@ -89,7 +122,8 @@ export class ChainRelay implements ChainSubmitter {
             options.privHex.trim(),
           )
         : PQKey.fromPrivateKey(Utils.HEX.decode(options.privHex.trim()));
-    this.url = options.url.endsWith('/') ? options.url : `${options.url}/`;
+    this.url = normalizeUrl(options.url);
+    this.statusUrls = chainStatusUrls(this.url);
     this.wallet = Wallet.fromKeysURL(this.params, [key], this.url);
   }
 
@@ -103,26 +137,35 @@ export class ChainRelay implements ChainSubmitter {
   }
 
   async status(txid: string): Promise<ChainTxStatus> {
-    const res = await fetch(`${this.url}getTransactionStatus`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ txHash: txid }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (!res.ok) return 'unknown';
-    const raw = (await res.json()) as { text?: string; status?: string };
-    let body: { status?: string } = raw;
-    if (typeof raw.text === 'string') {
-      try {
-        body = JSON.parse(raw.text) as { status?: string };
-      } catch {
-        return 'unknown';
-      }
-    }
-    const status = String(body.status ?? '').toUpperCase();
-    if (status === 'CONFIRMED') return 'confirmed';
-    if (status === 'UNKNOWN' || !status) return 'unknown';
-    return 'pending';
+    const statuses = await Promise.all(
+      this.statusUrls.map(async (url) => {
+        try {
+          const res = await fetch(`${url}getTransactionStatus`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ txHash: txid }),
+            signal: AbortSignal.timeout(10_000),
+          });
+          if (!res.ok) return 'unknown' as const;
+          const raw = (await res.json()) as { text?: string; status?: string };
+          let body: { status?: string } = raw;
+          if (typeof raw.text === 'string') {
+            try {
+              body = JSON.parse(raw.text) as { status?: string };
+            } catch {
+              return 'unknown' as const;
+            }
+          }
+          const status = String(body.status ?? '').toUpperCase();
+          if (status === 'CONFIRMED') return 'confirmed' as const;
+          if (status === 'UNKNOWN' || !status) return 'unknown' as const;
+          return 'pending' as const;
+        } catch {
+          return 'unknown' as const;
+        }
+      }),
+    );
+    return mergeChainStatuses(statuses);
   }
 
   private async submitNow(record: SocialRecord): Promise<string> {

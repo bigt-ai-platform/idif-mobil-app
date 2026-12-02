@@ -41,6 +41,7 @@ Environment:
 | `BILLING_DEV_VERIFY` | unset (plan payments require a real verifier) |
 | `IDIF_CHAIN_ANCHOR` | unset (set `1` to submit records to L1-SOCIAL) |
 | `BIGT_AI_L1_URL` | `http://localhost:10091` |
+| `BIGT_AI_L1_STATUS_URLS` | unset (comma-separated; defaults to `BIGT_AI_L1_URL`; confirms if any node reports `CONFIRMED`) |
 | `IDIF_CHAIN_PARAMS` | `test` (set `main` for the Mainnet SOCIAL deploy) |
 | `IDIF_ANCHOR_KEY_HEX` | unset (funded PQ key that pays chain fees) |
 | `IDIF_EQUITY_MINTING` | unset (`1` enables equity token issuance on L1 order) |
