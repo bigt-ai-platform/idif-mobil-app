@@ -4,10 +4,18 @@
  * Run with the production environment: `npm --prefix idif-backend run check:prod`.
  * Dev flags are intentionally rejected; a real relay, payment verifier and KYC
  * provider must be configured before this passes.
+ *
+ * Two features can be switched off explicitly:
+ * - `IDIF_SETTLEMENT_DISABLED=1` — no automatic pledge/payout settlement; the
+ *   trusted operator endpoints remain the only settlement path.
+ * - `IDIF_KYC_DISABLED=1` — identity verification is served as unavailable.
+ * A missing value still fails: opting out must be deliberate.
  */
 const problems: string[] = [];
 const placeholderUrl = (value: string | undefined): boolean =>
   !value || /example\.(com|net|org)|localhost|127\.0\.0\.1/i.test(value);
+const settlementDisabled = process.env.IDIF_SETTLEMENT_DISABLED === '1';
+const kycDisabled = process.env.IDIF_KYC_DISABLED === '1';
 
 if (process.env.IDIF_AUTO_CONFIRM === '1') problems.push('IDIF_AUTO_CONFIRM must be unset');
 if (process.env.KYC_DEV_COMPLETE === '1') problems.push('KYC_DEV_COMPLETE must be unset');
@@ -24,8 +32,10 @@ if (process.env.IDIF_CONFIRM_SERVICE !== '1') {
 if (process.env.IDIF_CONFIRM_REQUIRE_CHAIN !== '1') {
   problems.push('IDIF_CONFIRM_REQUIRE_CHAIN=1 is required (visibility must wait for L1 finality)');
 }
-if (placeholderUrl(process.env.IDIF_PAYMENT_VERIFIER_URL)) {
-  problems.push('IDIF_PAYMENT_VERIFIER_URL must point at the trusted payment verifier');
+if (!settlementDisabled && placeholderUrl(process.env.IDIF_PAYMENT_VERIFIER_URL)) {
+  problems.push(
+    'IDIF_PAYMENT_VERIFIER_URL must point at the trusted payment verifier (or set IDIF_SETTLEMENT_DISABLED=1)',
+  );
 }
 if (process.env.IDIF_CHAIN_ANCHOR !== '1') problems.push('IDIF_CHAIN_ANCHOR=1 is required');
 if (!process.env.BIGT_AI_L1_URL) problems.push('BIGT_AI_L1_URL must point at L1-SOCIAL');
@@ -47,11 +57,13 @@ if (process.env.IDIF_EQUITY_MINTING === '1') {
     problems.push('IDIF_ORDER_APPROVAL_TOKEN must be a production secret');
   }
 }
-if (placeholderUrl(process.env.KYC_PROVIDER_URL)) problems.push('KYC_PROVIDER_URL must point at the provider');
+if (!kycDisabled && placeholderUrl(process.env.KYC_PROVIDER_URL)) {
+  problems.push('KYC_PROVIDER_URL must point at the provider (or set IDIF_KYC_DISABLED=1)');
+}
 if (!process.env.PUBLIC_BASE_URL && !process.env.KYC_CALLBACK_URL) {
   problems.push('PUBLIC_BASE_URL (or KYC_CALLBACK_URL) must expose /kyc/callback');
 }
-if (!process.env.KYC_ISSUER) problems.push('KYC_ISSUER must be configured');
+if (!kycDisabled && !process.env.KYC_ISSUER) problems.push('KYC_ISSUER must be configured');
 
 if (problems.length) {
   console.error('idif-backend production check failed:');

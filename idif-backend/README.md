@@ -30,11 +30,13 @@ Environment:
 | `KYC_PROVIDER_API_KEY` | unset (sent as `Authorization: Bearer …`) |
 | `KYC_CALLBACK_URL` / `PUBLIC_BASE_URL` | callback for provider sessions |
 | `KYC_DEV_COMPLETE` | unset (the `/kyc/complete` stub is disabled) |
+| `IDIF_KYC_DISABLED` | unset (set `1` to ship with identity verification unavailable) |
 | `IDIF_AUTO_CONFIRM` | unset (dev-only shortcut; production refuses it) |
 | `IDIF_CONFIRM_SERVICE` | `1` in production (re-validates and projects accepted records) |
 | `IDIF_CONFIRM_REQUIRE_CHAIN` | unset (production must set `1`: wait for L1 finality) |
-| `IDIF_PAYMENT_VERIFIER_URL` | unset (trusted pledge/payout transfer verifier; required by `check:prod`) |
+| `IDIF_PAYMENT_VERIFIER_URL` | unset (trusted pledge/payout transfer verifier; required by `check:prod` unless `IDIF_SETTLEMENT_DISABLED=1`) |
 | `IDIF_PAYMENT_VERIFIER_TOKEN` | unset (sent as `Authorization: Bearer …`) |
+| `IDIF_SETTLEMENT_DISABLED` | unset (set `1` to ship without automatic settlement; operator endpoints only) |
 | `IDIF_CONFIRM_TOKEN` | unset (trusted confirmation endpoint disabled) |
 | `BILLING_DEV_VERIFY` | unset (plan payments require a real verifier) |
 | `IDIF_CHAIN_ANCHOR` | unset (set `1` to submit records to L1-SOCIAL) |
@@ -160,7 +162,8 @@ The E2E runner (`../e2e/infra.sh up`) starts it automatically.
   requires an explicit `decision: active|rejected` and, for active, a future
   `expiresAt`. Missing/unknown decisions are rejected.
 - With `KYC_DEV_COMPLETE` unset and no `KYC_PROVIDER_URL`, session creation
-  returns 503. With a provider URL, `/kyc/session` calls
+  returns 503. `IDIF_KYC_DISABLED=1` is the explicit production opt-out that
+  lets `check:prod` pass while KYC stays unavailable. With a provider URL, `/kyc/session` calls
   `POST {KYC_PROVIDER_URL}{KYC_PROVIDER_SESSION_PATH}` with
   `{did, tier, callbackUrl}` and expects `{reference|id, url}` in return.
 - `POST /push/register` — signed device push token registration
