@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useRef } from "react";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { View, Text, Pressable, ScrollView, StatusBar } from "react-native";
@@ -123,7 +124,7 @@ export default function ProfileScreen() {
             <ShieldCheck size={20} color="#E0A01B" />
           </View>
           <View>
-            <Text className="text-sm font-semibold text-text">IDIF</Text>
+            <Text className="text-sm font-semibold text-text"><T k="auto.d6d74f05d9">{"IDIF"}</T></Text>
             <Text className="text-[10px] text-muted uppercase tracking-wider font-semibold">
               {t("profile.title", "Profile")}
             </Text>

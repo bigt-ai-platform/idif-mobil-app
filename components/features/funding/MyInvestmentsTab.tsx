@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, FlatList, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
@@ -35,25 +36,23 @@ export function MyInvestmentsTab({
     <View className="flex-1 bg-stone-950">
       {/* Banner Stats */}
       <View className="m-4 p-4 rounded-2xl bg-stone-900 border border-stone-800">
-        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
-          Portfolio Overview
-        </Text>
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2"><T k="auto.acf8a9bed3">{"Portfolio Overview"}</T></Text>
         <View className="flex-row justify-between">
           <View>
-            <Text className="text-xs text-stone-400">Total Contributed</Text>
+            <Text className="text-xs text-stone-400"><T k="auto.7307fc1335">{"Total Contributed"}</T></Text>
             <Text className="text-xl font-bold text-primary/85">
               ${totalContributed.toLocaleString()}
             </Text>
           </View>
           <View className="items-center">
-            <Text className="text-xs text-stone-400">Campaigns Backed</Text>
+            <Text className="text-xs text-stone-400"><T k="auto.54ccc238b7">{"Campaigns Backed"}</T></Text>
             <Text className="text-xl font-bold text-white">
               {activeBackedCount}
             </Text>
           </View>
           <View className="items-end">
-            <Text className="text-xs text-stone-400">Tokens / Equity</Text>
-            <Text className="text-xl font-bold text-emerald-400">Active</Text>
+            <Text className="text-xs text-stone-400"><T k="auto.a43d034972">{"Tokens / Equity"}</T></Text>
+            <Text className="text-xl font-bold text-emerald-400"><T k="collaboration.active">{"Active"}</T></Text>
           </View>
         </View>
       </View>
@@ -111,7 +110,7 @@ export function MyInvestmentsTab({
               </View>
 
               <View className="flex-row justify-between items-center pt-2 border-t border-stone-800/60">
-                <Text className="text-xs text-stone-400">Amount Pledged</Text>
+                <Text className="text-xs text-stone-400"><T k="auto.51e8da643a">{"Amount Pledged"}</T></Text>
                 <Text className="text-sm font-bold text-primary/85">
                   {item.payload.amount.toLocaleString()} {item.payload.currency}
                 </Text>

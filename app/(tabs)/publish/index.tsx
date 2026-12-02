@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -60,9 +61,7 @@ export default function PublishUploadScreen() {
                 fontSize: 22,
                 lineHeight: 28,
               }}
-            >
-              Upload Proof &amp; Assets
-            </Text>
+            ><T k="auto.4335bbea9c">{"Upload Proof & Assets"}</T></Text>
             <Text
               style={{
                 color: "#D5C4AE",
@@ -70,10 +69,7 @@ export default function PublishUploadScreen() {
                 fontSize: 13,
                 lineHeight: 19,
               }}
-            >
-              Add your project documents, code, designs, or recordings to be
-              cryptographically timestamped and sealed on-chain.
-            </Text>
+            ><T k="auto.3420c4de7a">{"Add your project documents, code, designs, or recordings to be cryptographically timestamped and sealed on-chain."}</T></Text>
           </View>
 
           <FilePickerArea
@@ -100,9 +96,7 @@ export default function PublishUploadScreen() {
                     fontFamily: "PlusJakartaSans_600SemiBold",
                     fontSize: 15,
                   }}
-                >
-                  Uploaded Files
-                </Text>
+                ><T k="auto.5f49675254">{"Uploaded Files"}</T></Text>
                 <View
                   style={{
                     paddingHorizontal: 8,
@@ -139,9 +133,7 @@ export default function PublishUploadScreen() {
                     fontFamily: "Inter_600SemiBold",
                     fontSize: 9,
                   }}
-                >
-                  Local Hashing
-                </Text>
+                ><T k="auto.5021d36bc2">{"Local Hashing"}</T></Text>
               </View>
             </View>
             {draft.files.length ? (
@@ -158,9 +150,7 @@ export default function PublishUploadScreen() {
                   fontSize: 12,
                   paddingVertical: 8,
                 }}
-              >
-                Select files above to begin your attestation.
-              </Text>
+              ><T k="auto.cde7309c0c">{"Select files above to begin your attestation."}</T></Text>
             )}
           </View>
 
@@ -201,9 +191,7 @@ export default function PublishUploadScreen() {
                   fontFamily: "Inter_400Regular",
                   fontSize: 10,
                 }}
-              >
-                SHA-256 fingerprint will be calculated locally.
-              </Text>
+              ><T k="auto.3b40abd410">{"SHA-256 fingerprint will be calculated locally."}</T></Text>
             </View>
           </View>
         </ScrollView>

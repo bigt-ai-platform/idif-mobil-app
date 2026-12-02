@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
@@ -32,9 +33,7 @@ export function OwnershipSection({
 
   return (
     <View className="mt-6 mb-8">
-      <Text className="text-[13px] text-muted font-medium mb-2 uppercase tracking-wider">
-        Ownership
-      </Text>
+      <Text className="text-[13px] text-muted font-medium mb-2 uppercase tracking-wider"><T k="auto.3e90e4cbf4">{"Ownership"}</T></Text>
 
       <View className="bg-surface/80 border border-border/60 rounded-2xl p-4 gap-y-3">
         <View className="flex-row items-center justify-between">
@@ -69,12 +68,8 @@ export function OwnershipSection({
             className="pt-3 border-t border-border/40 flex-row items-center justify-between active:bg-surface/40"
           >
             <View className="flex-1 mr-2">
-              <Text className="text-sm font-semibold text-primary">
-                Transfer rights
-              </Text>
-              <Text className="text-xs text-muted mt-0.5">
-                Moves ownership to someone else. Can&apos;t be undone.
-              </Text>
+              <Text className="text-sm font-semibold text-primary"><T k="licensing.transferRights">{"Transfer rights"}</T></Text>
+              <Text className="text-xs text-muted mt-0.5"><T k="auto.dba617e44a">{"Moves ownership to someone else. Can't be undone."}</T></Text>
             </View>
             <ArrowRight size={16} color="#E0A01B" />
           </Pressable>

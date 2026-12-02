@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text } from 'react-native';
 import Svg, { Circle, Ellipse, Line, Path, Defs, LinearGradient, Stop } from 'react-native-svg';
@@ -118,8 +119,8 @@ function CollaborateIllustration(): React.JSX.Element {
       {/* Funding bar */}
       <View className="w-full bg-border rounded-lg p-3 gap-y-2">
         <View className="flex-row justify-between">
-          <Text className="text-caption text-text font-semibold">Project funding</Text>
-          <Text className="text-caption text-primary font-semibold">In progress</Text>
+          <Text className="text-caption text-text font-semibold"><T k="auto.d88626b626">{"Project funding"}</T></Text>
+          <Text className="text-caption text-primary font-semibold"><T k="auth.stepActive">{"In progress"}</T></Text>
         </View>
         <View className="w-full h-2 rounded-badge overflow-hidden bg-background">
           <View
@@ -128,8 +129,8 @@ function CollaborateIllustration(): React.JSX.Element {
           />
         </View>
         <View className="flex-row justify-between">
-          <Text className="text-caption text-muted">Milestones</Text>
-          <Text className="text-caption text-muted">In progress</Text>
+          <Text className="text-caption text-muted"><T k="auto.e7bdefe8f8">{"Milestones"}</T></Text>
+          <Text className="text-caption text-muted"><T k="auth.stepActive">{"In progress"}</T></Text>
         </View>
       </View>
     </View>
@@ -175,12 +176,8 @@ export function OnboardingSlide({
 
         {/* Hash strip */}
         <View className="w-full flex-row items-center justify-between rounded-lg px-2.5 py-2 mt-2" style={{ backgroundColor: '#1e1b16' }}>
-          <Text className="text-caption text-muted font-semibold" style={{ fontSize: 9, fontFamily: 'monospace' }}>
-            SIGNED RECORD
-          </Text>
-          <Text className="text-caption text-success font-semibold" style={{ fontSize: 9 }}>
-            Signed ✓
-          </Text>
+          <Text className="text-caption text-muted font-semibold" style={{ fontSize: 9, fontFamily: 'monospace' }}><T k="auto.4dce1fa13c">{"SIGNED RECORD"}</T></Text>
+          <Text className="text-caption text-success font-semibold" style={{ fontSize: 9 }}><T k="auto.bb86a4006b">{"Signed ✓"}</T></Text>
         </View>
       </View>
 

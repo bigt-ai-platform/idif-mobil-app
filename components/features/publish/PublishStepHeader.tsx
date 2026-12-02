@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { ArrowLeft, X, CheckCircle2, Lock, Circle } from "lucide-react-native";
@@ -129,9 +130,7 @@ export function PublishStepHeader({
                 fontFamily: "Inter_600SemiBold",
                 fontSize: 10,
               }}
-            >
-              Vault Protocol
-            </Text>
+            ><T k="auto.4e004ba43f">{"Vault Protocol"}</T></Text>
           </View>
         </View>
 

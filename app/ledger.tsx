@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useMemo, useState } from "react";
 import {
   ActivityIndicator,
@@ -70,9 +71,7 @@ function LedgerAppBar({ onBack }: { onBack: () => void }) {
               lineHeight: 18,
               letterSpacing: 0.4,
             }}
-          >
-            IDIF
-          </Text>
+          ><T k="auto.d6d74f05d9">{"IDIF"}</T></Text>
           <Text
             style={{
               color: colors.outline,
@@ -82,9 +81,7 @@ function LedgerAppBar({ onBack }: { onBack: () => void }) {
               letterSpacing: 1,
               textTransform: "uppercase",
             }}
-          >
-            Ledger
-          </Text>
+          ><T k="auto.1aa2f31ee7">{"Ledger"}</T></Text>
         </View>
       </View>
     </View>
@@ -162,13 +159,8 @@ function LedgerDebugScreenContent() {
       >
         {/* Intro */}
         <View style={{ marginBottom: 24 }}>
-          <Text className="font-display text-3xl font-semibold text-text">
-            Record ledger
-          </Text>
-          <Text className="mt-1.5 text-sm leading-5 text-muted">
-            Append-only signed records. Rejected entries stay visible for
-            debugging but never affect projected state.
-          </Text>
+          <Text className="font-display text-3xl font-semibold text-text"><T k="ledger.title">{"Record ledger"}</T></Text>
+          <Text className="mt-1.5 text-sm leading-5 text-muted"><T k="auto.e3f6cf0ead">{"Append-only signed records. Rejected entries stay visible for debugging but never affect projected state."}</T></Text>
         </View>
 
         {/* Rebuild action */}
@@ -178,10 +170,8 @@ function LedgerDebugScreenContent() {
         >
           <View className="flex-row items-center justify-between">
             <View style={{ flex: 1, paddingRight: 12 }}>
-              <Text className="text-base text-text">Rebuild from ledger</Text>
-              <Text className="mt-0.5 text-xs text-muted">
-                Replay every record and compare the projected state.
-              </Text>
+              <Text className="text-base text-text"><T k="ledger.rebuild">{"Rebuild from ledger"}</T></Text>
+              <Text className="mt-0.5 text-xs text-muted"><T k="auto.d549b3b70c">{"Replay every record and compare the projected state."}</T></Text>
             </View>
             {rebuilding ? <ActivityIndicator color={colors.primary} /> : null}
           </View>
@@ -198,9 +188,7 @@ function LedgerDebugScreenContent() {
 
         {/* Records */}
         <View className="mb-2 flex-row items-baseline justify-between">
-          <Text className="ml-1 text-xs font-medium uppercase tracking-wider text-muted">
-            Records
-          </Text>
+          <Text className="ml-1 text-xs font-medium uppercase tracking-wider text-muted"><T k="auto.e51c55255b">{"Records"}</T></Text>
           <Text className="text-xs text-muted">
             {records.length} {records.length === 1 ? "entry" : "entries"}
           </Text>
@@ -214,9 +202,7 @@ function LedgerDebugScreenContent() {
             <Text
               className="text-sm text-muted"
               style={{ textAlign: "center" }}
-            >
-              No records yet. Signed entries will appear here as they arrive.
-            </Text>
+            ><T k="auto.085b3e1de6">{"No records yet. Signed entries will appear here as they arrive."}</T></Text>
           </View>
         ) : (
           <View style={{ gap: 12 }}>
@@ -274,9 +260,7 @@ function LedgerDebugScreenContent() {
         <Text
           className="mt-6 text-center text-xs text-muted"
           style={{ letterSpacing: 0.3 }}
-        >
-          Signed locally · verified against the chain on rebuild
-        </Text>
+        ><T k="auto.83dca89e36">{"Signed locally · verified against the chain on rebuild"}</T></Text>
       </ScrollView>
     </Screen>
   );

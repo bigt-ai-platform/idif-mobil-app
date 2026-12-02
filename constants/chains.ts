@@ -17,6 +17,9 @@ const PRIVATE_API_BASE = 'https://92.5.34.128';
 
 /** L0 main chain (BIG settlement, 0.001 BIG fee per spend). */
 export const L0_MAINNET_URL = `${PRIVATE_API_BASE}/l0/`;
+/** Public L0 node used only for read-only balance checks. */
+export const L0_PUBLIC_MAINNET_URL = 'https://eu1.bigtangle.org';
+export const L0_TESTNET_URL = 'https://testm.bigt-ai.org';
 /** L1 order-match chain, native mainnet (private relay, same as the wallet). */
 export const L1_ORDER_MAINNET_URL = `${PRIVATE_API_BASE}/l1/`;
 /** L1 order-match chain, testnet (no web proxy — testnet is dev-only). */
@@ -58,6 +61,19 @@ export function resolveL1OrderUrl({ override, testnet, production }: L1OrderUrlO
     );
   }
   return L1_ORDER_MAINNET_URL;
+}
+
+/**
+ * L0 base URL for read-only balance checks.
+ *
+ * Writes stay on the private relay used by the companion wallet; reads can use
+ * the public mainnet node, which avoids the relay's self-signed certificate on
+ * Android. `EXPO_PUBLIC_L0_URL` overrides it.
+ */
+export function defaultL0Url(): string {
+  const configured = (process.env.EXPO_PUBLIC_L0_URL ?? '').trim();
+  if (configured) return configured.replace(/\/+$/, '');
+  return (isTestnetWallet() ? L0_TESTNET_URL : L0_PUBLIC_MAINNET_URL).replace(/\/+$/, '');
 }
 
 /** L1 order-match base URL for the build's network. */

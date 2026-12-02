@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { UseFormReturn, Controller } from 'react-hook-form';
@@ -96,9 +97,7 @@ export function RegisterStepIdentity({
               autoCorrect={false}
               returnKeyType="done"
             />
-            <Text className="text-[11px] leading-4 text-muted">
-              Public handle shown on your records and shared projects. Your wallet key stays private.
-            </Text>
+            <Text className="text-[11px] leading-4 text-muted"><T k="auto.675b70ccb2">{"Public handle shown on your records and shared projects. Your wallet key stays private."}</T></Text>
           </View>
         )}
       />

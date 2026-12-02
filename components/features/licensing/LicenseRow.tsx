@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import type { ProjectedLicense } from "@/domain/projectors";
@@ -67,7 +68,7 @@ export function LicenseRow({
             }}
             hitSlop={6}
           >
-            <Text className="text-xs text-red-400 font-medium">Revoke</Text>
+            <Text className="text-xs text-red-400 font-medium"><T k="licensing.revoke">{"Revoke"}</T></Text>
           </Pressable>
         )}
       </View>

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useMemo, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { useRouter } from "expo-router";
@@ -117,9 +118,7 @@ function AppBar({ onBack }: { onBack: () => void }) {
               lineHeight: 18,
               letterSpacing: 0.4,
             }}
-          >
-            IDIF
-          </Text>
+          ><T k="auto.d6d74f05d9">{"IDIF"}</T></Text>
           <Text
             style={{
               color: colors.outline,
@@ -129,9 +128,7 @@ function AppBar({ onBack }: { onBack: () => void }) {
               letterSpacing: 1,
               textTransform: "uppercase",
             }}
-          >
-            Plans
-          </Text>
+          ><T k="billing.plansTab">{"Plans"}</T></Text>
         </View>
       </View>
     </View>
@@ -231,13 +228,8 @@ export function PlanScreenBlock() {
       >
         {/* Intro */}
         <View style={{ marginBottom: 20 }}>
-          <Text className="font-display text-3xl font-semibold text-text">
-            Plans and billing
-          </Text>
-          <Text className="mt-1.5 text-sm leading-5 text-muted">
-            Pick the workspace that matches your work. Switch or cancel any
-            time.
-          </Text>
+          <Text className="font-display text-3xl font-semibold text-text"><T k="profile.plansAndBilling">{"Plans and billing"}</T></Text>
+          <Text className="mt-1.5 text-sm leading-5 text-muted"><T k="auto.4782efb4c0">{"Pick the workspace that matches your work. Switch or cancel any time."}</T></Text>
         </View>
 
         {/* Period toggle */}
@@ -284,9 +276,7 @@ export function PlanScreenBlock() {
                                 fontFamily: "Inter_600SemiBold",
                                 letterSpacing: 0.5,
                               }}
-                            >
-                              POPULAR
-                            </Text>
+                            ><T k="auto.18b9eed74b">{"POPULAR"}</T></Text>
                           </View>
                         ) : null}
                       </View>
@@ -357,9 +347,7 @@ export function PlanScreenBlock() {
         <Text
           className="mt-6 text-center text-xs text-muted"
           style={{ letterSpacing: 0.3 }}
-        >
-          Prices exclude VAT. Cancel anytime from Profile → Plans.
-        </Text>
+        ><T k="auto.dd48071c8d">{"Prices exclude VAT. Cancel anytime from Profile → Plans."}</T></Text>
       </ScrollView>
     </Screen>
   );

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { forwardRef, useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import BottomSheet, {
@@ -65,9 +66,7 @@ export const ConfirmSheet = forwardRef<BottomSheetModal, ConfirmSheetProps>(
 
           {/* Plain-language summary box */}
           <View className="bg-background rounded-btn border border-border p-4 mb-6">
-            <Text className="text-caption text-muted uppercase font-semibold mb-1">
-              What will happen
-            </Text>
+            <Text className="text-caption text-muted uppercase font-semibold mb-1"><T k="auto.0361b4b1fc">{"What will happen"}</T></Text>
             <Text className="text-label text-text">{summary}</Text>
           </View>
 

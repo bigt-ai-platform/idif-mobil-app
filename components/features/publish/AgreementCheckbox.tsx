@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
@@ -39,7 +40,7 @@ export function AgreementCheckbox({ checked, onToggle, error }: AgreementCheckbo
           </View>
         </View>
         <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_400Regular', fontSize: 14, lineHeight: 20, flex: 1 }}>
-          I confirm that I am the sole inventor / authorized owner of this intellectual property, and understand that once written to the immutable ledger, this cryptographic timestamp <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold' }}>cannot be altered or deleted</Text>.
+          I confirm that I am the sole inventor / authorized owner of this intellectual property, and understand that once written to the immutable ledger, this cryptographic timestamp <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold' }}><T k="auto.b831da3925">{"cannot be altered or deleted"}</T></Text>.
         </Text>
       </Pressable>
       {error ? <Text style={{ color: '#FFB4AB', fontFamily: 'Inter_400Regular', fontSize: 12, paddingLeft: 32 }}>{error}</Text> : null}

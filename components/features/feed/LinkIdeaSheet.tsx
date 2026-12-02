@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable, ScrollView, Modal } from "react-native";
 import { useIdifState } from "@/hooks/useIdifState";
@@ -37,9 +38,7 @@ export function LinkIdeaSheet({
       <View className="flex-1 justify-end bg-black/60">
         <View className="bg-surface rounded-t-3xl border-t border-border p-5 max-h-[70%]">
           <View className="flex-row items-center justify-between pb-4 border-b border-border/40">
-            <Text className="text-lg font-semibold text-text">
-              Link a protected idea
-            </Text>
+            <Text className="text-lg font-semibold text-text"><T k="feed.linkIdea">{"Link a protected idea"}</T></Text>
             <Pressable onPress={onClose} hitSlop={8}>
               <X size={20} color="#A39B8F" />
             </Pressable>
@@ -54,15 +53,13 @@ export function LinkIdeaSheet({
                 }}
                 className="py-3 border-b border-border/30 flex-row items-center justify-between"
               >
-                <Text className="text-sm text-primary">Remove linked idea</Text>
+                <Text className="text-sm text-primary"><T k="auto.d4ebde016b">{"Remove linked idea"}</T></Text>
               </Pressable>
             )}
 
             {myIdeas.length === 0 ? (
               <View className="py-8 items-center">
-                <Text className="text-muted text-sm">
-                  No protected ideas registered yet.
-                </Text>
+                <Text className="text-muted text-sm"><T k="auto.1f9620ebd3">{"No protected ideas registered yet."}</T></Text>
               </View>
             ) : (
               myIdeas.map((idea) => {

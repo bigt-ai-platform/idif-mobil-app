@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import { useState, useEffect, useMemo, useCallback } from "react";
 import {
   View,
@@ -329,9 +330,7 @@ export default function FilesScreen() {
               color: "#690005",
               textAlign: "center",
             }}
-          >
-            Retry
-          </Text>
+          ><T k="common.retry">{"Retry"}</T></Text>
         </Pressable>
       </Screen>
     );
@@ -379,9 +378,7 @@ export default function FilesScreen() {
                   fontSize: 22,
                   color: "#E9E1D8",
                 }}
-              >
-                IDIF Vault
-              </Text>
+              ><T k="auto.d415029f3c">{"IDIF Vault"}</T></Text>
               <View
                 style={{
                   backgroundColor: "rgba(97,222,151,0.15)",
@@ -396,9 +393,7 @@ export default function FilesScreen() {
                     fontSize: 10,
                     color: "#61DE97",
                   }}
-                >
-                  Decentralized
-                </Text>
+                ><T k="auto.12055f24c1">{"Decentralized"}</T></Text>
               </View>
             </View>
             <Text
@@ -407,9 +402,7 @@ export default function FilesScreen() {
                 fontSize: 12,
                 color: "#9D8F7A",
               }}
-            >
-              Encrypted Storage & Proof Ledger
-            </Text>
+            ><T k="auto.705cf45bea">{"Encrypted Storage & Proof Ledger"}</T></Text>
           </View>
         </View>
 
@@ -434,9 +427,7 @@ export default function FilesScreen() {
               fontSize: 13,
               color: "#16130E",
             }}
-          >
-            Upload
-          </Text>
+          ><T k="auto.8bdf057f91">{"Upload"}</T></Text>
         </TouchableOpacity>
       </View>
 
@@ -645,9 +636,7 @@ export default function FilesScreen() {
                     textTransform: "uppercase",
                     letterSpacing: 1.2,
                   }}
-                >
-                  Project Directories
-                </Text>
+                ><T k="auto.bedb71cf7f">{"Project Directories"}</T></Text>
                 <View
                   style={{
                     backgroundColor: "#28231C",
@@ -675,9 +664,7 @@ export default function FilesScreen() {
                       fontSize: 12,
                       color: "#FFBB39",
                     }}
-                  >
-                    Show All
-                  </Text>
+                  ><T k="auto.b3f8542087">{"Show All"}</T></Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -828,9 +815,7 @@ export default function FilesScreen() {
                     textTransform: "uppercase",
                     letterSpacing: 1.2,
                   }}
-                >
-                  Ledger IP Records
-                </Text>
+                ><T k="auto.af4886d90c">{"Ledger IP Records"}</T></Text>
                 <View
                   style={{
                     backgroundColor: "#28231C",
@@ -860,9 +845,7 @@ export default function FilesScreen() {
                     fontSize: 11,
                     color: "#61DE97",
                   }}
-                >
-                  Cryptographically Anchored
-                </Text>
+                ><T k="auto.ae53994d35">{"Cryptographically Anchored"}</T></Text>
               </View>
             </View>
 
@@ -1039,9 +1022,7 @@ export default function FilesScreen() {
                               fontSize: 11,
                               fontFamily: "Inter_600SemiBold",
                             }}
-                          >
-                            Copy ID
-                          </Text>
+                          ><T k="auto.c44623f31d">{"Copy ID"}</T></Text>
                         </Pressable>
                       </View>
                     </View>
@@ -1149,9 +1130,7 @@ export default function FilesScreen() {
                             fontSize: 12,
                             color: "#16130E",
                           }}
-                        >
-                          Save
-                        </Text>
+                        ><T k="common.save">{"Save"}</T></Text>
                       </TouchableOpacity>
                     </View>
                   ) : (
@@ -1232,9 +1211,7 @@ export default function FilesScreen() {
                       fontSize: 13,
                       color: "#9D8F7A",
                     }}
-                  >
-                    Security Status
-                  </Text>
+                  ><T k="auto.e91f76fdf2">{"Security Status"}</T></Text>
                   <View
                     style={{
                       backgroundColor: "rgba(97,222,151,0.12)",
@@ -1275,9 +1252,7 @@ export default function FilesScreen() {
                       fontSize: 13,
                       color: "#9D8F7A",
                     }}
-                  >
-                    Uploaded At
-                  </Text>
+                  ><T k="auto.df29257cdb">{"Uploaded At"}</T></Text>
                   <Text
                     style={{
                       fontFamily: "Inter_600SemiBold",
@@ -1304,9 +1279,7 @@ export default function FilesScreen() {
                       fontSize: 13,
                       color: "#9D8F7A",
                     }}
-                  >
-                    File Size
-                  </Text>
+                  ><T k="auto.0fce4167b5">{"File Size"}</T></Text>
                   <Text
                     style={{
                       fontFamily: "Inter_600SemiBold",
@@ -1334,9 +1307,7 @@ export default function FilesScreen() {
                       fontSize: 13,
                       color: "#9D8F7A",
                     }}
-                  >
-                    Directory
-                  </Text>
+                  ><T k="profile.directory">{"Directory"}</T></Text>
                   <Text
                     style={{
                       fontFamily: "Inter_600SemiBold",
@@ -1379,9 +1350,7 @@ export default function FilesScreen() {
                     fontSize: 14,
                     color: "#E9E1D8",
                   }}
-                >
-                  Copy Cryptographic File ID
-                </Text>
+                ><T k="auto.b6e27d0932">{"Copy Cryptographic File ID"}</T></Text>
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1408,9 +1377,7 @@ export default function FilesScreen() {
                     fontSize: 14,
                     color: "#61DE97",
                   }}
-                >
-                  Download / Decrypt File
-                </Text>
+                ><T k="auto.20c8562382">{"Download / Decrypt File"}</T></Text>
               </TouchableOpacity>
 
               {detailFile && (
@@ -1435,9 +1402,7 @@ export default function FilesScreen() {
                       fontSize: 14,
                       color: "#EF4444",
                     }}
-                  >
-                    Delete File from Vault
-                  </Text>
+                  ><T k="auto.49166b9cc2">{"Delete File from Vault"}</T></Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -1485,18 +1450,14 @@ export default function FilesScreen() {
                     fontSize: 18,
                     color: "#E9E1D8",
                   }}
-                >
-                  Upload to Vault
-                </Text>
+                ><T k="auto.40050f367b">{"Upload to Vault"}</T></Text>
                 <Text
                   style={{
                     fontFamily: "Inter_400Regular",
                     fontSize: 12,
                     color: "#9D8F7A",
                   }}
-                >
-                  Encrypted & anchored to IDIF Ledger
-                </Text>
+                ><T k="auto.b90b626dd9">{"Encrypted & anchored to IDIF Ledger"}</T></Text>
               </View>
               <TouchableOpacity
                 onPress={() => setShowUploadModal(false)}
@@ -1521,9 +1482,7 @@ export default function FilesScreen() {
                   fontSize: 13,
                   color: "#D5C4AE",
                 }}
-              >
-                Select Destination Folder:
-              </Text>
+              ><T k="auto.41d0179ace">{"Select Destination Folder:"}</T></Text>
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -1566,9 +1525,7 @@ export default function FilesScreen() {
                   fontSize: 13,
                   color: "#D5C4AE",
                 }}
-              >
-                Fast Template Uploads:
-              </Text>
+              ><T k="auto.6699f4a6a8">{"Fast Template Uploads:"}</T></Text>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
                 {[
                   {
@@ -1633,9 +1590,7 @@ export default function FilesScreen() {
                   fontSize: 13,
                   color: "#D5C4AE",
                 }}
-              >
-                Or Custom File Name:
-              </Text>
+              ><T k="auto.6bd4594de8">{"Or Custom File Name:"}</T></Text>
               <TextInput
                 value={uploadFileName}
                 onChangeText={setUploadFileName}
@@ -1698,9 +1653,7 @@ export default function FilesScreen() {
                     fontSize: 14,
                     color: "#D5C4AE",
                   }}
-                >
-                  Browse Device Storage
-                </Text>
+                ><T k="auto.8eac2e56e6">{"Browse Device Storage"}</T></Text>
               </TouchableOpacity>
             </View>
           </View>

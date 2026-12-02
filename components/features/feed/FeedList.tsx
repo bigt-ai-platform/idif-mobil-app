@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import type { ProjectedPost } from '@/domain/projectors';
@@ -37,7 +38,7 @@ export function FeedList({ posts, tab }: FeedListProps) {
             onPress={() => setDisplayCount((prev) => prev + PAGE_SIZE)}
             className="px-5 py-2 rounded-xl bg-surface border border-border/80 active:bg-surface/60"
           >
-            <Text className="text-xs font-semibold text-text">Load more</Text>
+            <Text className="text-xs font-semibold text-text"><T k="auto.dfe60ca92e">{"Load more"}</T></Text>
           </Pressable>
         </View>
       )}

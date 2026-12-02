@@ -3,11 +3,11 @@
  *
  * A wallet file may hold more than one key:
  *  - **bigtangle** (PQ preferred; a legacy EC key when the wallet has no PQ):
- *    signs Bigtangle L0/L1 transactions, holds the BIG address;
+ *    signs BIGT-AI L0/L1 transactions, holds the BIG address;
  *  - **ethereum** (always EC/secp256k1): Ethereum / EVM keys.
  *
  * New wallets are created with both. Older EC-only wallets keep their EC key as
- * the Bigtangle key and can add a PQ key later; a PQ-only wallet can add an EC
+ * the BIGT-AI key and can add a PQ key later; a PQ-only wallet can add an EC
  * key for Ethereum.
  */
 
@@ -26,7 +26,7 @@ export interface WalletKey {
 }
 
 export interface WalletKeySet {
-  /** Primary key (the Bigtangle key). */
+  /** Primary key (the BIGT-AI key). */
   wallet: WalletKey;
   /** Every key in the file, primary included. */
   keys?: WalletKey[];
@@ -47,7 +47,7 @@ export function allKeys(file: WalletKeySet): WalletKey[] {
   return out;
 }
 
-/** The Bigtangle key: explicit role first, then PQ, then the primary. */
+/** The BIGT-AI key: explicit role first, then PQ, then the primary. */
 export function bigtangleKey(file: WalletKeySet): WalletKey {
   const keys = allKeys(file);
   return (

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Database, FileText } from 'lucide-react-native';
@@ -14,7 +15,7 @@ export function SourceRows({ sources }: SourceRowsProps) {
 
   return (
     <View className="mt-3 pt-3 border-t border-border/30">
-      <Text className="text-xs text-muted font-medium mb-1.5">Based on your data:</Text>
+      <Text className="text-xs text-muted font-medium mb-1.5"><T k="auto.9429f2d6e5">{"Based on your data:"}</T></Text>
       <View className="gap-y-1.5">
         {sources.map((src, idx) => (
           <Pressable

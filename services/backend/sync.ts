@@ -444,6 +444,7 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
     ownedIps,
     licensedIps,
     projects,
+    publicProjects,
     publicCampaigns,
     ownedCampaigns,
     pledges,
@@ -458,6 +459,9 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
     listIps({ mine: true, limit: 200 }),
     listIps({ licensed: true, limit: 200 }).catch(() => []),
     listProjects({ mine: true, limit: 200 }),
+    // Public projects from other DIDs are needed for deep links and the
+    // project-application flow; `mine` alone hides them from the cache.
+    listProjects({ limit: 200 }).catch(() => []),
     listCampaigns({ limit: 200 }),
     listCampaigns({ mine: true, limit: 200 }).catch(() => []),
     listPledges(did),
@@ -570,7 +574,14 @@ export async function syncBackendState(didOverride?: string): Promise<BackendSyn
       );
     }
   }
-  for (const project of projects) {
+  const recordProjects = [...projects];
+  const recordProjectIds = new Set(recordProjects.map((project) => project.projectId));
+  for (const project of publicProjects) {
+    if (recordProjectIds.has(project.projectId)) continue;
+    recordProjectIds.add(project.projectId);
+    recordProjects.push(project);
+  }
+  for (const project of recordProjects) {
     if (seenProjects.has(project.projectId)) continue;
     seenProjects.add(project.projectId);
     records.push(...projectRecords(project, projectDetailById.get(project.projectId)));

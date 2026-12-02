@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Check, Image as ImageIcon, FileText, Verified, Key } from 'lucide-react-native';
@@ -84,7 +85,7 @@ export function ProtectionOption({ title, metadata, description, bestFor, badge,
       <View style={{ padding: 10, borderRadius: 8, backgroundColor: '#1E1B16', flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>
         <Text style={{ color: selected ? '#FFBB39' : '#D5C4AE', fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, lineHeight: 16, marginTop: -2 }}>★</Text>
         <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_600SemiBold', fontSize: 12, lineHeight: 16, flex: 1 }}>
-          <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold' }}>Best for: </Text>
+          <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold' }}><T k="auto.0015d5e284">{"Best for:"}</T></Text>
           {bestFor}
         </Text>
       </View>
@@ -93,9 +94,9 @@ export function ProtectionOption({ title, metadata, description, bestFor, badge,
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 4, paddingHorizontal: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Key size={14} color="#D5C4AE" />
-            <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_400Regular', fontSize: 10 }}>SHA-256 State Tree Lock</Text>
+            <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_400Regular', fontSize: 10 }}><T k="auto.f0c6947164">{"SHA-256 State Tree Lock"}</T></Text>
           </View>
-          <Text style={{ color: '#61DE97', fontFamily: 'Inter_400Regular', fontSize: 10 }}>Immutable Stamp</Text>
+          <Text style={{ color: '#61DE97', fontFamily: 'Inter_400Regular', fontSize: 10 }}><T k="auto.fb0d961195">{"Immutable Stamp"}</T></Text>
         </View>
       ) : null}
     </Pressable>

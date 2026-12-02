@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, ScrollView, TouchableOpacity } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -25,9 +26,7 @@ export default function ProjectFundingScreen(): React.JSX.Element {
     >
       {campaign ? (
         <View>
-          <Text className="text-sm font-semibold text-stone-300 mb-3">
-            Project Campaign
-          </Text>
+          <Text className="text-sm font-semibold text-stone-300 mb-3"><T k="auto.2461fc3bbf">{"Project Campaign"}</T></Text>
           <CampaignCard
             campaign={campaign}
             onPress={() =>

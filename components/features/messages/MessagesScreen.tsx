@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -132,9 +133,7 @@ export default function MessagesScreen(): React.JSX.Element {
 
       {!selected ? (
         <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }}>
-          <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}>
-            Signed group conversations for your projects. Direct messages remain read-only until encrypted chat is enabled.
-          </Text>
+          <Text style={{ color: colors.muted, fontSize: 13, lineHeight: 19 }}><T k="auto.0afbd60a2c">{"Signed group conversations for your projects. Direct messages remain read-only until encrypted chat is enabled."}</T></Text>
           {loading ? <ActivityIndicator color={colors.primary} /> : null}
           <View testID="messages-group-list" style={{ gap: 10 }}>
             {chats.map((chat) => (
@@ -168,10 +167,8 @@ export default function MessagesScreen(): React.JSX.Element {
             {!loading && chats.length === 0 ? (
               <View style={{ padding: 24, alignItems: 'center', gap: 10 }}>
                 <MessageSquare size={28} color={colors.muted} />
-                <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600' }}>No project chats yet</Text>
-                <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center' }}>
-                  Publish or join a project to start a signed group conversation.
-                </Text>
+                <Text style={{ color: colors.text, fontSize: 15, fontWeight: '600' }}><T k="auto.c9ec9f8e6d">{"No project chats yet"}</T></Text>
+                <Text style={{ color: colors.muted, fontSize: 12, textAlign: 'center' }}><T k="auto.ec5d0ba51c">{"Publish or join a project to start a signed group conversation."}</T></Text>
               </View>
             ) : null}
           </View>
@@ -201,9 +198,7 @@ export default function MessagesScreen(): React.JSX.Element {
               </View>
             ))}
             {messages.length === 0 ? (
-              <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center', marginTop: 32 }}>
-                No messages yet. Say hello to the project group.
-              </Text>
+              <Text style={{ color: colors.muted, fontSize: 13, textAlign: 'center', marginTop: 32 }}><T k="auto.11e665e3dc">{"No messages yet. Say hello to the project group."}</T></Text>
             ) : null}
           </ScrollView>
 

@@ -77,7 +77,7 @@ export const proofService = {
         projectTitle: detail.asset.title,
         fingerprint: detail.asset.docHash ?? detail.asset.txid,
         txId: certificate.anchorTxid ?? certificate.txid,
-        network: 'BigTangle L1-SOCIAL',
+        network: 'BIGT-AI L1-SOCIAL',
         blockNumber: '—',
         protectionType: kindLabel,
         timestamp: certificate.chainConfirmedAt ?? certificate.anchoredAt,

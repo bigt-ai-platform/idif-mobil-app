@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useEffect } from "react";
 import { View, Text, TextInput, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
@@ -58,16 +59,12 @@ export function CreateStep1Basics({
   return (
     <View>
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
-          1. Select Project
-        </Text>
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider"><T k="auto.b46c4c1481">{"1. Select Project"}</T></Text>
         <TouchableOpacity
           onPress={() => router.push("/(tabs)/publish" as any)}
           className="min-h-[32px] justify-center"
         >
-          <Text className="text-xs text-primary/90 font-semibold">
-            + Register IP
-          </Text>
+          <Text className="text-xs text-primary/90 font-semibold"><T k="auto.232d713f8c">{"+ Register IP"}</T></Text>
         </TouchableOpacity>
       </View>
       <View className="flex-row gap-2 flex-wrap mb-4">
@@ -93,9 +90,7 @@ export function CreateStep1Basics({
         })}
       </View>
 
-      <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
-        2. Campaign Title
-      </Text>
+      <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2"><T k="auto.cf975e4bec">{"2. Campaign Title"}</T></Text>
       <TextInput
         value={title}
         onChangeText={onChangeTitle}
@@ -104,9 +99,7 @@ export function CreateStep1Basics({
         className="bg-stone-900 border border-stone-800 text-white rounded-xl px-4 py-3 mb-4 text-sm"
       />
 
-      <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
-        3. Funding Model
-      </Text>
+      <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2"><T k="auto.9239eb52af">{"3. Funding Model"}</T></Text>
       {models.map((m) => {
         const isSelected = model === m.id;
         const isEquity = m.id === "public-equity" || m.id === "private-equity";
@@ -123,9 +116,7 @@ export function CreateStep1Basics({
             <View className="flex-row justify-between items-center mb-1">
               <ModelTag model={m.id} size="sm" />
               {isEquity && !kycValid && (
-                <Text className="text-[11px] text-red-400 font-semibold">
-                  Requires KYC
-                </Text>
+                <Text className="text-[11px] text-red-400 font-semibold"><T k="auto.8f2e8bf036">{"Requires KYC"}</T></Text>
               )}
             </View>
             <Text className="text-xs text-stone-400 mt-1">{m.desc}</Text>

@@ -42,7 +42,7 @@ pipeline (see `../dai/services/graph-indexer/src/translations.ts`):
 
 ## Notes
 
-- Product/technical identifiers stay in English by design (`IDIF`, `BigTangle`,
+- Product/technical identifiers stay in English by design (`IDIF`, `BIGT-AI`,
   `DID`, `did:key`, `CID`, `KYC`, `BIG`, `TRANSFER`, `DELETE`).
 - Legal documents still ship only in English and German
   (`locales/legal/{en,de}.json`); other locales fall back to English until the

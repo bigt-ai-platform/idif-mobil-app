@@ -18,7 +18,7 @@ test.describe('live KYC', () => {
     await page
       .getByText(/Start Verification|Update \/ Upgrade Verification/)
       .click();
-    await page.getByText('Approve Basic Verification').click();
+    await page.getByText(/Continue with basic verification/i).click();
 
     await expect(page.getByText(/^(Basic|basic) Verification$/)).toBeVisible({
       timeout: 30_000,

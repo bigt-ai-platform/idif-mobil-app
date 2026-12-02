@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { Controller, type Control, type FieldErrors } from 'react-hook-form';
 import { Text, TextInput, View } from 'react-native';
@@ -36,7 +37,7 @@ export function PublishDetailsFields({ control, errors }: PublishDetailsFieldsPr
             style={[inputStyle, { minHeight: 48, paddingHorizontal: 14, borderRadius: 12, backgroundColor: '#231F1A', borderWidth: 1, borderColor: errors.title ? '#FFB4AB' : 'rgba(157,143,122,0.2)' }]}
           />
         )} />
-        {errors.title ? <Text style={{ color: '#FFB4AB', fontFamily: 'Inter_400Regular', fontSize: 10 }}>{errors.title.message}</Text> : <Text style={hintStyle}>A concise, descriptive name for your intellectual property.</Text>}
+        {errors.title ? <Text style={{ color: '#FFB4AB', fontFamily: 'Inter_400Regular', fontSize: 10 }}>{errors.title.message}</Text> : <Text style={hintStyle}><T k="auto.d680c333d7">{"A concise, descriptive name for your intellectual property."}</T></Text>}
       </View>
 
       <View style={{ gap: 7 }}>
@@ -60,13 +61,13 @@ export function PublishDetailsFields({ control, errors }: PublishDetailsFieldsPr
             style={[inputStyle, { minHeight: 104, padding: 14, borderRadius: 12, backgroundColor: '#231F1A', borderWidth: 1, borderColor: errors.description ? '#FFB4AB' : 'rgba(157,143,122,0.2)', textAlignVertical: 'top', lineHeight: 19 }]}
           />
         )} />
-        {errors.description ? <Text style={{ color: '#FFB4AB', fontFamily: 'Inter_400Regular', fontSize: 10 }}>{errors.description.message}</Text> : <Text style={hintStyle}>This summary is stored with the cryptographic record.</Text>}
+        {errors.description ? <Text style={{ color: '#FFB4AB', fontFamily: 'Inter_400Regular', fontSize: 10 }}>{errors.description.message}</Text> : <Text style={hintStyle}><T k="auto.d6418d11b9">{"This summary is stored with the cryptographic record."}</T></Text>}
       </View>
 
       <View style={{ gap: 9 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text style={labelStyle}>Primary Category</Text>
-          <Text style={hintStyle}>Select dominant domain</Text>
+          <Text style={labelStyle}><T k="auto.a79822b2a7">{"Primary Category"}</T></Text>
+          <Text style={hintStyle}><T k="auto.7ee045b7df">{"Select dominant domain"}</T></Text>
         </View>
         <Controller control={control} name="category" render={({ field: { value, onChange } }) => (
           <CategoryChips value={value} onChange={onChange} />
@@ -76,8 +77,8 @@ export function PublishDetailsFields({ control, errors }: PublishDetailsFieldsPr
 
       <View style={{ gap: 9 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          <Text style={labelStyle}>Vault Visibility</Text>
-          <Text numberOfLines={1} style={{ color: '#FFBB39', fontFamily: 'Inter_600SemiBold', fontSize: 9, flexShrink: 1 }}>Signed Metadata</Text>
+          <Text style={labelStyle}><T k="auto.3876e82456">{"Vault Visibility"}</T></Text>
+          <Text numberOfLines={1} style={{ color: '#FFBB39', fontFamily: 'Inter_600SemiBold', fontSize: 9, flexShrink: 1 }}><T k="auto.2524cf14f8">{"Signed Metadata"}</T></Text>
         </View>
         <Controller control={control} name="visibility" render={({ field: { value, onChange } }) => (
           <VisibilitySelector value={value ?? 'private'} onChange={onChange} />

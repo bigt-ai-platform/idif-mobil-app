@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import { View, Text, ScrollView, TouchableOpacity, Switch } from "react-native";
 import { useRouter } from "expo-router";
@@ -56,16 +57,12 @@ function LegacySettingsScreen(): React.JSX.Element {
             ← {t("common.back", "Back")}
           </Text>
         </TouchableOpacity>
-        <Text className="text-lg font-bold text-white">
-          Settings & Dev Tools
-        </Text>
+        <Text className="text-lg font-bold text-white"><T k="auto.6fd8cf152f">{"Settings & Dev Tools"}</T></Text>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 60 }}>
         {/* Language Selection */}
-        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
-          Language / Sprache / 语言
-        </Text>
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2"><T k="auto.771530eedd">{"Language / Sprache / 语言"}</T></Text>
         <View className="flex-row flex-wrap gap-2 mb-6">
           {APP_LOCALES.map((lang) => (
             <TouchableOpacity
@@ -90,9 +87,7 @@ function LegacySettingsScreen(): React.JSX.Element {
         </View>
 
         {/* Time Travel / Fast Forward */}
-        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1">
-          Fast-Forward Time (Deterministic Clock)
-        </Text>
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1"><T k="auto.f4fe06910b">{"Fast-Forward Time (Deterministic Clock)"}</T></Text>
         <Text className="text-xs text-stone-400 mb-2">
           Current virtual-clock offset: +{offsetDays} days. Used for deadline
           testing and auto-closing.
@@ -119,19 +114,15 @@ function LegacySettingsScreen(): React.JSX.Element {
             }}
             className="flex-1 py-2.5 rounded-xl bg-stone-900 border border-stone-700 items-center justify-center min-h-[44px]"
           >
-            <Text className="text-xs font-bold text-stone-300">Reset</Text>
+            <Text className="text-xs font-bold text-stone-300"><T k="auto.44c57abd88">{"Reset"}</T></Text>
           </TouchableOpacity>
         </View>
 
         {/* Failure Injection */}
-        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mt-5 mb-2">
-          Settlement Test Fixtures
-        </Text>
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mt-5 mb-2"><T k="auto.c582eee637">{"Settlement Test Fixtures"}</T></Text>
         <View className="p-4 rounded-xl bg-stone-900 border border-stone-800 mb-4">
           <View className="flex-row justify-between items-center mb-3">
-            <Text className="text-sm font-semibold text-white">
-              Force Settlement Failure
-            </Text>
+            <Text className="text-sm font-semibold text-white"><T k="auto.063d6269a0">{"Force Settlement Failure"}</T></Text>
             <Switch
               value={simulateFailure}
               onValueChange={setSimulateFailure}
@@ -140,9 +131,7 @@ function LegacySettingsScreen(): React.JSX.Element {
             />
           </View>
 
-          <Text className="text-xs text-stone-400 mb-2">
-            Configured Failure Reason:
-          </Text>
+          <Text className="text-xs text-stone-400 mb-2"><T k="auto.7a319d6c32">{"Configured Failure Reason:"}</T></Text>
           <View className="flex-row gap-1.5 flex-wrap">
             {failureReasons.map((r) => (
               <TouchableOpacity
@@ -165,18 +154,11 @@ function LegacySettingsScreen(): React.JSX.Element {
         </View>
 
         {/* Escrow Preview Dev Flag */}
-        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2">
-          Milestone Escrow Preview
-        </Text>
+        <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-2"><T k="auto.51316010db">{"Milestone Escrow Preview"}</T></Text>
         <View className="p-4 rounded-xl bg-stone-900 border border-stone-800 flex-row justify-between items-center mb-4">
           <View className="flex-1 mr-3">
-            <Text className="text-sm font-semibold text-white">
-              Preview Escrow Screens
-            </Text>
-            <Text className="text-xs text-stone-400">
-              Preview Approve, Release, and Refund modal sheets (normally hidden
-              when ESCROW_ENABLED is false).
-            </Text>
+            <Text className="text-sm font-semibold text-white"><T k="auto.ef26afeb92">{"Preview Escrow Screens"}</T></Text>
+            <Text className="text-xs text-stone-400"><T k="auto.6e002f70aa">{"Preview Approve, Release, and Refund modal sheets (normally hidden when ESCROW_ENABLED is false)."}</T></Text>
           </View>
           <Switch
             value={previewEscrow}

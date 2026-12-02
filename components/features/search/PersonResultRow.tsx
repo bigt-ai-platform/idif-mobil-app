@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { Avatar } from "@/components/ui/Avatar";
@@ -38,7 +39,7 @@ export function PersonResultRow({ person, last }: PersonResultRowProps) {
         </View>
       </View>
 
-      <Text className="text-xs text-primary font-medium">View ›</Text>
+      <Text className="text-xs text-primary font-medium"><T k="auto.99897b4e6d">{"View ›"}</T></Text>
     </Pressable>
   );
 }

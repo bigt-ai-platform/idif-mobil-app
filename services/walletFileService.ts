@@ -82,7 +82,7 @@ export function isPlainWalletJson(content: string): boolean {
   }
 }
 
-/** A single post-quantum key (Bigtangle role). */
+/** A single post-quantum key (BIGT-AI role). */
 export function createPqWallet(): WalletFile {
   const pqKey = PQKey.createNew();
   const pq: WalletKey = {
@@ -109,7 +109,7 @@ export function createEcWallet(): WalletFile {
   return { wallet: ec, keys: [ec] };
 }
 
-/** New wallets are dual-key: PQ for Bigtangle and EC for Ethereum. */
+/** New wallets are dual-key: PQ for BIGT-AI and EC for Ethereum. */
 export async function createWallet(): Promise<WalletFile> {
   const pq = createPqWallet().wallet;
   const ec = createEcWallet().wallet;
@@ -277,26 +277,47 @@ export async function loadWalletFile(
 /** Rebuild a stored key (EC or PQ) from its serialized form. */
 function keyFromData(keyData: {
   privateKey: string;
+  address?: string;
+  pubkey?: string;
   keyType?: string;
   network?: string;
   role?: string;
 }): WalletKey {
   const role =
     keyData.role === 'bigtangle' || keyData.role === 'ethereum' ? keyData.role : undefined;
+  const keyType = keyData.keyType === 'EC' ? 'EC' : 'PQ';
+  const privateKey = keyData.privateKey?.trim();
+  if (!privateKey || !/^[0-9a-fA-F]+$/.test(privateKey)) {
+    throw new Error('This wallet file contains an invalid private key.');
+  }
 
-  if (keyData.keyType === 'EC') {
-    const ecKey = ECKey.fromPrivate(Utils.HEX.decode(keyData.privateKey), true);
+  // The file already carries the address and public key. Recovering them from
+  // an ML-DSA private key is the expensive part of loading a wallet on a
+  // phone, so only derive when an older/short file omitted them.
+  if (keyData.address?.trim() && keyData.pubkey?.trim()) {
+    return {
+      address: keyData.address.trim(),
+      pubkey: keyData.pubkey.trim(),
+      privateKey,
+      keyType,
+      network: keyData.network ?? (keyType === 'EC' ? networkName() : undefined),
+      role,
+    };
+  }
+
+  if (keyType === 'EC') {
+    const ecKey = ECKey.fromPrivate(Utils.HEX.decode(privateKey), true);
     return {
       address: ecKey.toAddressString(networkParams()),
       pubkey: Utils.HEX.encode(ecKey.getPubKey()),
-      privateKey: keyData.privateKey,
+      privateKey,
       keyType: 'EC',
       network: keyData.network ?? networkName(),
       role,
     };
   }
 
-  const pqKey = PQKey.fromPrivateKey(Utils.HEX.decode(keyData.privateKey));
+  const pqKey = PQKey.fromPrivateKey(Utils.HEX.decode(privateKey));
   return {
     address: pqKeyAddress(pqKey),
     pubkey: pqKey.getPublicKeyAsHex(),

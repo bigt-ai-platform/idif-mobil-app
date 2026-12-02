@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import { useLocalSearchParams } from 'expo-router';
@@ -32,9 +33,7 @@ export default function ProjectProofScreen() {
             color: '#E9E1D8',
             textAlign: 'center',
           }}
-        >
-          No Proof Available
-        </Text>
+        ><T k="auto.2f7796c29d">{"No Proof Available"}</T></Text>
         <Text
           style={{
             fontFamily: 'Inter_400Regular',
@@ -42,9 +41,7 @@ export default function ProjectProofScreen() {
             color: '#D5C4AE',
             textAlign: 'center',
           }}
-        >
-          This project has not been published to the cryptographic ledger yet.
-        </Text>
+        ><T k="auto.0630a2546f">{"This project has not been published to the cryptographic ledger yet."}</T></Text>
       </View>
     );
   }
@@ -66,9 +63,7 @@ export default function ProjectProofScreen() {
             color: '#E9E1D8',
             textAlign: 'center',
           }}
-        >
-          No Proof Available
-        </Text>
+        ><T k="auto.2f7796c29d">{"No Proof Available"}</T></Text>
         <Text
           style={{
             fontFamily: 'Inter_400Regular',
@@ -76,9 +71,7 @@ export default function ProjectProofScreen() {
             color: '#D5C4AE',
             textAlign: 'center',
           }}
-        >
-          This project is not linked to an anchored IP registration.
-        </Text>
+        ><T k="auto.391875da3b">{"This project is not linked to an anchored IP registration."}</T></Text>
       </View>
     );
   }

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, TouchableOpacity, Image } from "react-native";
 import type { ProjectedCampaign } from "@/domain/projectors";
@@ -38,9 +39,7 @@ export function CampaignCard({
         />
       ) : (
         <View className="w-full h-24 rounded-xl mb-3 bg-stone-800/80 items-center justify-center border border-stone-700/50">
-          <Text className="text-stone-500 font-semibold text-sm">
-            No cover image
-          </Text>
+          <Text className="text-stone-500 font-semibold text-sm"><T k="auto.b3a819a96a">{"No cover image"}</T></Text>
         </View>
       )}
 

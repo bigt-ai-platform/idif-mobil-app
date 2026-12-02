@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import {
   View,
@@ -49,7 +50,7 @@ export default function SupportCampaignScreen(): React.JSX.Element {
     return (
       <Screen padded className="justify-center items-center bg-stone-950">
         <ActivityIndicator color="#FFBB39" />
-        <Text className="text-xs text-stone-400 mt-3">Syncing campaign…</Text>
+        <Text className="text-xs text-stone-400 mt-3"><T k="auto.88fe1904c6">{"Syncing campaign…"}</T></Text>
       </Screen>
     );
   }
@@ -57,12 +58,12 @@ export default function SupportCampaignScreen(): React.JSX.Element {
   if (!campaign) {
     return (
       <Screen padded className="justify-center items-center bg-stone-950">
-        <Text className="text-white font-bold mb-4">Campaign Not Found</Text>
+        <Text className="text-white font-bold mb-4"><T k="auto.d508862095">{"Campaign Not Found"}</T></Text>
         <TouchableOpacity
           onPress={() => router.back()}
           className="bg-amber-500 px-5 py-2.5 rounded-xl"
         >
-          <Text className="font-bold text-stone-950">Go Back</Text>
+          <Text className="font-bold text-stone-950"><T k="auto.f03e2d0768">{"Go Back"}</T></Text>
         </TouchableOpacity>
       </Screen>
     );
@@ -76,14 +77,12 @@ export default function SupportCampaignScreen(): React.JSX.Element {
   if (!EQUITY_CAMPAIGNS_ENABLED && isEquity) {
     return (
       <Screen padded className="justify-center items-center bg-stone-950">
-        <Text className="text-white font-bold mb-4">
-          Equity campaigns are not available in this release.
-        </Text>
+        <Text className="text-white font-bold mb-4"><T k="auto.5358b6ca84">{"Equity campaigns are not available in this release."}</T></Text>
         <TouchableOpacity
           onPress={() => router.replace("/(tabs)/funding" as never)}
           className="bg-amber-500 px-5 py-2.5 rounded-xl min-h-[44px]"
         >
-          <Text className="font-bold text-stone-950">Go Back</Text>
+          <Text className="font-bold text-stone-950"><T k="auto.f03e2d0768">{"Go Back"}</T></Text>
         </TouchableOpacity>
       </Screen>
     );
@@ -158,10 +157,7 @@ export default function SupportCampaignScreen(): React.JSX.Element {
 
         {isCreator && (
           <View className="mb-4 p-3 bg-red-950/40 border border-red-800 rounded-xl">
-            <Text className="text-xs text-red-400 font-semibold">
-              You are the creator of this campaign. Creators cannot pledge their
-              own campaign.
-            </Text>
+            <Text className="text-xs text-red-400 font-semibold"><T k="auto.2fbe170d22">{"You are the creator of this campaign. Creators cannot pledge their own campaign."}</T></Text>
           </View>
         )}
 
@@ -174,26 +170,19 @@ export default function SupportCampaignScreen(): React.JSX.Element {
 
         {isEquity && (
           <View className="mt-4 p-4 rounded-xl bg-stone-900 border border-stone-800">
-            <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1">
-              Token Allocation
-            </Text>
+            <Text className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-1"><T k="auto.e5143d1a13">{"Token Allocation"}</T></Text>
             <Text className="text-xl font-bold text-primary/90 mb-2">
               ≈ {equityUnits.toLocaleString()} Equity Units
             </Text>
 
             {!equityReady ? (
-              <Text className="text-xs text-amber-400 mb-3">
-                Equity token is awaiting order-chain approval. Funding opens once
-                the issuance is confirmed.
-              </Text>
+              <Text className="text-xs text-amber-400 mb-3"><T k="auto.f1a783c26e">{"Equity token is awaiting order-chain approval. Funding opens once the issuance is confirmed."}</T></Text>
             ) : !userHasKyc ? (
               <KycLock requiredTier="accredited" />
             ) : (
               <View className="flex-row items-center gap-2 mb-3">
                 <View className="w-2 h-2 rounded-full bg-emerald-400" />
-                <Text className="text-xs text-emerald-400 font-medium">
-                  Accredited KYC on-chain
-                </Text>
+                <Text className="text-xs text-emerald-400 font-medium"><T k="auto.1fafab5b79">{"Accredited KYC on-chain"}</T></Text>
               </View>
             )}
 

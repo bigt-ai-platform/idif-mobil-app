@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import type { SignedRecord } from "@/types/records";
@@ -80,9 +81,7 @@ export function CampaignDetailSections({
       {activeTab === "milestones" && (
         <View>
           {milestones.length === 0 ? (
-            <Text className="text-xs text-stone-500 py-4">
-              No milestones registered yet.
-            </Text>
+            <Text className="text-xs text-stone-500 py-4"><T k="auto.fee16449ba">{"No milestones registered yet."}</T></Text>
           ) : (
             milestones.map((m) => (
               <MilestoneRow
@@ -102,9 +101,7 @@ export function CampaignDetailSections({
       {activeTab === "updates" && (
         <View>
           {updates.length === 0 ? (
-            <Text className="text-xs text-stone-500 py-4">
-              No updates posted yet.
-            </Text>
+            <Text className="text-xs text-stone-500 py-4"><T k="auto.caa83a245d">{"No updates posted yet."}</T></Text>
           ) : (
             updates.map((u) => (
               <View key={u.txid} className="py-3 border-b border-stone-800/70">
@@ -128,9 +125,7 @@ export function CampaignDetailSections({
       {activeTab === "supporters" && (
         <View>
           {pledges.length === 0 ? (
-            <Text className="text-xs text-stone-500 py-4">
-              Be the first supporter of this project!
-            </Text>
+            <Text className="text-xs text-stone-500 py-4"><T k="auto.add4fcc5ab">{"Be the first supporter of this project!"}</T></Text>
           ) : (
             <>
               {pledges.slice(0, supporterLimit).map((p) => (
@@ -150,9 +145,7 @@ export function CampaignDetailSections({
                   onPress={() => setSupporterLimit((v) => v + 20)}
                   className="py-3 items-center justify-center min-h-[44px]"
                 >
-                  <Text className="text-xs font-semibold text-primary/90">
-                    Show more
-                  </Text>
+                  <Text className="text-xs font-semibold text-primary/90"><T k="feed.showMore">{"Show more"}</T></Text>
                 </TouchableOpacity>
               )}
             </>

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState, useRef } from "react";
 import {
   View,
@@ -191,9 +192,7 @@ export function FeedComposer({ onPublished }: FeedComposerProps) {
                 className={`text-xs font-semibold ${
                   canPublish ? "text-background" : "text-muted"
                 }`}
-              >
-                Publish
-              </Text>
+              ><T k="publish.title">{"Publish"}</T></Text>
             )}
           </Pressable>
         </View>

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from 'react';
 import { View, Text } from 'react-native';
 import {
@@ -45,9 +46,7 @@ function UIKitGallery() {
       <Header title="UI Kit" showBack={false} />
 
       <View className="gap-y-4">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Buttons
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.503d46db37">{"Buttons"}</T></Text>
         <Button label="Primary Button" onPress={() => {}} />
         <Button label="Secondary Button" variant="secondary" onPress={() => {}} />
         <Button label="Ghost Button" variant="ghost" onPress={() => {}} />
@@ -59,9 +58,7 @@ function UIKitGallery() {
       <Divider />
 
       <View className="gap-y-4">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Inputs
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.bbcf64a3a2">{"Inputs"}</T></Text>
         <Input label="Standard Input" placeholder="Type here..." />
         <Input label="Error Input" placeholder="Type here..." error="This field is required" />
         <Input label="Password Input" placeholder="Password" isPassword />
@@ -70,12 +67,10 @@ function UIKitGallery() {
       <Divider />
 
       <View className="gap-y-4">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Cards & Rows
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.adaf8083d9">{"Cards & Rows"}</T></Text>
         <Card className="p-4 gap-y-2">
-          <Text className="text-body font-semibold text-text">Card Title</Text>
-          <Text className="text-label text-muted">Card content goes here.</Text>
+          <Text className="text-body font-semibold text-text"><T k="auto.92f0907bf1">{"Card Title"}</T></Text>
+          <Text className="text-label text-muted"><T k="auto.b3bab95798">{"Card content goes here."}</T></Text>
         </Card>
 
         <ListRow
@@ -96,9 +91,7 @@ function UIKitGallery() {
       <Divider />
 
       <View className="gap-y-4">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Badges & Chips
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.e54adbbef2">{"Badges & Chips"}</T></Text>
         <View className="flex-row flex-wrap gap-2">
           <Badge label="Success" variant="success" />
           <Badge label="Pending" variant="pending" />
@@ -116,9 +109,7 @@ function UIKitGallery() {
       <Divider />
 
       <View className="gap-y-4 items-start">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Avatars
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.fc022ebccb">{"Avatars"}</T></Text>
         <View className="flex-row items-center gap-x-4">
           <Avatar name="Neelesh Chaudhary" size="sm" />
           <Avatar name="Amara Osei" size="md" />
@@ -129,9 +120,7 @@ function UIKitGallery() {
       <Divider />
 
       <View className="gap-y-4">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Progress & Stepper
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.e0511713fa">{"Progress & Stepper"}</T></Text>
         <ProgressBar progress={65} />
         
         <View className="mt-4">
@@ -152,9 +141,7 @@ function UIKitGallery() {
       <Divider />
 
       <View className="gap-y-4">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Tabs
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.2a4d562b1d">{"Tabs"}</T></Text>
         <Tabs
           tabs={[
             { key: 'tab1', label: 'Details' },
@@ -169,9 +156,7 @@ function UIKitGallery() {
       <Divider />
 
       <View className="gap-y-4">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Overlays (Toast & Sheet)
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.ac787c618a">{"Overlays (Toast & Sheet)"}</T></Text>
         <View className="flex-row gap-x-2">
           <Button
             label="Show Toast"
@@ -202,18 +187,14 @@ function UIKitGallery() {
       <Divider />
 
       <View className="gap-y-4">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Skeletons
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.0bed184c65">{"Skeletons"}</T></Text>
         <SkeletonCard />
       </View>
 
       <Divider />
 
       <View className="gap-y-4">
-        <Text className="text-heading font-displaySemiBold text-text">
-          Empty State
-        </Text>
+        <Text className="text-heading font-displaySemiBold text-text"><T k="auto.0a8009274e">{"Empty State"}</T></Text>
         <View className="h-64 bg-surface rounded-card border border-border">
           <EmptyState
             title="No files yet"

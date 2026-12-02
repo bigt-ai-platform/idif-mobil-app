@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Modal, TouchableOpacity, ScrollView } from "react-native";
 import type { ProjectedCampaign } from "@/domain/projectors";
@@ -53,29 +54,21 @@ export function FundsReceivedSheet({
           {/* Total summary */}
           <View className="my-4 bg-stone-950 border border-stone-800 rounded-xl p-4 flex-row justify-between items-center">
             <View>
-              <Text className="text-xs text-stone-400">
-                Total Peer-to-Peer Received
-              </Text>
+              <Text className="text-xs text-stone-400"><T k="auto.89ff447bda">{"Total Peer-to-Peer Received"}</T></Text>
               <Text className="text-2xl font-bold text-primary/90">
                 ${campaign.raised.toLocaleString()}
               </Text>
             </View>
             <View className="bg-emerald-950/60 border border-emerald-700/50 px-2.5 py-1 rounded-full">
-              <Text className="text-xs font-semibold text-emerald-400">
-                Settled On-Chain
-              </Text>
+              <Text className="text-xs font-semibold text-emerald-400"><T k="auto.156cf262f8">{"Settled On-Chain"}</T></Text>
             </View>
           </View>
 
-          <Text className="text-sm font-semibold text-stone-300 mb-2">
-            Verified Settlements
-          </Text>
+          <Text className="text-sm font-semibold text-stone-300 mb-2"><T k="auto.9ffb02ae8a">{"Verified Settlements"}</T></Text>
 
           <ScrollView className="max-h-60 mb-4">
             {pledges.length === 0 ? (
-              <Text className="text-xs text-stone-500 py-4 text-center">
-                No settlements verified yet.
-              </Text>
+              <Text className="text-xs text-stone-500 py-4 text-center"><T k="auto.000e19ab3a">{"No settlements verified yet."}</T></Text>
             ) : (
               pledges.map((p) => (
                 <View
@@ -102,7 +95,7 @@ export function FundsReceivedSheet({
             onPress={onClose}
             className="w-full bg-stone-800 rounded-xl py-3 items-center justify-center min-h-[44px]"
           >
-            <Text className="text-sm font-semibold text-white">Close</Text>
+            <Text className="text-sm font-semibold text-white"><T k="common.close">{"Close"}</T></Text>
           </TouchableOpacity>
         </View>
       </View>

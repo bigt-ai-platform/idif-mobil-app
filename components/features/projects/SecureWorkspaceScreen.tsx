@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState, useEffect, useRef } from "react";
 import {
   View,
@@ -256,9 +257,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
               fontSize: 16,
               color: "#FFFFFF",
             }}
-          >
-            Secure Workspace
-          </Text>
+          ><T k="collaboration.workspace">{"Secure Workspace"}</T></Text>
           <Text
             style={{
               fontFamily: "Inter_400Regular",
@@ -331,18 +330,14 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   fontSize: 15,
                   color: "#FFFFFF",
                 }}
-              >
-                Live Contribution Session
-              </Text>
+              ><T k="auto.634719c28e">{"Live Contribution Session"}</T></Text>
               <Text
                 style={{
                   fontFamily: "Inter_400Regular",
                   fontSize: 12,
                   color: "#A39B8F",
                 }}
-              >
-                Hours cryptographically verifiable on ledger
-              </Text>
+              ><T k="auto.57aa2be9cf">{"Hours cryptographically verifiable on ledger"}</T></Text>
             </View>
 
             <View
@@ -386,9 +381,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   fontSize: 11,
                   color: "#A39B8F",
                 }}
-              >
-                Session Hours
-              </Text>
+              ><T k="auto.5353a1d815">{"Session Hours"}</T></Text>
               <Text
                 style={{
                   fontFamily: "PlusJakartaSans_700Bold",
@@ -404,9 +397,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   fontSize: 10,
                   color: "#A39B8F",
                 }}
-              >
-                Local session
-              </Text>
+              ><T k="auto.047f2815d5">{"Local session"}</T></Text>
             </View>
 
             <View style={{ width: 1, backgroundColor: "#35302A" }} />
@@ -418,9 +409,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   fontSize: 11,
                   color: "#A39B8F",
                 }}
-              >
-                Project
-              </Text>
+              ><T k="auto.f6f4da8d93">{"Project"}</T></Text>
               <Text
                 numberOfLines={1}
                 style={{
@@ -437,9 +426,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                   fontSize: 10,
                   color: "#A39B8F",
                 }}
-              >
-                Selected workspace
-              </Text>
+              ><T k="auto.c3da339c2b">{"Selected workspace"}</T></Text>
             </View>
           </View>
 
@@ -496,9 +483,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                 fontSize: 11,
                 color: "#A39B8F",
               }}
-            >
-              Tap status to update
-            </Text>
+            ><T k="auto.ecfaeeb791">{"Tap status to update"}</T></Text>
           </View>
 
           <View style={{ gap: 8 }}>
@@ -615,9 +600,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
             </Text>
           )}
           {!messagesError && messages.length === 0 && (
-            <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 12, color: '#A39B8F' }}>
-              No session notes yet.
-            </Text>
+            <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 12, color: '#A39B8F' }}><T k="auto.b4a9d3f67a">{"No session notes yet."}</T></Text>
           )}
 
           <View style={{ gap: 10 }}>
@@ -764,9 +747,7 @@ export default function SecureWorkspaceScreen(): React.JSX.Element {
                 fontSize: 12,
                 color: noteInput.trim() ? "#14110C" : "#A39B8F",
               }}
-            >
-              Post
-            </Text>
+            ><T k="auto.7858ac3ff6">{"Post"}</T></Text>
           </TouchableOpacity>
         </View>
       </View>

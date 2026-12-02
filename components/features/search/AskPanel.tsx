@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import {
   View,
@@ -60,9 +61,7 @@ export function AskPanel() {
         <View className="mt-3 pt-3 border-t border-border/40 flex-row items-center justify-between">
           <View className="flex-row items-center">
             <Sparkles size={16} color="#E0A01B" />
-            <Text className="text-xs text-muted ml-1.5">
-              Grounded in local ledger
-            </Text>
+            <Text className="text-xs text-muted ml-1.5"><T k="auto.a1a3aa0df2">{"Grounded in local ledger"}</T></Text>
           </View>
 
           <Pressable
@@ -81,9 +80,7 @@ export function AskPanel() {
                 className={`text-xs font-semibold ${
                   prompt.trim() ? "text-background" : "text-muted"
                 }`}
-              >
-                Ask
-              </Text>
+              ><T k="auto.3562777bc6">{"Ask"}</T></Text>
             )}
           </Pressable>
         </View>
@@ -91,9 +88,7 @@ export function AskPanel() {
 
       {/* Quick prompts */}
       <View className="mt-4">
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-2">
-          Quick questions
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-2"><T k="auto.7e27c9d2c7">{"Quick questions"}</T></Text>
         <View className="flex-row flex-wrap gap-2">
           {QUICK_PROMPTS.map((qp) => (
             <Pressable
@@ -119,9 +114,7 @@ export function AskPanel() {
             className="flex-row items-center bg-red-500/20 px-2.5 py-1 rounded-lg"
           >
             <RefreshCw size={12} color="#F87171" />
-            <Text className="text-xs text-red-300 font-semibold ml-1">
-              Retry
-            </Text>
+            <Text className="text-xs text-red-300 font-semibold ml-1"><T k="common.retry">{"Retry"}</T></Text>
           </Pressable>
         </View>
       )}

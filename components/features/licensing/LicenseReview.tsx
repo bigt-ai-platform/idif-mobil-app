@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable, ActivityIndicator } from "react-native";
 import type { GrantLicenseFormData } from "./GrantLicenseForm";
@@ -46,9 +47,7 @@ export function LicenseReview({
           onPress={onDone}
           className="w-full py-3.5 rounded-xl bg-amber-400active:bg-amber-600 items-center justify-center mb-3"
         >
-          <Text className="text-sm font-semibold text-background">
-            Back to project
-          </Text>
+          <Text className="text-sm font-semibold text-background"><T k="auto.bc435313ce">{"Back to project"}</T></Text>
         </Pressable>
       </View>
     );
@@ -63,52 +62,46 @@ export function LicenseReview({
           hitSlop={6}
         >
           <ArrowLeft size={16} color="#E0A01B" />
-          <Text className="text-xs text-primary font-semibold ml-1">
-            Edit terms
-          </Text>
+          <Text className="text-xs text-primary font-semibold ml-1"><T k="auto.be01d17fd1">{"Edit terms"}</T></Text>
         </Pressable>
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium">
-          Summary Review
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium"><T k="auto.f2acdeced4">{"Summary Review"}</T></Text>
       </View>
 
       <View className="bg-surface border border-border rounded-2xl p-4 gap-y-3.5">
         <View className="flex-row items-center justify-between">
-          <Text className="text-xs text-muted">Licensee</Text>
+          <Text className="text-xs text-muted"><T k="auto.5abfca265e">{"Licensee"}</T></Text>
           <Text className="text-sm font-semibold text-text">
             {licensee?.name ?? data.licenseeDid}
           </Text>
         </View>
 
         <View className="flex-row items-center justify-between">
-          <Text className="text-xs text-muted">Scope</Text>
+          <Text className="text-xs text-muted"><T k="auto.4651a34e4d">{"Scope"}</T></Text>
           <Text className="text-sm text-text font-medium">{data.scope}</Text>
         </View>
 
         <View className="flex-row items-center justify-between">
-          <Text className="text-xs text-muted">Royalty Rate</Text>
+          <Text className="text-xs text-muted"><T k="auto.770986e4f9">{"Royalty Rate"}</T></Text>
           <Text className="text-base font-semibold text-primary">
             {data.royalty}%
           </Text>
         </View>
 
         <View className="flex-row items-center justify-between">
-          <Text className="text-xs text-muted">License Type</Text>
+          <Text className="text-xs text-muted"><T k="auto.9b32845f3b">{"License Type"}</T></Text>
           <Text className="text-sm text-text">
             {data.exclusive ? "Exclusive" : "Non-exclusive"}
           </Text>
         </View>
 
         <View className="flex-row items-center justify-between">
-          <Text className="text-xs text-muted">Agreement Reference</Text>
+          <Text className="text-xs text-muted"><T k="auto.9d38cd1bbe">{"Agreement Reference"}</T></Text>
           <Text className="text-xs font-mono text-muted">{data.termsCid}</Text>
         </View>
       </View>
 
       <View className="p-3.5 rounded-xl bg-background/60 border border-amber/30">
-        <Text className="text-xs text-primary leading-5">
-          This is recorded on the chain and can only be undone by revoking.
-        </Text>
+        <Text className="text-xs text-primary leading-5"><T k="auto.5f148ae817">{"This is recorded on the chain and can only be undone by revoking."}</T></Text>
       </View>
 
       <Pressable
@@ -119,9 +112,7 @@ export function LicenseReview({
         {submitting ? (
           <ActivityIndicator size="small" color="#14110C" />
         ) : (
-          <Text className="text-sm font-semibold text-background">
-            Grant license
-          </Text>
+          <Text className="text-sm font-semibold text-background"><T k="licensing.grantLicense">{"Grant license"}</T></Text>
         )}
       </Pressable>
     </View>

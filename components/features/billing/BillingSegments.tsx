@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 
@@ -31,9 +32,7 @@ export function BillingSegments({
           className={`text-sm font-semibold ${
             currentTab === 'plans' ? 'text-primary' : 'text-muted'
           }`}
-        >
-          Plans
-        </Text>
+        ><T k="billing.plansTab">{"Plans"}</T></Text>
         {currentTab === 'plans' && (
           <View className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
         )}
@@ -47,9 +46,7 @@ export function BillingSegments({
           className={`text-sm font-semibold ${
             currentTab === 'invoices' ? 'text-primary' : 'text-muted'
           }`}
-        >
-          Invoices & Requests
-        </Text>
+        ><T k="billing.invoicesTab">{"Invoices & Requests"}</T></Text>
         {currentTab === 'invoices' && (
           <View className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary" />
         )}

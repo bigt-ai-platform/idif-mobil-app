@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable, ScrollView, Modal } from 'react-native';
 import { Avatar } from '@/components/ui/Avatar';
@@ -40,9 +41,7 @@ export function PersonPickerSheet({
 
           <ScrollView className="py-2">
             {availablePeople.length === 0 ? (
-              <Text className="text-xs text-muted px-3 py-4">
-                Enter the licensee&apos;s did:key manually below.
-              </Text>
+              <Text className="text-xs text-muted px-3 py-4"><T k="auto.c37105eeda">{"Enter the licensee's did:key manually below."}</T></Text>
             ) : null}
             {availablePeople.map((person) => {
               const isSelected = selectedDid === person.did;

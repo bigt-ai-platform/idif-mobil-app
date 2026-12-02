@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, Switch } from "react-native";
 import { PersonPickerSheet } from "./PersonPickerSheet";
@@ -62,9 +63,7 @@ export function GrantLicenseForm({
     <View className="gap-y-4">
       {/* Licensee Picker */}
       <View>
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5">
-          Licensee
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5"><T k="auto.5abfca265e">{"Licensee"}</T></Text>
         <Pressable
           onPress={() => setPickerVisible(true)}
           className="p-3.5 rounded-xl bg-surface border border-border flex-row items-center justify-between active:bg-surface/70"
@@ -84,12 +83,10 @@ export function GrantLicenseForm({
           ) : (
             <View className="flex-row items-center">
               <Users size={18} color="#A39B8F" />
-              <Text className="text-sm text-muted ml-2">
-                Choose person or organization
-              </Text>
+              <Text className="text-sm text-muted ml-2"><T k="auto.f8b1e5addd">{"Choose person or organization"}</T></Text>
             </View>
           )}
-          <Text className="text-xs font-semibold text-primary">Change</Text>
+          <Text className="text-xs font-semibold text-primary"><T k="auto.64fbd995d3">{"Change"}</T></Text>
         </Pressable>
         <TextInput
           value={manualDid}
@@ -103,17 +100,13 @@ export function GrantLicenseForm({
           className="p-3 rounded-xl bg-surface border border-border text-xs text-text font-mono mt-2"
         />
         {isBackendLive && manualDid.trim() && !isValidDidKey(manualDid.trim()) ? (
-          <Text className="text-xs text-rose-400 mt-1">
-            Enter a valid Ed25519 did:key.
-          </Text>
+          <Text className="text-xs text-rose-400 mt-1"><T k="auto.7164fec538">{"Enter a valid Ed25519 did:key."}</T></Text>
         ) : null}
       </View>
 
       {/* Scope */}
       <View>
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5">
-          Scope
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5"><T k="auto.4651a34e4d">{"Scope"}</T></Text>
         <TextInput
           value={scope}
           onChangeText={setScope}
@@ -127,9 +120,7 @@ export function GrantLicenseForm({
 
       {/* Royalty % */}
       <View>
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5">
-          Royalty %
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5"><T k="auto.aa2e1a9844">{"Royalty %"}</T></Text>
         <TextInput
           value={royaltyStr}
           onChangeText={setRoyaltyStr}
@@ -146,12 +137,8 @@ export function GrantLicenseForm({
       {/* Exclusive Switch Row */}
       <View className="p-3.5 rounded-xl bg-surface border border-border flex-row items-center justify-between">
         <View className="flex-1 mr-3">
-          <Text className="text-sm font-semibold text-text">
-            Exclusive License
-          </Text>
-          <Text className="text-xs text-muted mt-0.5">
-            No other licenses can be granted in this scope while this is active.
-          </Text>
+          <Text className="text-sm font-semibold text-text"><T k="auto.1a87fa4766">{"Exclusive License"}</T></Text>
+          <Text className="text-xs text-muted mt-0.5"><T k="auto.74ad120743">{"No other licenses can be granted in this scope while this is active."}</T></Text>
         </View>
         <Switch
           value={exclusive}
@@ -163,9 +150,7 @@ export function GrantLicenseForm({
 
       {/* Terms CID */}
       <View>
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5">
-          Terms & Agreement CID
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5"><T k="auto.51b3b04f5e">{"Terms & Agreement CID"}</T></Text>
         <TextInput
           value={terms}
           onChangeText={setTerms}
@@ -187,9 +172,7 @@ export function GrantLicenseForm({
       >
         <Text
           className={`text-sm font-semibold ${isValid ? "text-background" : "text-muted"}`}
-        >
-          Review license
-        </Text>
+        ><T k="auto.675eee3d9c">{"Review license"}</T></Text>
       </Pressable>
 
       <PersonPickerSheet

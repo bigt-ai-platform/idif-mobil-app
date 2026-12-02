@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
@@ -33,9 +34,7 @@ export function RecentActivityCard({ project }: { project: Project | null }) {
           marginBottom: 4,
         }}
       >
-        <Text style={[typography.titleSm, { color: colors.onSurface }]}>
-          Project Record
-        </Text>
+        <Text style={[typography.titleSm, { color: colors.onSurface }]}><T k="auto.7da407f542">{"Project Record"}</T></Text>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
           <Text style={[typography.labelXs, { color: colors.primary }]}>
             {confirmed ? "Confirmed" : "Pending"}
@@ -138,9 +137,7 @@ export function RecentActivityCard({ project }: { project: Project | null }) {
                   accessibilityLabel="View certificate"
                   style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
                 >
-                  <Text style={[typography.labelMd, { color: colors.primary }]}>
-                    View Certificate
-                  </Text>
+                  <Text style={[typography.labelMd, { color: colors.primary }]}><T k="auto.b97fcb61d4">{"View Certificate"}</T></Text>
                   <ExternalLink size={14} color={colors.primary} />
                 </Pressable>
               )}

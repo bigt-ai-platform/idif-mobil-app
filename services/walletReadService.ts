@@ -2,7 +2,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useLedgerStore } from '@/store/ledgerStore';
 import { buildState } from '@/domain/projectors';
 import { isBackendLive } from './backend/config';
-import { defaultL1OrderUrl } from '@/constants/chains';
+import { defaultL0Url, defaultL1OrderUrl } from '@/constants/chains';
 import { hexToBytes } from './backend/did';
 import { PERSONA_BASE_BALANCES } from '@/data/demoPersonaBalances';
 import type { WalletFile } from './walletFileService';
@@ -12,6 +12,13 @@ export interface WalletBalances {
   availableUsd: number;
   /** False when the balance can only be read in the companion wallet. */
   balanceKnown: boolean;
+  /** BIG held on L0 (settlement chain). */
+  l0Big: number;
+  /** BIG held on the L1 order-match chain. */
+  l1Big: number;
+  /** Whether the corresponding chain answered the balance query. */
+  l0Known: boolean;
+  l1Known: boolean;
   projectTokens: Array<{
     tokenId: string;
     tokenName: string;
@@ -92,6 +99,31 @@ async function fetchOrderBalances(file: WalletFile): Promise<OrderBalancesPayloa
   return null;
 }
 
+/** BIG held on L0 (settlement). Read-only; writes stay on the wallet's rail. */
+async function fetchL0Balances(file: WalletFile): Promise<OrderBalancesPayload | null> {
+  const hashes = await walletHash160s(file);
+  if (hashes.length === 0) return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8_000);
+  try {
+    const response = await fetch(`${defaultL0Url()}/getBalances`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(hashes),
+      signal: controller.signal,
+    });
+    if (response.ok) {
+      const data = (await response.json()) as OrderBalancesPayload;
+      if (Array.isArray(data.balance)) return data;
+    }
+  } catch {
+    // Balance is unknown; the wallet still shows the other chain.
+  } finally {
+    clearTimeout(timer);
+  }
+  return null;
+}
+
 export const walletReadService = {
   async getBalances(did?: string): Promise<WalletBalances> {
     const activeDid = did ?? useAuthStore.getState().activeDid;
@@ -100,19 +132,33 @@ export const walletReadService = {
 
     let baseBig = 0;
     let balanceKnown = false;
+    let l0Big = 0;
+    let l1Big = 0;
+    let l0Known = false;
+    let l1Known = false;
+    let orderData: OrderBalancesPayload | null = null;
     if (!isBackendLive) {
       baseBig = PERSONA_BASE_BALANCES[activeDid] ?? 5000;
+      l0Big = baseBig;
+      l0Known = true;
       balanceKnown = true;
     } else {
       const { useWalletStore } = await import('@/store/walletStore');
       const wallet = useWalletStore.getState().wallet;
       if (wallet) {
-        const data = await fetchOrderBalances(wallet);
-        const onChain = decodeBig(data);
-        if (onChain !== null) {
-          baseBig = onChain;
-          balanceKnown = true;
-        }
+        const [order, l0] = await Promise.all([
+          fetchOrderBalances(wallet),
+          fetchL0Balances(wallet),
+        ]);
+        orderData = order;
+        const orderBig = decodeBig(order);
+        const mainBig = decodeBig(l0);
+        l0Known = mainBig !== null;
+        l1Known = orderBig !== null;
+        l0Big = mainBig ?? 0;
+        l1Big = orderBig ?? 0;
+        baseBig = l0Big + l1Big;
+        balanceKnown = l0Known || l1Known;
       }
     }
     const bigToUsdRate = 0.5;
@@ -125,9 +171,7 @@ export const walletReadService = {
     const byToken = new Map<string, WalletBalances['projectTokens'][number]>();
     let orderKnown = false;
     if (isBackendLive) {
-      const { useWalletStore } = await import('@/store/walletStore');
-      const wallet = useWalletStore.getState().wallet;
-      const data = wallet ? await fetchOrderBalances(wallet) : null;
+      const data = orderData;
       orderKnown = data !== null;
       for (const row of data?.balance ?? []) {
         const tokenId = String(row.tokenHex ?? row.tokenid ?? '').toLowerCase();
@@ -233,6 +277,10 @@ export const walletReadService = {
       availableBig: baseBig,
       availableUsd: Math.round(baseBig * bigToUsdRate),
       balanceKnown,
+      l0Big,
+      l1Big,
+      l0Known,
+      l1Known,
       projectTokens,
     };
   },
@@ -248,6 +296,8 @@ export const walletReadService = {
       totalBig,
       totalUsd: Math.round(totalBig * 0.5),
       balanceKnown: balances.balanceKnown,
+      l0Big: balances.l0Big,
+      l1Big: balances.l1Big,
       projectTokens: balances.projectTokens,
     };
   },

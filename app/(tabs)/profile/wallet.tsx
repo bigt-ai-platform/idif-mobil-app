@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, ScrollView, StatusBar, Text, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -37,6 +38,10 @@ export default function WalletScreen() {
     availableBig: 0,
     availableUsd: 0,
     balanceKnown: false,
+    l0Big: 0,
+    l1Big: 0,
+    l0Known: false,
+    l1Known: false,
     projectTokens: [],
   });
   const [filter, setFilter] = useState<ActivityFilterKey>('all');
@@ -84,9 +89,26 @@ export default function WalletScreen() {
           amountUsd={balances.balanceKnown ? balances.availableUsd : null}
         />
 
-        <Text className="text-center text-stone-500 text-xs mb-3">
-          IDIF does not hold your funds.
-        </Text>
+        <Text className="text-center text-stone-500 text-xs mb-3"><T k="auto.02d1c4432f">{"IDIF does not hold your funds."}</T></Text>
+
+        <View className="mb-5 p-4 rounded-2xl bg-surface/60 border border-border/60 gap-2">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs font-semibold text-muted uppercase tracking-wider">
+              <T k="wallet.l0Balance">{"L0 balance"}</T>
+            </Text>
+            <Text className="text-sm text-text font-semibold">
+              {balances.l0Known ? `${balances.l0Big.toLocaleString()} BIG` : '—'}
+            </Text>
+          </View>
+          <View className="flex-row items-center justify-between">
+            <Text className="text-xs font-semibold text-muted uppercase tracking-wider">
+              <T k="wallet.l1OrderBalance">{"L1 order balance"}</T>
+            </Text>
+            <Text className="text-sm text-text font-semibold">
+              {balances.l1Known ? `${balances.l1Big.toLocaleString()} BIG` : '—'}
+            </Text>
+          </View>
+        </View>
 
         {/* Minimal Security Status */}
         <WalletLockStatus />
@@ -97,10 +119,8 @@ export default function WalletScreen() {
           className="mb-5 p-4 rounded-2xl bg-surface/60 border border-border/60 active:opacity-85"
         >
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs font-semibold text-muted uppercase tracking-wider">
-              Wallet File
-            </Text>
-            <Text className="text-xs text-primary font-semibold">Manage</Text>
+            <Text className="text-xs font-semibold text-muted uppercase tracking-wider"><T k="auto.b6bcfdd0d1">{"Wallet File"}</T></Text>
+            <Text className="text-xs text-primary font-semibold"><T k="auto.bf58d17e56">{"Manage"}</T></Text>
           </View>
           <Text className="mt-2 text-sm text-text font-mono" numberOfLines={1}>
             {hasWalletFile && walletAddress
@@ -123,9 +143,7 @@ export default function WalletScreen() {
         {/* Activity & Transactions */}
         <View className="mt-1">
           <View className="flex-row items-center justify-between mb-2.5">
-            <Text className="text-xs font-semibold text-muted uppercase tracking-wider">
-              Recent Activity
-            </Text>
+            <Text className="text-xs font-semibold text-muted uppercase tracking-wider"><T k="auto.8aebf36d41">{"Recent Activity"}</T></Text>
             {filteredActivities.length > 0 && (
               <View className="px-2 py-0.5 rounded-full bg-surface-variant border border-border/50">
                 <Text className="text-[11px] text-muted font-medium">
@@ -139,12 +157,8 @@ export default function WalletScreen() {
 
           {filteredActivities.length === 0 ? (
             <View className="p-6 rounded-2xl bg-surface/40 border border-border/40 items-center">
-              <Text className="text-sm font-medium text-text mb-1">
-                No transactions found
-              </Text>
-              <Text className="text-xs text-muted text-center">
-                Transactions in this category will appear here.
-              </Text>
+              <Text className="text-sm font-medium text-text mb-1"><T k="auto.d60c045dd2">{"No transactions found"}</T></Text>
+              <Text className="text-xs text-muted text-center"><T k="auto.8ef94aa701">{"Transactions in this category will appear here."}</T></Text>
             </View>
           ) : (
             <View className="bg-surface/60 border border-border/60 rounded-2xl overflow-hidden">

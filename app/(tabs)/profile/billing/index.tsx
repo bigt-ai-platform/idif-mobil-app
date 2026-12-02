@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import {
   View,
@@ -195,9 +196,7 @@ export default function BillingScreen() {
               onPress={handleActivateDemoPlan}
               className="mb-4 rounded-xl border border-emerald-700 bg-emerald-950/40 px-4 py-3"
             >
-              <Text className="text-xs font-bold text-emerald-300">
-                E2E: Activate demo Freelancer plan
-              </Text>
+              <Text className="text-xs font-bold text-emerald-300"><T k="auto.95ef38ff4a">{"E2E: Activate demo Freelancer plan"}</T></Text>
             </TouchableOpacity>
           ) : null}
 

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useRef, useCallback } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { BottomSheetModal, BottomSheetBackdrop, BottomSheetView } from '@gorhom/bottom-sheet';
@@ -51,7 +52,7 @@ export function SortViewBar({
             accessibilityRole="button"
             accessibilityLabel={`Sort by: ${SORT_LABELS[sortKey]}`}
           >
-            <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: '#9D8F7A' }}>Sort: </Text>
+            <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: '#9D8F7A' }}><T k="auto.8b335a234e">{"Sort:"}</T></Text>
             <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 11, color: '#E9E1D8' }}>{SORT_LABELS[sortKey]}</Text>
             <ArrowUpDown size={12} color="#FFBB39" />
           </Pressable>
@@ -84,7 +85,7 @@ export function SortViewBar({
         backdropComponent={renderBackdrop}
       >
         <BottomSheetView style={{ padding: 20, gap: 4 }}>
-          <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, color: '#E9E1D8', marginBottom: 12 }}>Sort Files</Text>
+          <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, color: '#E9E1D8', marginBottom: 12 }}><T k="auto.0251b8991d">{"Sort Files"}</T></Text>
           {SORT_OPTIONS.map((option) => (
             <Pressable
               key={option.key}

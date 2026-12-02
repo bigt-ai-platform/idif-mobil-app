@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -107,7 +108,7 @@ export default function PersonProfileScreen(): React.JSX.Element {
             {targetDid}
           </Text>
           {loading ? (
-            <Text className="mt-2 text-xs text-muted">Loading profile…</Text>
+            <Text className="mt-2 text-xs text-muted"><T k="auto.548faadd6e">{"Loading profile…"}</T></Text>
           ) : null}
           <View className="mt-3 flex-row items-center gap-2">
             <FollowButton targetDid={targetDid} />
@@ -124,26 +125,20 @@ export default function PersonProfileScreen(): React.JSX.Element {
 
         {isBlocked ? (
           <View className="mt-6 rounded-xl border border-red-800/50 bg-red-950/30 p-4">
-            <Text className="text-xs text-red-400">
-              You blocked this person. Their content is hidden on this device.
-            </Text>
+            <Text className="text-xs text-red-400"><T k="auto.ddb63748e7">{"You blocked this person. Their content is hidden on this device."}</T></Text>
           </View>
         ) : null}
 
         {role ? (
           <View className="mt-6">
-            <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-              Role
-            </Text>
+            <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted"><T k="collaboration.role">{"Role"}</T></Text>
             <Chip label={String(role)} selected />
           </View>
         ) : null}
 
         {skills.length > 0 ? (
           <View className="mt-5">
-            <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-              Skills
-            </Text>
+            <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted"><T k="auto.e09212c7d3">{"Skills"}</T></Text>
             <View className="flex-row flex-wrap gap-2">
               {skills.map((skill) => (
                 <Chip key={skill} label={skill} />
@@ -154,9 +149,7 @@ export default function PersonProfileScreen(): React.JSX.Element {
 
         {profile?.experience ? (
           <View className="mt-5">
-            <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-              Experience
-            </Text>
+            <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted"><T k="auto.5b5aafe6b9">{"Experience"}</T></Text>
             <Text className="text-sm leading-5 text-text">{profile.experience}</Text>
           </View>
         ) : null}
@@ -166,7 +159,7 @@ export default function PersonProfileScreen(): React.JSX.Element {
             Public claims ({ips.length})
           </Text>
           {ips.length === 0 ? (
-            <Text className="text-xs text-muted">No public IP registrations.</Text>
+            <Text className="text-xs text-muted"><T k="auto.329a033f5e">{"No public IP registrations."}</T></Text>
           ) : (
             ips.slice(0, 8).map((asset) => (
               <Text
@@ -190,7 +183,7 @@ export default function PersonProfileScreen(): React.JSX.Element {
             Public projects ({projects.length})
           </Text>
           {projects.length === 0 ? (
-            <Text className="text-xs text-muted">No public projects.</Text>
+            <Text className="text-xs text-muted"><T k="auto.12f518e035">{"No public projects."}</T></Text>
           ) : (
             projects.slice(0, 8).map((project) => (
               <Text

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text } from 'react-native';
 
@@ -23,9 +24,7 @@ export function StorageMeter({ usedBytes, totalBytes }: StorageMeterProps): Reac
     <View style={{ gap: 14 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ gap: 2 }}>
-          <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 15, color: '#E9E1D8' }}>
-            IDIF Decentralized Vault
-          </Text>
+          <Text style={{ fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 15, color: '#E9E1D8' }}><T k="auto.553139ad6e">{"IDIF Decentralized Vault"}</T></Text>
           <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 12, color: '#9D8F7A' }}>
             {formatBytes(freeBytes)} remaining of {formatBytes(totalBytes)}
           </Text>

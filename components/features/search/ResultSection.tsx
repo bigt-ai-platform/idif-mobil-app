@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 
@@ -26,7 +27,7 @@ export function ResultSection({
         </Text>
         {showSeeAll && count > 3 && onSeeAll && (
           <Pressable onPress={onSeeAll} hitSlop={6}>
-            <Text className="text-xs text-primary font-medium">See all</Text>
+            <Text className="text-xs text-primary font-medium"><T k="search.seeAll">{"See all"}</T></Text>
           </Pressable>
         )}
       </View>

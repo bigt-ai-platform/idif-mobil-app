@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import { View, Text, Pressable } from "react-native";
 
@@ -28,7 +29,7 @@ export function PostBody({ body }: PostBodyProps) {
           className="mt-1"
           hitSlop={6}
         >
-          <Text className="text-xs text-primary font-medium">Show more</Text>
+          <Text className="text-xs text-primary font-medium"><T k="feed.showMore">{"Show more"}</T></Text>
         </Pressable>
       )}
     </View>

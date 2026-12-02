@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Check, FileText, X } from 'lucide-react-native';
@@ -64,7 +65,7 @@ export function FileRow({ file, onRemove, onRetry }: FileRowProps): React.JSX.El
             </Text>
             {file.status === 'failed' && onRetry ? (
               <Pressable onPress={() => onRetry(file.id)} accessibilityRole="button" accessibilityLabel={`Retry upload for ${file.name}`}>
-                <Text style={{ color: '#FFBB39', fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>Retry</Text>
+                <Text style={{ color: '#FFBB39', fontFamily: 'Inter_600SemiBold', fontSize: 11 }}><T k="common.retry">{"Retry"}</T></Text>
               </Pressable>
             ) : null}
           </View>
@@ -73,7 +74,7 @@ export function FileRow({ file, onRemove, onRetry }: FileRowProps): React.JSX.El
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
             <Check size={14} color="#61DE97" />
-            <Text style={{ color: '#61DE97', fontFamily: 'Inter_600SemiBold', fontSize: 11 }}>Encrypted &amp; Ready</Text>
+            <Text style={{ color: '#61DE97', fontFamily: 'Inter_600SemiBold', fontSize: 11 }}><T k="auto.bff0976e30">{"Encrypted & Ready"}</T></Text>
           </View>
           <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_400Regular', fontSize: 11 }}>{file.progress}%</Text>
         </View>

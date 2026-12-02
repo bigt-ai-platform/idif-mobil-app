@@ -62,6 +62,9 @@ if [ "$MODE" = "live" ]; then
   export EXPO_PUBLIC_APP_ENV=preview
   export EXPO_PUBLIC_E2E=1
   export EXPO_PUBLIC_PLAN_PURCHASE_MODE=external-us
+  # Playwright talks to the relay/chain node directly in the infra specs.
+  export BIGT_AI_L1_URL="${BIGT_AI_L1_URL:-http://127.0.0.1:10091}"
+  export IDIF_CONFIRM_TOKEN="${IDIF_CONFIRM_TOKEN:-local-dev-idif-confirm}"
 
   # The application spec needs a project owned by a different DID. Seed one
   # through the same auth/indexer path the app uses, then pass its title to
@@ -106,6 +109,11 @@ export WEB_PORT="$PORT"
 SERVER_PID=""
 cleanup() {
   if [ -n "$SERVER_PID" ]; then kill "$SERVER_PID" 2>/dev/null || true; fi
+  rm -f "$E2E_DIR/.auth/user.json" "$E2E_DIR/.auth/live-owner.json"
+  if [ "$MODE" = "live" ] && [ "${E2E_KEEP_INFRA:-0}" != "1" ]; then
+    echo "[e2e] cleaning up live infrastructure (set E2E_KEEP_INFRA=1 to keep it)..."
+    (cd "$ROOT" && ./e2e/infra.sh clean) || true
+  fi
 }
 trap cleanup EXIT
 

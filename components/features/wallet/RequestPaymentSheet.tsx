@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import {
   View,
@@ -144,7 +145,7 @@ export function RequestPaymentSheet({
 
               <View className="w-full bg-background/50 border border-border/40 rounded-xl p-3 gap-y-2 mt-2">
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-xs text-muted">Recipient Address</Text>
+                  <Text className="text-xs text-muted"><T k="auto.309f24b4f6">{"Recipient Address"}</T></Text>
                   <Pressable
                     onPress={() => handleCopy(activeDid, "Address")}
                     className="flex-row items-center"
@@ -158,7 +159,7 @@ export function RequestPaymentSheet({
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-xs text-muted">Amount</Text>
+                  <Text className="text-xs text-muted"><T k="billing.amount">{"Amount"}</T></Text>
                   <Pressable
                     onPress={() =>
                       handleCopy(
@@ -177,7 +178,7 @@ export function RequestPaymentSheet({
                 </View>
 
                 <View className="flex-row items-center justify-between">
-                  <Text className="text-xs text-muted">Memo</Text>
+                  <Text className="text-xs text-muted"><T k="auto.1fd79b9555">{"Memo"}</T></Text>
                   <Pressable
                     onPress={() => handleCopy(createdRequest.memo, "Memo")}
                     className="flex-row items-center"
@@ -196,17 +197,13 @@ export function RequestPaymentSheet({
                 className="w-full py-3 rounded-xl bg-amber-400 active:bg-amber-600 flex-row items-center justify-center mt-2"
               >
                 <Share2 size={16} color="#14110C" />
-                <Text className="text-xs font-semibold text-background ml-1.5">
-                  Share Request
-                </Text>
+                <Text className="text-xs font-semibold text-background ml-1.5"><T k="auto.aab206f712">{"Share Request"}</T></Text>
               </Pressable>
             </View>
           ) : (
             <View className="py-4 gap-y-3.5">
               <View>
-                <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1">
-                  Amount
-                </Text>
+                <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1"><T k="billing.amount">{"Amount"}</T></Text>
                 <TextInput
                   value={amountStr}
                   onChangeText={setAmountStr}
@@ -218,9 +215,7 @@ export function RequestPaymentSheet({
               </View>
 
               <View>
-                <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1">
-                  Token
-                </Text>
+                <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1"><T k="billing.token">{"Token"}</T></Text>
                 <TextInput
                   value={token}
                   onChangeText={setToken}
@@ -231,9 +226,7 @@ export function RequestPaymentSheet({
               </View>
 
               <View>
-                <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1">
-                  Memo
-                </Text>
+                <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1"><T k="auto.1fd79b9555">{"Memo"}</T></Text>
                 <TextInput
                   value={memo}
                   onChangeText={setMemo}
@@ -244,9 +237,7 @@ export function RequestPaymentSheet({
               </View>
 
               <View>
-                <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1">
-                  Due Date
-                </Text>
+                <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1"><T k="auto.a1b308ec70">{"Due Date"}</T></Text>
                 <TextInput
                   value={dueDate}
                   onChangeText={setDueDate}
@@ -272,9 +263,7 @@ export function RequestPaymentSheet({
                     className={`text-sm font-semibold ${
                       isValid ? "text-background" : "text-muted"
                     }`}
-                  >
-                    Create request
-                  </Text>
+                  ><T k="auto.336f964658">{"Create request"}</T></Text>
                 )}
               </Pressable>
             </View>

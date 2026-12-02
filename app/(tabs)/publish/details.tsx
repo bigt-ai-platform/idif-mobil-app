@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useForm, useWatch } from 'react-hook-form';
@@ -83,24 +84,20 @@ export default function PublishDetailsScreen() {
             <PublishDetailsIntro draft={draft} />
             <PublishDetailsFields control={control} errors={errors} />
             <View style={{ marginTop: 20, gap: 12 }}>
-              <Text className="font-semibold text-text">License</Text>
+              <Text className="font-semibold text-text"><T k="legal.license">{"License"}</T></Text>
               <View className="flex-row flex-wrap gap-2">
                 {(['proprietary', 'open', 'custom'] as const).map((license) => <Chip key={license} label={license[0].toUpperCase() + license.slice(1)} selected={(values.license ?? draft.license) === license} onPress={() => setValue('license', license, { shouldValidate: true })} />)}
               </View>
-              <Text className="font-semibold text-text">Jurisdictions</Text>
+              <Text className="font-semibold text-text"><T k="auto.f5c46b8a7a">{"Jurisdictions"}</T></Text>
               <View className="flex-row flex-wrap gap-2">
                 {(['US','EP','GB','DE','CN','IN','CA','AU','JP','KR'] as const).map((country) => <Chip key={country} label={country} selected={(values.jurisdictions ?? draft.jurisdictions).includes(country)} onPress={() => { const selected = (values.jurisdictions ?? draft.jurisdictions) as (typeof country)[]; setValue('jurisdictions', (selected.includes(country) ? selected.filter((v) => v !== country) : [...selected, country]) as any, { shouldValidate: true }); }} />)}
               </View>
-              <Text className="font-semibold text-text">Co-authors (handle or DID)</Text>
+              <Text className="font-semibold text-text"><T k="auto.2e951821a4">{"Co-authors (handle or DID)"}</T></Text>
               <Input value={(values.coAuthors ?? draft.coAuthors).join(', ')} onChangeText={(text) => setValue('coAuthors', text.split(',').map((v) => v.trim()).filter(Boolean), { shouldValidate: true })} placeholder="@handle, did:idif:..." />
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9, padding: 12, borderRadius: 10, backgroundColor: '#110E09', marginTop: 18 }}>
-              <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold', fontSize: 12, flex: 1 }}>
-Visibility is metadata
-              </Text>
-              <Text style={{ color: '#61DE97', fontFamily: 'Inter_600SemiBold', fontSize: 10 }}>
-Files are not encrypted
-              </Text>
+              <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold', fontSize: 12, flex: 1 }}><T k="auto.b957e3d61a">{"Visibility is metadata"}</T></Text>
+              <Text style={{ color: '#61DE97', fontFamily: 'Inter_600SemiBold', fontSize: 10 }}><T k="auto.794fcc7092">{"Files are not encrypted"}</T></Text>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>

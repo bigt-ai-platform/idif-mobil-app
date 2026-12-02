@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { Folder, ChevronRight, Cpu, Microchip, Network, Award } from 'lucide-react-native';
@@ -58,7 +59,7 @@ export function FolderTile({ folder, onPress, selected = false }: FolderTileProp
         </View>
         {selected ? (
           <View style={{ backgroundColor: 'rgba(255,187,57,0.2)', paddingHorizontal: 7, paddingVertical: 2.5, borderRadius: 6 }}>
-            <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#FFBB39' }}>Active</Text>
+            <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#FFBB39' }}><T k="collaboration.active">{"Active"}</T></Text>
           </View>
         ) : null}
       </View>

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, Alert } from "react-native";
 import {
@@ -149,13 +150,13 @@ function DevSectionBody() {
             onPress={() => handleFastForward(7)}
             className="flex-1 py-2 rounded-lg bg-[#1D1A16] border border-[#35302A] items-center"
           >
-            <Text className="text-white text-xs font-semibold">+7 Days</Text>
+            <Text className="text-white text-xs font-semibold"><T k="auto.ff923c8870">{"+7 Days"}</T></Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={() => handleFastForward(30)}
             className="flex-1 py-2 rounded-lg bg-[#1D1A16] border border-[#35302A] items-center"
           >
-            <Text className="text-white text-xs font-semibold">+30 Days</Text>
+            <Text className="text-white text-xs font-semibold"><T k="auto.efe0c00974">{"+30 Days"}</T></Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleResetClock}
@@ -180,11 +181,9 @@ function DevSectionBody() {
       >
         <View className="flex-row items-center gap-2">
           <Icon icon={Layers} size={16} color="#FFBB39" />
-          <Text className="text-white text-sm font-medium">
-            State Gallery (Audit Preview)
-          </Text>
+          <Text className="text-white text-sm font-medium"><T k="auto.b933b20e32">{"State Gallery (Audit Preview)"}</T></Text>
         </View>
-        <Text className="text-primary text-xs font-semibold">Open →</Text>
+        <Text className="text-primary text-xs font-semibold"><T k="auto.6f4789b025">{"Open →"}</T></Text>
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -197,7 +196,7 @@ function DevSectionBody() {
             {t("moderation.queueTitle", "Moderation queue (dev)")}
           </Text>
         </View>
-        <Text className="text-primary text-xs font-semibold">Open →</Text>
+        <Text className="text-primary text-xs font-semibold"><T k="auto.6f4789b025">{"Open →"}</T></Text>
       </TouchableOpacity>
 
       <TouchableOpacity
@@ -220,9 +219,7 @@ function DevSectionBody() {
         }}
         className="p-4 border-t border-[#35302A] flex-row items-center justify-between active:bg-[#1D1A16]"
       >
-        <Text className="text-amber-400 text-sm font-semibold">
-          Reset Local Store Data
-        </Text>
+        <Text className="text-amber-400 text-sm font-semibold"><T k="auto.9675a2a176">{"Reset Local Store Data"}</T></Text>
         <Icon icon={Trash2} size={16} color="#FFBB39" />
       </TouchableOpacity>
 

@@ -14,7 +14,10 @@ export function appUrl(): string {
 }
 
 /** Walk the first-run onboarding + registration flow. */
-export async function registerAccount(page: Page): Promise<void> {
+export async function registerAccount(
+  page: Page,
+  identity: { name?: string; email?: string; handle?: string } = {},
+): Promise<void> {
   // The first Chromium load after a fresh export can be slow; retry the
   // document instead of treating a not-yet-hydrated page as missing UI. Some
   // runs land on the sign-in screen when onboarding was already seen.
@@ -62,9 +65,9 @@ export async function registerAccount(page: Page): Promise<void> {
   }
   await page.getByText('Create Account', { exact: true }).click({ timeout: 90_000 });
 
-  await page.getByPlaceholder('Your full name').fill('E2E User');
-  await page.getByPlaceholder('you@example.com').fill('e2e@example.com');
-  await page.getByPlaceholder('your.handle').fill('e2e.user');
+  await page.getByPlaceholder('Your full name').fill(identity.name ?? 'E2E User');
+  await page.getByPlaceholder('you@example.com').fill(identity.email ?? 'e2e@example.com');
+  await page.getByPlaceholder('your.handle').fill(identity.handle ?? 'e2e.user');
 
   await page.getByText('I am 18 years of age or older').click();
   await page.getByText(/I agree to the Terms of Service/).click();
@@ -165,6 +168,11 @@ export async function publishIdea(page: Page, title: string): Promise<string> {
   const ipId = new URL(page.url()).searchParams.get('ipId');
   if (!ipId) throw new Error('publish success URL has no ipId');
   return ipId;
+}
+
+/** Current dai session token stored by the web build (AsyncStorage → localStorage). */
+export async function sessionToken(page: Page): Promise<string | null> {
+  return page.evaluate(() => window.localStorage.getItem('idif_session_token'));
 }
 
 export async function launchBrowser(): Promise<Awaited<ReturnType<typeof chromium.launch>>> {

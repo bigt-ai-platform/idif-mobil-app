@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 /**
  * Full wallet-file key management.
  *
@@ -272,13 +273,9 @@ export default function WalletKeysScreen(): React.JSX.Element {
           <Card className="p-5 gap-3">
             <View className="flex-row items-center gap-2">
               <Icon icon={ShieldCheck} size={20} color="#E0A01B" />
-              <Text className="text-text text-base font-semibold">No wallet yet</Text>
+              <Text className="text-text text-base font-semibold"><T k="auto.06cc94f2fe">{"No wallet yet"}</T></Text>
             </View>
-            <Text className="text-muted text-sm leading-5">
-              Create a full wallet file with a post-quantum Bigtangle key and an Ethereum key.
-              The password protects the exported file and the stored wallet; on mobile it is
-              optional and the device credential can also unlock an unprotected wallet.
-            </Text>
+            <Text className="text-muted text-sm leading-5"><T k="auto.0fb68c267c">{"Create a full wallet file with a post-quantum BIGT-AI key and an Ethereum key. The password protects the exported file and the stored wallet; on mobile it is optional and the device credential can also unlock an unprotected wallet."}</T></Text>
             <View className="gap-2">
               <Text className="text-[11px] font-semibold uppercase tracking-wider text-muted">
                 Wallet password {web ? '(required on web)' : '(optional)'}
@@ -340,9 +337,7 @@ export default function WalletKeysScreen(): React.JSX.Element {
               <>
                 {passwordProtected ? (
                   <>
-                    <Text className="text-muted text-xs leading-4">
-                      This wallet is password-protected. Enter its password to load the keys.
-                    </Text>
+                    <Text className="text-muted text-xs leading-4"><T k="auto.cac4bc1c4f">{"This wallet is password-protected. Enter its password to load the keys."}</T></Text>
                     <TextInput
                       value={unlockPassword}
                       onChangeText={setUnlockPassword}
@@ -362,10 +357,7 @@ export default function WalletKeysScreen(): React.JSX.Element {
                   </>
                 ) : (
                   <>
-                    <Text className="text-muted text-xs leading-4">
-                      Unlock with the device credential to load the keys. Nothing can be signed while
-                      the wallet is locked.
-                    </Text>
+                    <Text className="text-muted text-xs leading-4"><T k="auto.642859e9b1">{"Unlock with the device credential to load the keys. Nothing can be signed while the wallet is locked."}</T></Text>
                     <Button
                       label="Unlock with device"
                       onPress={() => void handleUnlock()}
@@ -382,7 +374,7 @@ export default function WalletKeysScreen(): React.JSX.Element {
                     <Text className="text-[10px] uppercase tracking-wider text-muted font-semibold">
                       {k.role === 'ethereum' || k.keyType === 'EC'
                         ? 'Ethereum (EC)'
-                        : 'Bigtangle (PQ)'}
+                        : 'BIGT-AI (PQ)'}
                     </Text>
                     <CopyRow
                       label="Address"
@@ -436,10 +428,8 @@ export default function WalletKeysScreen(): React.JSX.Element {
 
         {showSetPassword && isUnlocked ? (
           <Card className="p-5 gap-3">
-            <Text className="text-text text-sm font-semibold">Set a wallet password</Text>
-            <Text className="text-muted text-xs leading-4">
-              The password scrypt-encrypts the wallet file and is required to unlock it from now on.
-            </Text>
+            <Text className="text-text text-sm font-semibold"><T k="auto.f3cb7c3cf8">{"Set a wallet password"}</T></Text>
+            <Text className="text-muted text-xs leading-4"><T k="auto.9494efdb78">{"The password scrypt-encrypts the wallet file and is required to unlock it from now on."}</T></Text>
             <TextInput
               value={newPassword}
               onChangeText={setNewPassword}
@@ -483,11 +473,8 @@ export default function WalletKeysScreen(): React.JSX.Element {
 
         {pendingLoad ? (
           <Card className="p-5 gap-3">
-            <Text className="text-text text-sm font-semibold">Load password-protected wallet</Text>
-            <Text className="text-muted text-xs leading-4">
-              Enter the password for this wallet file. On web a password is also required for
-              unencrypted files so the stored copy is protected.
-            </Text>
+            <Text className="text-text text-sm font-semibold"><T k="auto.810cdaf9dc">{"Load password-protected wallet"}</T></Text>
+            <Text className="text-muted text-xs leading-4"><T k="auto.3aab59cddf">{"Enter the password for this wallet file. On web a password is also required for unencrypted files so the stored copy is protected."}</T></Text>
             <TextInput
               value={loadPassword}
               onChangeText={setLoadPassword}
@@ -526,7 +513,7 @@ export default function WalletKeysScreen(): React.JSX.Element {
         {importKind ? (
           <Card className="p-5 gap-3">
             <Text className="text-text text-sm font-semibold">
-              Import {importKind === 'EC' ? 'Ethereum (EC)' : 'Bigtangle (PQ)'} private key
+              Import {importKind === 'EC' ? 'Ethereum (EC)' : 'BIGT-AI (PQ)'} private key
             </Text>
             <TextInput
               value={keyInput}
@@ -582,10 +569,7 @@ export default function WalletKeysScreen(): React.JSX.Element {
 
         <View className="flex-row items-start gap-2 px-1">
           <Icon icon={KeyRound} size={14} color="#7A7265" />
-          <Text className="flex-1 text-[11px] leading-4 text-stone-500">
-            Wallet files are stored on this device and unlocked with your PIN, fingerprint or
-            face.
-          </Text>
+          <Text className="flex-1 text-[11px] leading-4 text-stone-500"><T k="auto.0f8da4b9b9">{"Wallet files are stored on this device and unlocked with your PIN, fingerprint or face."}</T></Text>
         </View>
       </ScrollView>
     </SafeAreaView>

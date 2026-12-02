@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useEffect, useState } from "react";
 import {
   View,
@@ -297,9 +298,7 @@ export function WorklogScreen() {
               fontSize: 16,
               color: colors.text,
             }}
-          >
-            Log New Contribution
-          </Text>
+          ><T k="auto.edb251a0a2">{"Log New Contribution"}</T></Text>
 
           <View>
             <Text
@@ -309,9 +308,7 @@ export function WorklogScreen() {
                 color: colors.muted,
                 marginBottom: 6,
               }}
-            >
-              Project
-            </Text>
+            ><T k="auto.f6f4da8d93">{"Project"}</T></Text>
             {projects.length ? (
               <ScrollView
                 horizontal
@@ -354,9 +351,7 @@ export function WorklogScreen() {
                   fontSize: 13,
                   color: colors.muted,
                 }}
-              >
-                No projects yet. Create or join a project to log work.
-              </Text>
+              ><T k="auto.86f5434f46">{"No projects yet. Create or join a project to log work."}</T></Text>
             )}
           </View>
 
@@ -368,9 +363,7 @@ export function WorklogScreen() {
                 color: colors.muted,
                 marginBottom: 6,
               }}
-            >
-              Description of Work
-            </Text>
+            ><T k="auto.5c5e4267fd">{"Description of Work"}</T></Text>
             <TextInput
               value={description}
               onChangeText={setDescription}
@@ -401,9 +394,7 @@ export function WorklogScreen() {
                 color: colors.muted,
                 marginBottom: 6,
               }}
-            >
-              Hours Worked
-            </Text>
+            ><T k="auto.5129e3147e">{"Hours Worked"}</T></Text>
             <TextInput
               value={hours}
               onChangeText={setHours}
@@ -451,9 +442,7 @@ export function WorklogScreen() {
               fontSize: 16,
               color: colors.text,
             }}
-          >
-            Recent Worklogs
-          </Text>
+          ><T k="auto.f61d029bbf">{"Recent Worklogs"}</T></Text>
           {worklogs.length ? (
             worklogs.map((entry) => (
               <View
@@ -511,9 +500,7 @@ export function WorklogScreen() {
                 fontSize: 13,
                 color: colors.muted,
               }}
-            >
-              No worklogs recorded for active identity.
-            </Text>
+            ><T k="auto.25d36098fb">{"No worklogs recorded for active identity."}</T></Text>
           )}
         </View>
 
@@ -534,9 +521,7 @@ export function WorklogScreen() {
               fontSize: 16,
               color: colors.text,
             }}
-          >
-            Verify Payout Receipt
-          </Text>
+          ><T k="auto.e7f570773b">{"Verify Payout Receipt"}</T></Text>
           <TextInput
             value={txRef}
             onChangeText={setTxRef}
@@ -564,9 +549,7 @@ export function WorklogScreen() {
                 color: colors.muted,
                 marginBottom: 6,
               }}
-            >
-              Payout Amount (BIG)
-            </Text>
+            ><T k="auto.87ddc25d56">{"Payout Amount (BIG)"}</T></Text>
             <TextInput
               value={payoutAmount}
               onChangeText={setPayoutAmount}
@@ -611,9 +594,7 @@ export function WorklogScreen() {
                 fontSize: 13,
                 color: colors.muted,
               }}
-            >
-              Settlement Status
-            </Text>
+            ><T k="auto.042dc08bcd">{"Settlement Status"}</T></Text>
             <StatusBadge
               status={verification === "Verified" ? "protected" : "pending"}
               label={verification}
@@ -698,10 +679,7 @@ export function PeopleScreen() {
               lineHeight: 16,
               color: colors.muted,
             }}
-          >
-            This directory lists people in your shared workspaces. Open a
-            profile from the feed or search to see a public account.
-          </Text>
+          ><T k="auto.519081a34a">{"This directory lists people in your shared workspaces. Open a profile from the feed or search to see a public account."}</T></Text>
         ) : null}
 
         <View
@@ -810,9 +788,7 @@ export function PeopleScreen() {
                     fontSize: 12,
                     color: colors.primary,
                   }}
-                >
-                  View profile
-                </Text>
+                ><T k="feed.viewProfile">{"View profile"}</T></Text>
               </TouchableOpacity>
             </View>
           ))}
@@ -868,9 +844,7 @@ export function ProjectsScreen() {
                 lineHeight: 20,
                 color: colors.muted,
               }}
-            >
-              No open projects yet. Projects you can discover will appear here.
-            </Text>
+            ><T k="auto.9d383d6682">{"No open projects yet. Projects you can discover will appear here."}</T></Text>
           ) : null}
           {projects.map((proj) => (
             <TouchableOpacity
@@ -1066,9 +1040,7 @@ export function TasksScreen() {
               fontSize: 13,
               color: colors.text,
             }}
-          >
-            New task
-          </Text>
+          ><T k="auto.17b2b838c5">{"New task"}</T></Text>
           <TextInput
             value={title}
             onChangeText={setTitle}
@@ -1146,9 +1118,7 @@ export function TasksScreen() {
                 fontSize: 14,
                 color: colors.text,
               }}
-            >
-              No tasks anchored yet
-            </Text>
+            ><T k="auto.29a7325a8b">{"No tasks anchored yet"}</T></Text>
             <Text
               style={{
                 marginTop: 4,
@@ -1157,9 +1127,7 @@ export function TasksScreen() {
                 lineHeight: 18,
                 color: colors.muted,
               }}
-            >
-              Create the first task above; it is signed by your wallet key.
-            </Text>
+            ><T k="auto.3080cc4082">{"Create the first task above; it is signed by your wallet key."}</T></Text>
           </View>
         ) : null}
 
@@ -1220,9 +1188,7 @@ export function TasksScreen() {
                         fontSize: 10,
                         color: colors.primary,
                       }}
-                    >
-                      Mark done
-                    </Text>
+                    ><T k="auto.0911cce79b">{"Mark done"}</T></Text>
                   </TouchableOpacity>
                 ) : null}
               </View>
@@ -1275,9 +1241,7 @@ export function ProtectionCard() {
             fontSize: 15,
             color: colors.text,
           }}
-        >
-          Request Legal Filing via Certified Partner (Optional)
-        </Text>
+        ><T k="auto.8621848350">{"Request Legal Filing via Certified Partner (Optional)"}</T></Text>
         <Text
           style={{
             fontFamily: "Inter_400Regular",
@@ -1286,10 +1250,7 @@ export function ProtectionCard() {
             marginTop: 4,
             lineHeight: 18,
           }}
-        >
-          Prepare provisional patent, trademark, copyright, trade secret or
-          industrial design filing with accredited counsel.
-        </Text>
+        ><T k="auto.6ae272090f">{"Prepare provisional patent, trademark, copyright, trade secret or industrial design filing with accredited counsel."}</T></Text>
       </TouchableOpacity>
 
       {expanded ? (
@@ -1515,7 +1476,7 @@ export function CertificateDetailsScreen({
         >
           <ChevronLeft size={22} color={colors.muted} strokeWidth={2} />
         </Pressable>
-        <Text className="text-sm font-semibold text-text">Certificate</Text>
+        <Text className="text-sm font-semibold text-text"><T k="publish.certificate">{"Certificate"}</T></Text>
       </View>
 
       <ScrollView
@@ -1528,22 +1489,13 @@ export function CertificateDetailsScreen({
         showsVerticalScrollIndicator={false}
       >
         {/* Intro */}
-        <Text className="font-display text-3xl font-semibold text-text">
-          Cryptographic certificate
-        </Text>
-        <Text className="mt-1.5 text-sm leading-5 text-muted">
-          Independently verify immutable ownership and timestamp anchors.
-        </Text>
+        <Text className="font-display text-3xl font-semibold text-text"><T k="auto.054df7b42d">{"Cryptographic certificate"}</T></Text>
+        <Text className="mt-1.5 text-sm leading-5 text-muted"><T k="auto.7f8cc80169">{"Independently verify immutable ownership and timestamp anchors."}</T></Text>
 
         {!record ? (
           <View className="mt-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4">
-            <Text className="text-sm font-semibold text-primary">
-              No anchored claim found
-            </Text>
-            <Text className="mt-1 text-xs leading-5 text-muted">
-              This certificate has no matching IP registration in the current
-              ledger cache. Publish the record or refresh the ledger first.
-            </Text>
+            <Text className="text-sm font-semibold text-primary"><T k="auto.473e36ae79">{"No anchored claim found"}</T></Text>
+            <Text className="mt-1 text-xs leading-5 text-muted"><T k="auto.9f08e2f2c0">{"This certificate has no matching IP registration in the current ledger cache. Publish the record or refresh the ledger first."}</T></Text>
           </View>
         ) : null}
 
@@ -1558,9 +1510,7 @@ export function CertificateDetailsScreen({
         >
           <View className="flex-row items-center justify-between">
             <View style={{ flex: 1, paddingRight: 12 }}>
-              <Text className="text-xs uppercase tracking-wider text-muted">
-                Verification
-              </Text>
+              <Text className="text-xs uppercase tracking-wider text-muted"><T k="auto.03128bed90">{"Verification"}</T></Text>
               <Text className="mt-1 text-sm text-text" numberOfLines={1}>
                 {verification}
               </Text>
@@ -1583,10 +1533,8 @@ export function CertificateDetailsScreen({
 
         {/* Details card */}
         <View className="mt-2 mb-2 flex-row items-baseline justify-between">
-          <Text className="ml-1 mt-6 text-xs font-medium uppercase tracking-wider text-muted">
-            On-chain details
-          </Text>
-          <Text className="mt-6 text-xs text-muted">Tap to copy</Text>
+          <Text className="ml-1 mt-6 text-xs font-medium uppercase tracking-wider text-muted"><T k="auto.5b3cbdc6c1">{"On-chain details"}</T></Text>
+          <Text className="mt-6 text-xs text-muted"><T k="auto.ab4e649f29">{"Tap to copy"}</T></Text>
         </View>
 
         <View
@@ -1637,9 +1585,7 @@ export function CertificateDetailsScreen({
         <Text
           className="mt-6 text-center text-xs text-muted"
           style={{ letterSpacing: 0.3 }}
-        >
-          Records are immutable once anchored to the ledger.
-        </Text>
+        ><T k="auto.d80b5cd998">{"Records are immutable once anchored to the ledger."}</T></Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );

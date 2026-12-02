@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
@@ -31,9 +32,7 @@ export function QuickActions({ projectId }: { projectId: string }) {
         }}
         accessibilityRole="button"
       >
-        <Text style={[typography.titleSm, { color: colors.onPrimary }]}>
-          View Cryptographic Proof & Certificate
-        </Text>
+        <Text style={[typography.titleSm, { color: colors.onPrimary }]}><T k="auto.95b4fc0c66">{"View Cryptographic Proof & Certificate"}</T></Text>
         <ArrowRight size={18} color={colors.onPrimary} />
       </Pressable>
 
@@ -54,9 +53,7 @@ export function QuickActions({ projectId }: { projectId: string }) {
         accessibilityRole="button"
       >
         <SlidersHorizontal size={18} color={colors.onSurfaceVariant} />
-        <Text style={[typography.titleSm, { color: colors.onSurface }]}>
-          Manage Team & Escrow
-        </Text>
+        <Text style={[typography.titleSm, { color: colors.onSurface }]}><T k="auto.3dcbbe391e">{"Manage Team & Escrow"}</T></Text>
       </Pressable>
     </View>
   );

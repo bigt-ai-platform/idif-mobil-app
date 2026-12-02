@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable, ScrollView } from "react-native";
 import { Folder } from "lucide-react-native";
@@ -24,17 +25,13 @@ export default function ProjectFilesScreen() {
           typography.headlineMd,
           { color: colors.onSurface, textAlign: "center" },
         ]}
-      >
-        Project Files
-      </Text>
+      ><T k="auto.aa400dfd42">{"Project Files"}</T></Text>
       <Text
         style={[
           typography.bodyMd,
           { color: colors.onSurfaceVariant, textAlign: "center" },
         ]}
-      >
-        Project file management is connected to your main IDIF Vault storage.
-      </Text>
+      ><T k="auto.2fd20d5ab7">{"Project file management is connected to your main IDIF Vault storage."}</T></Text>
       <Pressable
         onPress={() => router.push("/files")}
         style={{
@@ -53,9 +50,7 @@ export default function ProjectFilesScreen() {
               fontFamily: "PlusJakartaSans_600SemiBold",
             },
           ]}
-        >
-          Open Storage Vault
-        </Text>
+        ><T k="auto.a907f16723">{"Open Storage Vault"}</T></Text>
       </Pressable>
     </ScrollView>
   );

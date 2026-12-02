@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { Pressable, Text, View, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -79,16 +80,11 @@ export default function PublishSuccessScreen() {
         <Text
           className="font-display text-2xl font-semibold text-text"
           style={{ marginTop: 20, textAlign: "center" }}
-        >
-          Record submitted
-        </Text>
+        ><T k="auto.5243a26c71">{"Record submitted"}</T></Text>
         <Text
           className="text-muted"
           style={{ marginTop: 8, textAlign: "center", lineHeight: 20 }}
-        >
-          Your record was accepted. It stays pending until the backend or
-          chain confirmer confirms it; this screen updates automatically.
-        </Text>
+        ><T k="auto.807bb7fa90">{"Your record was accepted. It stays pending until the backend or chain confirmer confirms it; this screen updates automatically."}</T></Text>
 
         {/* Status card */}
         <View
@@ -96,13 +92,11 @@ export default function PublishSuccessScreen() {
           style={{ marginTop: 28, padding: 16 }}
         >
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs uppercase tracking-wider text-muted">
-              Status
-            </Text>
+            <Text className="text-xs uppercase tracking-wider text-muted"><T k="auto.bae7d5be70">{"Status"}</T></Text>
             {status ? (
               <ChainStatusBadge status={status} />
             ) : (
-              <Text className="text-xs text-muted">Waiting…</Text>
+              <Text className="text-xs text-muted"><T k="auto.3650b57a63">{"Waiting…"}</T></Text>
             )}
           </View>
 
@@ -115,9 +109,7 @@ export default function PublishSuccessScreen() {
           />
 
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs uppercase tracking-wider text-muted">
-              Transaction
-            </Text>
+            <Text className="text-xs uppercase tracking-wider text-muted"><T k="auto.1a7b7c1b33">{"Transaction"}</T></Text>
             <Pressable
               onPress={copyTxid}
               hitSlop={8}
@@ -164,9 +156,7 @@ export default function PublishSuccessScreen() {
             <Text
               className="text-sm font-medium text-muted"
               style={{ textDecorationLine: "underline" }}
-            >
-              View proof certificate
-            </Text>
+            ><T k="auto.14923cd317">{"View proof certificate"}</T></Text>
           </Pressable>
         </View>
 
@@ -178,9 +168,7 @@ export default function PublishSuccessScreen() {
             fontSize: 11,
             letterSpacing: 0.3,
           }}
-        >
-          You can verify this record any time from the ledger.
-        </Text>
+        ><T k="auto.5473323373">{"You can verify this record any time from the ledger."}</T></Text>
       </ScrollView>
     </Screen>
   );

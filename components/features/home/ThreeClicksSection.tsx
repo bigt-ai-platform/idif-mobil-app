@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ArrowRight, Coins, Rocket, UsersRound } from 'lucide-react-native';
@@ -15,9 +16,7 @@ export function ThreeClicksSection() {
           fontFamily: 'PlusJakartaSans_600SemiBold',
           fontSize: 15,
         }}
-      >
-        Quick actions
-      </Text>
+      ><T k="auto.e47e804262">{"Quick actions"}</T></Text>
 
       <ShortcutRow
         icon={UsersRound}

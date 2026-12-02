@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { Plus } from "lucide-react-native";
@@ -27,9 +28,7 @@ export function PublishCta() {
             fontFamily: "PlusJakartaSans_600SemiBold",
             fontSize: 15,
           }}
-        >
-          Publish a new idea
-        </Text>
+        ><T k="auto.bd0499f85b">{"Publish a new idea"}</T></Text>
       </Pressable>
     </View>
   );

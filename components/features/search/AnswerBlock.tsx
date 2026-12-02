@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text } from "react-native";
 import { Bot, FileText } from "lucide-react-native";
@@ -20,9 +21,7 @@ export function AnswerBlock({ response }: AnswerBlockProps) {
         <View className="w-6 h-6 rounded-md bg-amber-500/15 items-center justify-center mr-2">
           <Bot size={14} color="#E0A01B" />
         </View>
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium">
-          IDIF answer
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium"><T k="auto.f0d8818e3f">{"IDIF answer"}</T></Text>
       </View>
 
       <Text className="text-sm text-text leading-6">{response.answer}</Text>

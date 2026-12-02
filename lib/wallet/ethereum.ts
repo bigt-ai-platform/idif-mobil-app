@@ -25,12 +25,24 @@ export function toChecksumAddress(address: string): string {
   return out;
 }
 
+/**
+ * Deriving the Ethereum address runs secp256k1 in the native module and is
+ * called from the wallet-key row on every render. Cache the (public) result
+ * per key so opening the screen does not re-derive it each time.
+ */
+const ethereumAddressCache = new Map<string, string>();
+
 /** EIP-55 Ethereum address for a 32-byte secp256k1 private key. */
 export function ethereumAddressFromPrivateKey(privateKeyHex: string): string {
+  const cacheKey = privateKeyHex.toLowerCase();
+  const cached = ethereumAddressCache.get(cacheKey);
+  if (cached) return cached;
   const priv = hexToBytes(privateKeyHex);
   if (priv.length !== 32) throw new Error('Ethereum private key must be 32 bytes');
   if (!secp256k1.privateKeyVerify(priv)) throw new Error('Invalid secp256k1 private key');
   const publicKey = secp256k1.publicKeyCreate(priv, false);
   const digest = keccak_256(publicKey.subarray(1));
-  return toChecksumAddress(bytesToHex(digest.subarray(12)));
+  const address = toChecksumAddress(bytesToHex(digest.subarray(12)));
+  ethereumAddressCache.set(cacheKey, address);
+  return address;
 }

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useT } from '@/hooks/useT';
@@ -32,13 +33,11 @@ export function FundingHeader({
           <Text className="text-2xl font-bold text-white tracking-tight">
             {t('funding.title', 'Funding')}
           </Text>
-          <Text className="text-xs text-stone-400">
-            IDIF Vault & Capital Discovery
-          </Text>
+          <Text className="text-xs text-stone-400"><T k="auto.6b7310456e">{"IDIF Vault & Capital Discovery"}</T></Text>
         </View>
         <View className="flex-row items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-900 border border-stone-800">
           <View className="w-2 h-2 rounded-full bg-emerald-400" />
-          <Text className="text-[11px] font-medium text-stone-300">Live Ledger</Text>
+          <Text className="text-[11px] font-medium text-stone-300"><T k="auto.e24c499deb">{"Live Ledger"}</T></Text>
         </View>
       </View>
 

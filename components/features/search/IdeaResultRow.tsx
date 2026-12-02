@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { ShieldCheck, Check } from 'lucide-react-native';
@@ -37,7 +38,7 @@ export function IdeaResultRow({ idea, last }: IdeaResultRowProps) {
       {idea.verified && (
         <View className="flex-row items-center bg-emerald-500/10 px-2 py-0.5 rounded-full">
           <Check size={12} color="#10B981" />
-          <Text className="text-[10px] text-emerald-400 font-semibold ml-1">Verified</Text>
+          <Text className="text-[10px] text-emerald-400 font-semibold ml-1"><T k="common.verified">{"Verified"}</T></Text>
         </View>
       )}
     </Pressable>

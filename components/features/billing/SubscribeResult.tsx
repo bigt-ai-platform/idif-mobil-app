@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useT } from '@/hooks/useT';
@@ -27,8 +28,8 @@ export function SubscribeResult({
 
   if (pending) return (
     <View className="p-6 gap-4">
-      <Text className="text-white text-xl font-bold">Subscription submitted</Text>
-      <Text className="text-stone-300">Awaiting ledger confirmation. Your plan has not been activated yet.</Text>
+      <Text className="text-white text-xl font-bold"><T k="auto.640a6ee6b3">{"Subscription submitted"}</T></Text>
+      <Text className="text-stone-300"><T k="auto.1af23c9354">{"Awaiting ledger confirmation. Your plan has not been activated yet."}</T></Text>
       <TouchableOpacity onPress={onFinish}><Text className="text-primary">{t('common.close', 'Close')}</Text></TouchableOpacity>
     </View>
   );

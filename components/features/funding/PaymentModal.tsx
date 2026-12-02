@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import {
   View,
@@ -127,13 +128,8 @@ export function PaymentModal({
         <View className="bg-stone-900 border-t border-stone-800 rounded-t-3xl p-5 pb-8">
           <View className="w-12 h-1 bg-stone-700 rounded-full self-center mb-4" />
 
-          <Text className="text-xl font-bold text-white mb-1">
-            Peer-to-Peer Settlement
-          </Text>
-          <Text className="text-xs text-stone-400 mb-4">
-            Transfer funds directly to the creator address. IDIF never holds your
-            assets.
-          </Text>
+          <Text className="text-xl font-bold text-white mb-1"><T k="auto.2894ab077d">{"Peer-to-Peer Settlement"}</T></Text>
+          <Text className="text-xs text-stone-400 mb-4"><T k="auto.6de91b3bf9">{"Transfer funds directly to the creator address. IDIF never holds your assets."}</T></Text>
 
           {/* QR Code and Destination */}
           <View className="items-center py-3 bg-stone-950 border border-stone-800 rounded-2xl mb-4">
@@ -146,9 +142,7 @@ export function PaymentModal({
             <Text className="text-lg font-bold text-primary/90 mb-1">
               {amount.toLocaleString()} {currency}
             </Text>
-            <Text className="text-xs text-stone-400">
-              Direct creator payment
-            </Text>
+            <Text className="text-xs text-stone-400"><T k="auto.9317fe8ff8">{"Direct creator payment"}</T></Text>
           </View>
 
           <CopyRow
@@ -232,9 +226,7 @@ export function PaymentModal({
                 onPress={onClose}
                 className="flex-1 bg-stone-800 rounded-xl py-3.5 items-center justify-center min-h-[44px]"
               >
-                <Text className="text-sm font-semibold text-stone-300">
-                  Cancel
-                </Text>
+                <Text className="text-sm font-semibold text-stone-300"><T k="common.cancel">{"Cancel"}</T></Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleVerify}

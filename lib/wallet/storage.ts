@@ -51,11 +51,23 @@ async function writeDeviceKeyHex(value: string): Promise<void> {
   await SecureStore.setItemAsync(DEVICE_KEY, value);
 }
 
+/**
+ * SecureStore goes through Android Keystore/iOS Keychain on every call, which
+ * is slow enough to notice on each wallet read/write. The key is immutable for
+ * the lifetime of a wallet, so keep it in memory after the first read.
+ */
+let deviceKeyCache: Uint8Array | null = null;
+
 async function getDeviceKey(): Promise<Uint8Array> {
+  if (deviceKeyCache) return deviceKeyCache;
   const existing = await readDeviceKeyHex();
-  if (existing) return hexToBytes(existing);
+  if (existing) {
+    deviceKeyCache = hexToBytes(existing);
+    return deviceKeyCache;
+  }
   const key = Crypto.getRandomBytes(32);
   await writeDeviceKeyHex(bytesToHex(key));
+  deviceKeyCache = key;
   return key;
 }
 
@@ -109,6 +121,7 @@ export async function writeWalletPublicInfo(info: WalletPublicInfo): Promise<voi
 }
 
 export async function deleteWalletContent(): Promise<void> {
+  deviceKeyCache = null;
   await AsyncStorage.multiRemove([WALLET_CIPHERTEXT_KEY, WALLET_PUBLIC_KEY]);
   if (web) {
     await AsyncStorage.removeItem(DEVICE_KEY);

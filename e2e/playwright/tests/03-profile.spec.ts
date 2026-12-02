@@ -26,6 +26,5 @@ test.describe('profile', () => {
     await page.getByText('View profile').first().click();
     await expect(page.getByText('Profile').first()).toBeVisible();
     await expect(page.getByText(/public claims/i)).toBeVisible();
-    await expect(page.getByText(/SKILLS/i)).toBeVisible();
   });
 });

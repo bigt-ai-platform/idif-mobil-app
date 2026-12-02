@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useEffect, useMemo } from "react";
 import { ScrollView, Text, View, Pressable } from "react-native";
 import { router } from "expo-router";
@@ -51,9 +52,7 @@ export default function PublishProtectionScreen() {
                   fontSize: 24,
                   letterSpacing: -0.5,
                 }}
-              >
-                Select Protection Framework
-              </Text>
+              ><T k="auto.8b652cf509">{"Select Protection Framework"}</T></Text>
             </View>
             <Text
               style={{
@@ -62,10 +61,7 @@ export default function PublishProtectionScreen() {
                 fontSize: 14,
                 lineHeight: 20,
               }}
-            >
-              Choose the legal and cryptographic framework under which your
-              innovation is anchored and timestamped into the archival ledger.
-            </Text>
+            ><T k="auto.5342a88f6c">{"Choose the legal and cryptographic framework under which your innovation is anchored and timestamped into the archival ledger."}</T></Text>
           </View>
 
           <ProtectionList
@@ -94,9 +90,7 @@ export default function PublishProtectionScreen() {
                 fontFamily: "Inter_600SemiBold",
                 fontSize: 15,
               }}
-            >
-              Timestamp only
-            </Text>
+            ><T k="ledger.timestampOnly">{"Timestamp only"}</T></Text>
             <Text
               style={{
                 color: "#D5C4AE",
@@ -104,10 +98,7 @@ export default function PublishProtectionScreen() {
                 fontSize: 12,
                 lineHeight: 18,
               }}
-            >
-              Create a copyright-kind record with timestampOnly=true. This
-              records a timestamp and is not legal registration.
-            </Text>
+            ><T k="auto.db283df3d8">{"Create a copyright-kind record with timestampOnly=true. This records a timestamp and is not legal registration."}</T></Text>
           </Pressable>
           <View style={{ marginTop: 20 }}>
             <ProtectionCard />
@@ -132,9 +123,7 @@ export default function PublishProtectionScreen() {
                   fontFamily: "PlusJakartaSans_600SemiBold",
                   fontSize: 12,
                 }}
-              >
-                Immutable Legal Admissibility
-              </Text>
+              ><T k="auto.7ed792d63d">{"Immutable Legal Admissibility"}</T></Text>
             </View>
           </View>
         </ScrollView>

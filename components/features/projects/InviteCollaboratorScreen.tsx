@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from 'react';
 import {
   View,
@@ -168,9 +169,7 @@ export default function InviteCollaboratorScreen({
         </TouchableOpacity>
 
         <View style={{ alignItems: 'center', gap: 2 }}>
-          <Text style={{ fontFamily: 'PlusJakartaSans_700Bold', fontSize: 16, color: '#FFFFFF' }}>
-            Invite Collaborator
-          </Text>
+          <Text style={{ fontFamily: 'PlusJakartaSans_700Bold', fontSize: 16, color: '#FFFFFF' }}><T k="collaboration.invite">{"Invite Collaborator"}</T></Text>
           <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 11, color: '#A39B8F' }}>
             {project?.title ?? 'Project workspace'}
           </Text>
@@ -196,9 +195,7 @@ export default function InviteCollaboratorScreen({
         >
           {/* Page intro */}
           <View style={{ gap: 6 }}>
-            <Text style={{ fontFamily: 'PlusJakartaSans_700Bold', fontSize: 22, color: '#FFFFFF' }}>
-              Add a team member
-            </Text>
+            <Text style={{ fontFamily: 'PlusJakartaSans_700Bold', fontSize: 22, color: '#FFFFFF' }}><T k="auto.b06f7d1e2d">{"Add a team member"}</T></Text>
             <Text
               style={{
                 fontFamily: 'Inter_400Regular',
@@ -206,9 +203,7 @@ export default function InviteCollaboratorScreen({
                 color: '#A39B8F',
                 lineHeight: 21,
               }}
-            >
-              Send a signed invitation. They&apos;ll be anchored to the project ledger upon acceptance.
-            </Text>
+            ><T k="auto.241a3fca81">{"Send a signed invitation. They'll be anchored to the project ledger upon acceptance."}</T></Text>
           </View>
 
           {/* Identity Type Toggle */}
@@ -221,9 +216,7 @@ export default function InviteCollaboratorScreen({
                 textTransform: 'uppercase',
                 letterSpacing: 1,
               }}
-            >
-              Lookup by
-            </Text>
+            ><T k="auto.0b27480613">{"Lookup by"}</T></Text>
 
             <View
               style={{
@@ -321,9 +314,7 @@ export default function InviteCollaboratorScreen({
                   color: '#A39B8F',
                   paddingHorizontal: 2,
                 }}
-              >
-                An invitation link will be sent to this address.
-              </Text>
+              ><T k="auto.abd0c6ce4d">{"An invitation link will be sent to this address."}</T></Text>
             )}
           </View>
 
@@ -337,9 +328,7 @@ export default function InviteCollaboratorScreen({
                 textTransform: 'uppercase',
                 letterSpacing: 1,
               }}
-            >
-              Access role
-            </Text>
+            ><T k="auto.4aa8cb5b3d">{"Access role"}</T></Text>
 
             <View style={{ gap: 8 }}>
               {ROLES.map((role) => {
@@ -415,12 +404,8 @@ export default function InviteCollaboratorScreen({
                   textTransform: 'uppercase',
                   letterSpacing: 1,
                 }}
-              >
-                Scope note
-              </Text>
-              <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 11, color: '#5C5449' }}>
-                Optional
-              </Text>
+              ><T k="auto.2fb66c4d30">{"Scope note"}</T></Text>
+              <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 11, color: '#5C5449' }}><T k="auto.0c6c4102d4">{"Optional"}</T></Text>
             </View>
 
             <View

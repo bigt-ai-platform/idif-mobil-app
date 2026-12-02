@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { CloudUpload, FileText, Image, Video, Code2 } from 'lucide-react-native';
@@ -31,17 +32,11 @@ export function FilePickerArea({ onPickDocument, onPickImage, onPickVideo, onPic
         <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#2D2924', alignItems: 'center', justifyContent: 'center', marginBottom: 14 }}>
           <CloudUpload size={30} color="#FFBB39" />
         </View>
-        <Text style={{ color: '#E9E1D8', fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, textAlign: 'center' }}>
-          Tap to browse or choose files
-        </Text>
-        <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 6, textAlign: 'center' }}>
-          Up to 10 files • Max 100 MB each • Hashed locally before upload
-        </Text>
-        <Text style={{ color: '#E0A01B', fontFamily: 'Inter_500Medium', fontSize: 11, marginTop: 6, textAlign: 'center' }}>
-          Files are not encrypted client-side. Do not upload confidential material.
-        </Text>
+        <Text style={{ color: '#E9E1D8', fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16, textAlign: 'center' }}><T k="auto.ba652633d7">{"Tap to browse or choose files"}</T></Text>
+        <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_400Regular', fontSize: 12, marginTop: 6, textAlign: 'center' }}><T k="auto.3548869a87">{"Up to 10 files • Max 100 MB each • Hashed locally before upload"}</T></Text>
+        <Text style={{ color: '#E0A01B', fontFamily: 'Inter_500Medium', fontSize: 11, marginTop: 6, textAlign: 'center' }}><T k="auto.eb103ced71">{"Files are not encrypted client-side. Do not upload confidential material."}</T></Text>
         <View style={{ minHeight: 40, paddingHorizontal: 16, borderRadius: 9, backgroundColor: '#38342E', alignItems: 'center', justifyContent: 'center', marginTop: 14 }}>
-          <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold', fontSize: 12 }}>Browse Files</Text>
+          <Text style={{ color: '#E9E1D8', fontFamily: 'Inter_600SemiBold', fontSize: 12 }}><T k="auto.91b808bea3">{"Browse Files"}</T></Text>
         </View>
       </Pressable>
 

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import {
   KeyboardAvoidingView,
@@ -50,9 +51,7 @@ export default function SignInScreen(): React.JSX.Element {
           >
             <ShieldCheck size={20} color={colors.primary} strokeWidth={2} />
           </View>
-          <Text style={{ color: colors.text, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16 }}>
-            IDIF
-          </Text>
+          <Text style={{ color: colors.text, fontFamily: 'PlusJakartaSans_600SemiBold', fontSize: 16 }}><T k="auto.d6d74f05d9">{"IDIF"}</T></Text>
         </View>
 
         <LanguageSwitch />

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useMemo, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -74,10 +75,7 @@ export default function ProjectApplicationScreen(): React.JSX.Element {
       <Screen padded={false}>
         <Header title="Apply to project" showBack />
         <View className="flex-1 items-center justify-center px-6">
-          <Text className="text-sm text-muted text-center">
-            This project is not in the current ledger cache. Refresh the project
-            list and try again.
-          </Text>
+          <Text className="text-sm text-muted text-center"><T k="auto.e4c8424c1c">{"This project is not in the current ledger cache. Refresh the project list and try again."}</T></Text>
         </View>
       </Screen>
     );
@@ -104,16 +102,11 @@ export default function ProjectApplicationScreen(): React.JSX.Element {
       <View className="px-5 pt-4" style={{ gap: 14 }}>
         <View>
           <Text className="text-lg font-semibold text-text">{project.title}</Text>
-          <Text className="mt-1 text-xs text-muted">
-            Your application is signed by your wallet key and visible to the
-            project owner.
-          </Text>
+          <Text className="mt-1 text-xs text-muted"><T k="auto.8d536195e4">{"Your application is signed by your wallet key and visible to the project owner."}</T></Text>
         </View>
 
         <View>
-          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
-            Pitch
-          </Text>
+          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted"><T k="auto.a6c2d09a48">{"Pitch"}</T></Text>
           <TextInput
             value={pitch}
             onChangeText={setPitch}
@@ -127,9 +120,7 @@ export default function ProjectApplicationScreen(): React.JSX.Element {
         </View>
 
         <View>
-          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
-            Expected rate (BIG / hour, optional)
-          </Text>
+          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted"><T k="auto.27ae17bcb2">{"Expected rate (BIG / hour, optional)"}</T></Text>
           <TextInput
             value={rate}
             onChangeText={setRate}

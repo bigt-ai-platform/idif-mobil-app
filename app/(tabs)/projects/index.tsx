@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useEffect } from "react";
 import {
   View,
@@ -323,9 +324,7 @@ function ProjectCard({
                   color: "#D5C4AE",
                   flexShrink: 0,
                 }}
-              >
-SHA-256 Digest
-              </Text>
+              ><T k="auto.8d8c090f37">{"SHA-256 Digest"}</T></Text>
               <Text
                 numberOfLines={1}
                 style={{
@@ -367,9 +366,7 @@ SHA-256 Digest
                   color: "#D5C4AE",
                   flexShrink: 0,
                 }}
-              >
-Pending record
-              </Text>
+              ><T k="auto.0134e319f2">{"Pending record"}</T></Text>
               <Text
                 numberOfLines={1}
                 style={{
@@ -378,9 +375,7 @@ Pending record
                   color: "#9D8F7A",
                   flex: 1,
                 }}
-              >
-Not yet confirmed
-              </Text>
+              ><T k="auto.42cf650770">{"Not yet confirmed"}</T></Text>
             </View>
             <CheckCircle2 size={16} color="#61DE97" />
           </>
@@ -405,9 +400,7 @@ Not yet confirmed
                   color: "#D5C4AE",
                   flex: 1,
                 }}
-              >
-                Awaiting signature attestation (1/2)
-              </Text>
+              ><T k="auto.a7500c597e">{"Awaiting signature attestation (1/2)"}</T></Text>
             </View>
             <Text
               style={{
@@ -416,9 +409,7 @@ Not yet confirmed
                 lineHeight: 12,
                 color: "#FFBB39",
               }}
-            >
-              Complete
-            </Text>
+            ><T k="auto.1f5a1abf2f">{"Complete"}</T></Text>
           </>
         )}
       </View>
@@ -529,9 +520,7 @@ Not yet confirmed
                   lineHeight: 12,
                   color: "#9D8F7A",
                 }}
-              >
-                Only you
-              </Text>
+              ><T k="auto.64fe846abb">{"Only you"}</T></Text>
             </>
           )}
         </View>
@@ -573,9 +562,7 @@ Not yet confirmed
                 lineHeight: 16,
                 color: "#FFBB39",
               }}
-            >
-              Resume Seal
-            </Text>
+            ><T k="auto.30aa17741e">{"Resume Seal"}</T></Text>
             <PenLine size={16} color="#FFBB39" />
           </Pressable>
         )}
@@ -765,9 +752,7 @@ export default function ProjectsScreen() {
                     color: "#E9E1D8",
                     letterSpacing: -0.4,
                   }}
-                >
-                  My Projects
-                </Text>
+                ><T k="auto.5ca5a2ab58">{"My Projects"}</T></Text>
                 <View
                   style={{
                     paddingHorizontal: 8,
@@ -817,9 +802,7 @@ export default function ProjectsScreen() {
                     lineHeight: 16,
                     color: "#432C00",
                   }}
-                >
-                  New Project
-                </Text>
+                ><T k="auto.fd57e65b2e">{"New Project"}</T></Text>
               </Pressable>
             </View>
 
@@ -969,9 +952,7 @@ export default function ProjectsScreen() {
                       fontSize: 12,
                       color: "#690005",
                     }}
-                  >
-                    Retry
-                  </Text>
+                  ><T k="common.retry">{"Retry"}</T></Text>
                 </Pressable>
               </View>
             )}
@@ -1112,9 +1093,7 @@ export default function ProjectsScreen() {
                         fontSize: 14,
                         color: "#FFBB39",
                       }}
-                    >
-                      Clear Search
-                    </Text>
+                    ><T k="auto.87e328dc94">{"Clear Search"}</T></Text>
                   </Pressable>
                 )}
               </View>

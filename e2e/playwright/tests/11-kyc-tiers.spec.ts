@@ -12,7 +12,7 @@ test.describe('KYC tiers', () => {
     await page
       .getByText(/Start Verification|Update \/ Upgrade Verification/)
       .click();
-    await page.getByText('Approve Accredited Investor').click();
+    await page.getByText(/Continue with accredited verification/i).click();
 
     await expect(page.getByText(/^(Accredited|accredited) Verification$/)).toBeVisible({
       timeout: 30_000,

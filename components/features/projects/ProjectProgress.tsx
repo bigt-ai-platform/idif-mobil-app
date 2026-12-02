@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { Text, View } from "react-native";
 import type { Project } from "@/types";
@@ -46,9 +47,7 @@ export function ProjectProgress({
   return (
     <View className="gap-y-3">
       {!compact && (
-        <Text className="text-base font-semibold text-stone-100">
-          Project progress
-        </Text>
+        <Text className="text-base font-semibold text-stone-100"><T k="auto.bc6261607e">{"Project progress"}</T></Text>
       )}
       <View className="flex-row items-start">
         {stages.map((stage, index) => (

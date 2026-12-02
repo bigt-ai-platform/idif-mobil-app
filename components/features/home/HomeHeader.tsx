@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { Bell, ShieldCheck } from "lucide-react-native";
@@ -42,9 +43,7 @@ export function HomeAppBar(): React.JSX.Element {
             fontSize: 16,
             letterSpacing: 0.2,
           }}
-        >
-          IDIF
-        </Text>
+        ><T k="auto.d6d74f05d9">{"IDIF"}</T></Text>
       </View>
 
       <View className="flex-row items-center" style={{ gap: 4 }}>

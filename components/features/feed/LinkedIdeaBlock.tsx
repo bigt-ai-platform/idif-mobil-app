@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { ShieldCheck, Check } from "lucide-react-native";
@@ -50,15 +51,13 @@ export function LinkedIdeaBlock({
                 </Text>
               </View>
             ) : (
-              <Text className="text-[11px] text-muted">
-                Protected IP Record
-              </Text>
+              <Text className="text-[11px] text-muted"><T k="auto.713ec16c4c">{"Protected IP Record"}</T></Text>
             )}
           </View>
         </View>
       </View>
 
-      <Text className="text-xs text-primary font-medium">View ›</Text>
+      <Text className="text-xs text-primary font-medium"><T k="auto.99897b4e6d">{"View ›"}</T></Text>
     </Pressable>
   );
 }

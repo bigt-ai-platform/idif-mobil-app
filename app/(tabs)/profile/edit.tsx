@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from 'react';
 import { ScrollView, Text, TextInput, View } from 'react-native';
 import { Screen } from '@/components/ui/Screen';
@@ -87,9 +88,7 @@ export default function EditProfileScreen(): React.JSX.Element {
         showsVerticalScrollIndicator={false}
       >
         <View>
-          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
-            Display name
-          </Text>
+          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted"><T k="auto.c7874aaa0f">{"Display name"}</T></Text>
           <TextInput
             value={name}
             onChangeText={setName}
@@ -101,16 +100,12 @@ export default function EditProfileScreen(): React.JSX.Element {
         </View>
 
         <View>
-          <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-            Role
-          </Text>
+          <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted"><T k="collaboration.role">{"Role"}</T></Text>
           <RoleSelector value={role} onChange={setSelectedRole} />
         </View>
 
         <View>
-          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
-            Skills (comma separated)
-          </Text>
+          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted"><T k="auto.eb5d72e180">{"Skills (comma separated)"}</T></Text>
           <TextInput
             value={skills}
             onChangeText={setSkills}
@@ -122,9 +117,7 @@ export default function EditProfileScreen(): React.JSX.Element {
         </View>
 
         <View>
-          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
-            Experience
-          </Text>
+          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted"><T k="auto.5b5aafe6b9">{"Experience"}</T></Text>
           <TextInput
             value={experience}
             onChangeText={setExperience}
@@ -137,9 +130,7 @@ export default function EditProfileScreen(): React.JSX.Element {
         </View>
 
         <View>
-          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted">
-            Interests (comma separated)
-          </Text>
+          <Text className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted"><T k="auto.e3daa08966">{"Interests (comma separated)"}</T></Text>
           <TextInput
             value={interests}
             onChangeText={setInterests}
@@ -149,10 +140,7 @@ export default function EditProfileScreen(): React.JSX.Element {
           />
         </View>
 
-        <Text className="text-xs text-muted">
-          Changes are signed by your device key and may take a moment to appear
-          in the public profile projection.
-        </Text>
+        <Text className="text-xs text-muted"><T k="auto.b9a26a8ed5">{"Changes are signed by your device key and may take a moment to appear in the public profile projection."}</T></Text>
 
         <Button
           label={busy ? 'Saving…' : 'Save profile'}

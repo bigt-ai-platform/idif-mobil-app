@@ -1,4 +1,5 @@
 /* eslint-disable react-hooks/immutability -- Reanimated shared values are intentionally mutable. */
+import { T } from '@/components/ui/T';
 import React from "react";
 import { Text, View, useWindowDimensions } from "react-native";
 import Svg, {
@@ -177,9 +178,7 @@ export function SplashMark(): React.JSX.Element {
             textShadowColor: "rgba(255,255,255,0.12)",
             textShadowRadius: 8,
           }}
-        >
-          IDIF
-        </Text>
+        ><T k="auto.d6d74f05d9">{"IDIF"}</T></Text>
         <Text
           className="text-center"
           style={{
@@ -190,9 +189,7 @@ export function SplashMark(): React.JSX.Element {
             letterSpacing: 0.3,
             marginTop: 4,
           }}
-        >
-          I Did It First &amp; Idea Protection
-        </Text>
+        ><T k="auto.6f1119bf74">{"I Did It First & Idea Protection"}</T></Text>
         <Text
           className="text-center"
           style={{
@@ -203,9 +200,7 @@ export function SplashMark(): React.JSX.Element {
             maxWidth: 280,
             marginTop: 6,
           }}
-        >
-          Your ideas, verified and protected forever in sovereign vaults.
-        </Text>
+        ><T k="auto.0147024fc5">{"Your ideas, verified and protected forever in sovereign vaults."}</T></Text>
 
         <View
           className="items-center"
@@ -245,9 +240,7 @@ export function SplashMark(): React.JSX.Element {
                 fontFamily: "Inter_500Medium",
                 fontSize: 12,
               }}
-            >
-              Opening vault...
-            </Text>
+            ><T k="auto.655c591201">{"Opening vault..."}</T></Text>
           </View>
         </View>
       </View>

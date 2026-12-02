@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useRef } from "react";
 import { View, Text, Pressable, TouchableOpacity } from "react-native";
 import type { ProjectedPost } from "@/domain/projectors";
@@ -130,15 +131,13 @@ export function PostItem({ post, last }: PostItemProps) {
         {/* Footer actions */}
         <View className="mt-3 flex-row items-center gap-6">
           <Pressable onPress={() => router.push("/(tabs)/profile")} hitSlop={6}>
-            <Text className="text-xs text-muted hover:text-text">
-              View profile
-            </Text>
+            <Text className="text-xs text-muted hover:text-text"><T k="feed.viewProfile">{"View profile"}</T></Text>
           </Pressable>
           <Pressable
             onPress={() => toast.show(`Message to ${author.name}`, "info")}
             hitSlop={6}
           >
-            <Text className="text-xs text-muted hover:text-text">Message</Text>
+            <Text className="text-xs text-muted hover:text-text"><T k="feed.message">{"Message"}</T></Text>
           </Pressable>
         </View>
       </View>

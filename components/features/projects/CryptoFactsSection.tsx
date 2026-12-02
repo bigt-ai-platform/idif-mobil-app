@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import {
@@ -73,9 +74,7 @@ export function CryptoFactsSection({
             gap: spacing.sm,
           }}
         >
-          <Text style={[typography.headlineMd, { color: colors.onSurface }]}>
-            Cryptographic Facts
-          </Text>
+          <Text style={[typography.headlineMd, { color: colors.onSurface }]}><T k="auto.e31eea1286">{"Cryptographic Facts"}</T></Text>
         </View>
         <View
           style={{
@@ -127,9 +126,7 @@ export function CryptoFactsSection({
                   typography.titleSm,
                   { color: colors.onSurface, flexShrink: 1 },
                 ]}
-              >
-                Bigt-AI · IDIF
-              </Text>
+              ><T k="auto.c3fe714f81">{"Bigt-AI · IDIF"}</T></Text>
               <View
                 style={{
                   paddingHorizontal: 6,
@@ -220,9 +217,7 @@ export function CryptoFactsSection({
                     textTransform: "uppercase",
                   },
                 ]}
-              >
-                Project Owner
-              </Text>
+              ><T k="auto.1cb39ae417">{"Project Owner"}</T></Text>
               <Text
                 numberOfLines={1}
                 style={[typography.titleSm, { color: colors.onSurface }]}
@@ -370,9 +365,7 @@ function MerkleCard({ hash }: { hash: string }) {
                 textTransform: "uppercase",
               },
             ]}
-          >
-            SHA-256 Digest
-          </Text>
+          ><T k="auto.8d8c090f37">{"SHA-256 Digest"}</T></Text>
         </View>
         <Text style={[typography.labelXs, { color: colors.tertiary }]}>
           {hash ? "SHA-256 digest" : "Not available"}

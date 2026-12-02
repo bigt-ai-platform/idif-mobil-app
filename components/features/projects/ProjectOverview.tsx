@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { useRouter } from "expo-router";
@@ -58,9 +59,7 @@ export function ProjectOverview({
                 fontSize: 16,
                 color: "#E9E1D8",
               }}
-            >
-              Project Record
-            </Text>
+            ><T k="auto.7da407f542">{"Project Record"}</T></Text>
             <View
               style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
             >
@@ -70,9 +69,7 @@ export function ProjectOverview({
                   fontSize: 10,
                   color: "#FFBB39",
                 }}
-              >
-                Live Sync
-              </Text>
+              ><T k="auto.5f44c91b76">{"Live Sync"}</T></Text>
               <View
                 style={{
                   width: 6,
@@ -118,9 +115,7 @@ export function ProjectOverview({
                     fontSize: 14,
                     color: "#E9E1D8",
                   }}
-                >
-                  Signed project record
-                </Text>
+                ><T k="auto.3e7c770097">{"Signed project record"}</T></Text>
                 <Text
                   style={{
                     fontFamily: "Inter_600SemiBold",
@@ -137,9 +132,7 @@ export function ProjectOverview({
                   fontSize: 12,
                   color: "#D5C4AE",
                 }}
-              >
-                The project record is stored in the IDIF ledger.
-              </Text>
+              ><T k="auto.a71c382a02">{"The project record is stored in the IDIF ledger."}</T></Text>
             </View>
           </View>
         </View>
@@ -200,9 +193,7 @@ export function ProjectOverview({
                 fontSize: 16,
                 color: "#E9E1D8",
               }}
-            >
-              Manage Team & Escrow
-            </Text>
+            ><T k="auto.3dcbbe391e">{"Manage Team & Escrow"}</T></Text>
           </Pressable>
         )}
       </View>

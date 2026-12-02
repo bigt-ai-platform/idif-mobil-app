@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -23,9 +24,7 @@ export function TokenList({ tokens }: TokenListProps) {
     <View className="mb-6">
       {/* Section Header */}
       <View className="flex-row items-center justify-between mb-2.5">
-        <Text className="text-xs font-semibold text-muted uppercase tracking-wider">
-          Project Tokens
-        </Text>
+        <Text className="text-xs font-semibold text-muted uppercase tracking-wider"><T k="wallet.projectTokens">{"Project Tokens"}</T></Text>
         {tokens.length > 0 && (
           <View className="px-2 py-0.5 rounded-full bg-surface-variant border border-border/50">
             <Text className="text-[11px] text-muted font-medium">
@@ -37,12 +36,8 @@ export function TokenList({ tokens }: TokenListProps) {
 
       {tokens.length === 0 ? (
         <View className="p-5 rounded-2xl bg-surface/40 border border-border/40 items-center">
-          <Text className="text-sm font-medium text-text mb-1">
-            No project tokens held
-          </Text>
-          <Text className="text-xs text-muted text-center">
-            Pledge to equity campaigns to acquire project tokens.
-          </Text>
+          <Text className="text-sm font-medium text-text mb-1"><T k="auto.1a2731b4e1">{"No project tokens held"}</T></Text>
+          <Text className="text-xs text-muted text-center"><T k="auto.7d2d367b1f">{"Pledge to equity campaigns to acquire project tokens."}</T></Text>
         </View>
       ) : (
         <View className="bg-surface/60 border border-border/60 rounded-2xl divide-y divide-border/20 overflow-hidden">

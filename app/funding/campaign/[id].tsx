@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import { Alert, ActivityIndicator, View, Text, ScrollView, TouchableOpacity, Image } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -89,9 +90,7 @@ export default function CampaignDetailScreen(): React.JSX.Element {
     return (
       <Screen padded className="justify-center items-center bg-stone-950">
         <ActivityIndicator color="#FFBB39" />
-        <Text className="text-xs text-stone-400 mt-3">
-          Syncing campaign…
-        </Text>
+        <Text className="text-xs text-stone-400 mt-3"><T k="auto.88fe1904c6">{"Syncing campaign…"}</T></Text>
       </Screen>
     );
   }
@@ -99,19 +98,13 @@ export default function CampaignDetailScreen(): React.JSX.Element {
   if (!campaign) {
     return (
       <Screen padded className="justify-center items-center bg-stone-950">
-        <Text className="text-lg font-bold text-white mb-2">
-          Campaign Not Found
-        </Text>
-        <Text className="text-xs text-stone-400 mb-6 text-center">
-          The requested campaign ID could not be located on the ledger.
-        </Text>
+        <Text className="text-lg font-bold text-white mb-2"><T k="auto.d508862095">{"Campaign Not Found"}</T></Text>
+        <Text className="text-xs text-stone-400 mb-6 text-center"><T k="auto.191c2cb715">{"The requested campaign ID could not be located on the ledger."}</T></Text>
         <TouchableOpacity
           onPress={() => router.back()}
           className="bg-amber-500 px-6 py-3 rounded-xl min-h-[44px]"
         >
-          <Text className="text-stone-950 font-bold text-sm">
-            Back to Discovery
-          </Text>
+          <Text className="text-stone-950 font-bold text-sm"><T k="auto.7db318658b">{"Back to Discovery"}</T></Text>
         </TouchableOpacity>
       </Screen>
     );
@@ -123,19 +116,13 @@ export default function CampaignDetailScreen(): React.JSX.Element {
   ) {
     return (
       <Screen padded className="justify-center items-center bg-stone-950">
-        <Text className="text-lg font-bold text-white mb-2">
-          Campaign unavailable
-        </Text>
-        <Text className="text-xs text-stone-400 mb-6 text-center">
-          Equity campaigns are not available in this release.
-        </Text>
+        <Text className="text-lg font-bold text-white mb-2"><T k="auto.2d86dcf403">{"Campaign unavailable"}</T></Text>
+        <Text className="text-xs text-stone-400 mb-6 text-center"><T k="auto.5358b6ca84">{"Equity campaigns are not available in this release."}</T></Text>
         <TouchableOpacity
           onPress={() => router.replace("/(tabs)/funding" as never)}
           className="bg-amber-500 px-6 py-3 rounded-xl min-h-[44px]"
         >
-          <Text className="text-stone-950 font-bold text-sm">
-            Back to Discovery
-          </Text>
+          <Text className="text-stone-950 font-bold text-sm"><T k="auto.7db318658b">{"Back to Discovery"}</T></Text>
         </TouchableOpacity>
       </Screen>
     );
@@ -176,7 +163,7 @@ export default function CampaignDetailScreen(): React.JSX.Element {
           onPress={handleShare}
           className="min-h-[44px] justify-center px-2"
         >
-          <Text className="text-stone-300 font-medium text-sm">Share Link</Text>
+          <Text className="text-stone-300 font-medium text-sm"><T k="auto.ef050958a0">{"Share Link"}</T></Text>
         </TouchableOpacity>
       </View>
 
@@ -230,13 +217,13 @@ export default function CampaignDetailScreen(): React.JSX.Element {
         <View className="bg-stone-900 border border-stone-800 rounded-2xl p-4 mb-3">
           <View className="flex-row justify-between mb-2">
             <View>
-              <Text className="text-xs text-stone-400">Verified Raised</Text>
+              <Text className="text-xs text-stone-400"><T k="auto.750709ac18">{"Verified Raised"}</T></Text>
               <Text className="text-2xl font-bold text-primary/90">
                 ${campaign.raised.toLocaleString()}
               </Text>
             </View>
             <View className="items-end">
-              <Text className="text-xs text-stone-400">Goal</Text>
+              <Text className="text-xs text-stone-400"><T k="auto.9fe00acebc">{"Goal"}</T></Text>
               <Text className="text-lg font-bold text-white">
                 ${campaign.goal.toLocaleString()} {campaign.currency}
               </Text>

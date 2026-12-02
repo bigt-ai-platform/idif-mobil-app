@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,9 +19,7 @@ export function BalanceBlock({ amountBig, amountUsd }: BalanceBlockProps) {
     >
       {/* Top Header */}
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-[11px] uppercase tracking-wider text-muted font-semibold">
-          Available Balance
-        </Text>
+        <Text className="text-[11px] uppercase tracking-wider text-muted font-semibold"><T k="auto.396a220e3e">{"Available Balance"}</T></Text>
         <View className="flex-row items-center bg-surface/70 border border-border/50 px-2 py-0.5 rounded-full">
           <View className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5" />
           <Text className="text-[10px] text-muted font-medium">
@@ -35,7 +34,7 @@ export function BalanceBlock({ amountBig, amountUsd }: BalanceBlockProps) {
           {known ? amountBig.toLocaleString() : '—'}
         </Text>
         <View className="bg-primary/20 border border-primary/30 px-2 py-0.5 rounded-md">
-          <Text className="text-xs font-bold text-primary tracking-wide">BIG</Text>
+          <Text className="text-xs font-bold text-primary tracking-wide"><T k="auto.dc01deceac">{"BIG"}</T></Text>
         </View>
       </View>
 
@@ -45,7 +44,7 @@ export function BalanceBlock({ amountBig, amountUsd }: BalanceBlockProps) {
           {known ? `≈ $${amountUsd.toLocaleString()} USD` : 'Open your wallet to see funds'}
         </Text>
         {known ? (
-          <Text className="text-[11px] text-muted/70">1 BIG ≈ $0.50</Text>
+          <Text className="text-[11px] text-muted/70"><T k="auto.8d0aa9969a">{"1 BIG ≈ $0.50"}</T></Text>
         ) : null}
       </View>
     </LinearGradient>

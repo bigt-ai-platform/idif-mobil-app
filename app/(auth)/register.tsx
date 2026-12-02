@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import {
   View,
@@ -35,6 +36,7 @@ import { registerProfileSchema } from "@/schemas/auth";
 import { authService } from "@/services/authService";
 import { useAuthStore } from "@/store/authStore";
 import { useProfileStore } from "@/store/profileStore";
+import { useWalletStore } from "@/store/walletStore";
 import { useToast } from "@/hooks";
 import { LEGAL_VERSION } from "@/constants/config";
 import { LanguageSwitch } from "@/components/ui/LanguageSwitch";
@@ -75,10 +77,12 @@ export default function RegisterScreen(): React.JSX.Element {
   const insets = useSafeAreaInsets();
   const { t } = useT();
   const { setAuth } = useAuthStore();
+  const storedWalletAddress = useWalletStore((s) => s.address);
   const toast = useToast();
 
   const [step, setStep] = useState<Step>("PROFILE");
   const [did, setDid] = useState<string | null>(null);
+  const [walletAddress, setWalletAddress] = useState<string | null>(null);
   const [keyCreated, setKeyCreated] = useState(false);
   const [creatingKey, setCreatingKey] = useState(false);
   const [copying, setCopying] = useState(false);
@@ -112,6 +116,16 @@ export default function RegisterScreen(): React.JSX.Element {
       });
       setDid(key.did);
       setKeyCreated(key.created);
+
+      // The sign-in key is an Ed25519 DID; the on-chain wallet is a separate
+      // PQ + EC key file. Create it here so the account starts with the same
+      // wallet the Wallet screen and balance checks use. Web needs a wallet
+      // password, so it creates the file from the Wallet screen instead.
+      if (Platform.OS !== "web") {
+        const wallet = useWalletStore.getState();
+        if (!wallet.hasWallet) await wallet.createNew();
+        setWalletAddress(useWalletStore.getState().address);
+      }
     } catch (err) {
       Alert.alert(
         t("auth.walletKeyFailed", "Could not create the wallet key"),
@@ -209,9 +223,7 @@ export default function RegisterScreen(): React.JSX.Element {
                 fontSize: 17,
                 letterSpacing: -0.2,
               }}
-            >
-              IDIF
-            </Text>
+            ><T k="auto.d6d74f05d9">{"IDIF"}</T></Text>
           </View>
         </View>
 
@@ -425,7 +437,7 @@ export default function RegisterScreen(): React.JSX.Element {
                       fontFamily: "Inter_600SemiBold",
                     }}
                   >
-                    {t("auth.walletKeyAddress", "WALLET KEY (DID)")}
+                    {t("auth.signInKeyLabel", "SIGN-IN KEY (DID)")}
                   </Text>
                   <View className="flex-row items-center justify-between" style={{ gap: 10 }}>
                     <Text
@@ -454,6 +466,37 @@ export default function RegisterScreen(): React.JSX.Element {
                       )}
                     </Pressable>
                   </View>
+                </View>
+
+                <View
+                  className="rounded-xl p-3"
+                  style={{ backgroundColor: palette.surfaceContainerLowest, gap: 6 }}
+                >
+                  <Text
+                    style={{
+                      color: palette.outline,
+                      fontSize: 10,
+                      letterSpacing: 0.6,
+                      fontFamily: "Inter_600SemiBold",
+                    }}
+                  >
+                    {t("auth.walletAddressLabel", "WALLET ADDRESS")}
+                  </Text>
+                  <Text
+                    numberOfLines={1}
+                    style={{
+                      color: walletAddress ? palette.text : palette.outline,
+                      fontSize: 12,
+                      fontFamily: Platform.OS === "ios" ? "Courier" : "monospace",
+                    }}
+                  >
+                    {walletAddress ??
+                      storedWalletAddress ??
+                      t(
+                        "auth.walletAddressPending",
+                        "Created with the wallet key; balances are checked on L0 and L1 order",
+                      )}
+                  </Text>
                 </View>
 
                 {!did ? (

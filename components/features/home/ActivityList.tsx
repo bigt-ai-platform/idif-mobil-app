@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { History, ShieldCheck, UserPlus, Wallet } from 'lucide-react-native';
@@ -22,9 +23,7 @@ export function ActivityList({ items }: { items: ActivityItem[] }) {
           fontFamily: 'PlusJakartaSans_600SemiBold',
           fontSize: 15,
         }}
-      >
-        Recent activity
-      </Text>
+      ><T k="auto.72d5617f3f">{"Recent activity"}</T></Text>
       <View
         style={{
           backgroundColor: Colors.surfaceHigh,

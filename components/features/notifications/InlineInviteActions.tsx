@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import { View, Text, Pressable, ActivityIndicator } from "react-native";
 import { useToast } from "@/hooks/useToast";
@@ -80,7 +81,7 @@ export function InlineInviteActions({
   if (decision === "accepted") {
     return (
       <View className="mt-2 flex-row items-center">
-        <Text className="text-xs text-emerald-400 font-semibold">Accepted</Text>
+        <Text className="text-xs text-emerald-400 font-semibold"><T k="auto.61a0572c48">{"Accepted"}</T></Text>
       </View>
     );
   }
@@ -88,7 +89,7 @@ export function InlineInviteActions({
   if (decision === "declined") {
     return (
       <View className="mt-2 flex-row items-center">
-        <Text className="text-xs text-muted font-medium">Declined</Text>
+        <Text className="text-xs text-muted font-medium"><T k="auto.ff59b80fe4">{"Declined"}</T></Text>
       </View>
     );
   }
@@ -104,7 +105,7 @@ export function InlineInviteActions({
         {loading ? (
           <ActivityIndicator size="small" color="#E0A01B" />
         ) : (
-          <Text className="text-xs text-primary font-semibold">Accept</Text>
+          <Text className="text-xs text-primary font-semibold"><T k="notifications.accept">{"Accept"}</T></Text>
         )}
       </Pressable>
 
@@ -114,7 +115,7 @@ export function InlineInviteActions({
         className="px-3 py-1 rounded-lg bg-surface border border-border/60 active:bg-surface/50"
         hitSlop={6}
       >
-        <Text className="text-xs text-muted font-medium">Decline</Text>
+        <Text className="text-xs text-muted font-medium"><T k="notifications.decline">{"Decline"}</T></Text>
       </Pressable>
     </View>
   );

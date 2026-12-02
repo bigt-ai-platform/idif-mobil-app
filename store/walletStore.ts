@@ -46,6 +46,11 @@ interface WalletState {
   wallet: WalletFile | null;
   /** Kept in memory only while unlocked, for re-encrypting exports/keys. */
   password: string | null;
+  /**
+   * The password-protected wallet JSON as last written. Exporting reuses it
+   * instead of running scrypt again (which takes seconds on a phone).
+   */
+  encryptedContent: string | null;
   busy: boolean;
   error: string | null;
   hydrate: () => Promise<void>;
@@ -83,12 +88,14 @@ async function persistWallet(
   rawContent?: string,
   passwordProtected = false,
 ): Promise<void> {
-  await writeWalletContent(rawContent ?? serializeWalletFile(file));
-  await writeWalletPublicInfo({
-    address: file.wallet.address,
-    keyCount: file.keys?.length ?? 1,
-    passwordProtected,
-  });
+  await Promise.all([
+    writeWalletContent(rawContent ?? serializeWalletFile(file)),
+    writeWalletPublicInfo({
+      address: file.wallet.address,
+      keyCount: file.keys?.length ?? 1,
+      passwordProtected,
+    }),
+  ]);
 }
 
 export const useWalletStore = create<WalletState>()((set, get) => ({
@@ -100,6 +107,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
   isUnlocked: false,
   wallet: null,
   password: null,
+  encryptedContent: null,
   busy: false,
   error: null,
 
@@ -115,6 +123,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
         isUnlocked: false,
         wallet: null,
         password: null,
+        encryptedContent: null,
       });
       syncAuthLock(false);
     } catch {
@@ -125,6 +134,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
         keyCount: 0,
         passwordProtected: false,
         password: null,
+        encryptedContent: null,
       });
     }
   },
@@ -156,6 +166,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
           ...applyWallet(file),
           passwordProtected: true,
           password,
+          encryptedContent: content,
           busy: false,
         });
         syncAuthLock(true);
@@ -188,6 +199,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
         ...applyWallet(file),
         passwordProtected: false,
         password: null,
+        encryptedContent: null,
         busy: false,
       });
       syncAuthLock(true);
@@ -234,6 +246,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
         ...applyWallet(file),
         passwordProtected: protectedWallet,
         password: password ?? null,
+        encryptedContent: protectedWallet ? raw : null,
         busy: false,
       });
       syncAuthLock(true);
@@ -259,6 +272,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
         ...applyWallet(file),
         passwordProtected: !!password,
         password,
+        encryptedContent: password ? raw : null,
         busy: false,
       });
       syncAuthLock(true);
@@ -296,6 +310,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
         ...applyWallet(file),
         passwordProtected: protect,
         password: password ?? null,
+        encryptedContent: protect ? raw : null,
         busy: false,
       });
       syncAuthLock(true);
@@ -308,7 +323,14 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
     const file = get().wallet;
     const password = get().password;
     if (file) {
-      return password ? encryptWalletFile(file, password) : serializeWalletFile(file);
+      if (!password) return serializeWalletFile(file);
+      // Reuse the ciphertext written when the password was set. Re-running
+      // scrypt here is what made "Export wallet file" feel stalled.
+      const cached = get().encryptedContent;
+      if (cached) return cached;
+      const raw = await encryptWalletFile(file, password);
+      set({ encryptedContent: raw });
+      return raw;
     }
     const content = await readWalletContent();
     if (!content) throw new Error('There is no wallet on this device.');
@@ -329,7 +351,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
     try {
       const raw = await encryptWalletFile(file, password);
       await persistWallet(file, raw, true);
-      set({ passwordProtected: true, password, busy: false });
+      set({ passwordProtected: true, password, encryptedContent: raw, busy: false });
     } catch (e) {
       set({ busy: false, error: e instanceof Error ? e.message : 'Unable to set the wallet password.' });
     }
@@ -347,6 +369,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
       ...applyWallet(next),
       passwordProtected: !!password,
       password,
+      encryptedContent: password ? raw : null,
     });
   },
 
@@ -360,6 +383,7 @@ export const useWalletStore = create<WalletState>()((set, get) => ({
       isUnlocked: false,
       wallet: null,
       password: null,
+      encryptedContent: null,
       error: null,
     });
     syncAuthLock(false);

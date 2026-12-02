@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState, useMemo, useRef } from "react";
 import { View, Text, ScrollView, Pressable } from "react-native";
 import { useRouter } from "expo-router";
@@ -183,13 +184,9 @@ export default function CreateCampaignScreen(): React.JSX.Element {
           className="min-h-[44px] flex-row items-center justify-center px-1"
         >
           <ChevronLeft size={20} color="#FFBB39" strokeWidth={2} />
-          <Text className="ml-1 text-sm font-semibold text-primary/90">
-            Back
-          </Text>
+          <Text className="ml-1 text-sm font-semibold text-primary/90"><T k="common.back">{"Back"}</T></Text>
         </Pressable>
-        <Text className="text-sm font-semibold text-stone-200">
-          New campaign
-        </Text>
+        <Text className="text-sm font-semibold text-stone-200"><T k="auto.aaf9a8a4e7">{"New campaign"}</T></Text>
         <Pressable
           onPress={() => router.push("/(tabs)/funding")}
           accessibilityRole="button"
@@ -197,7 +194,7 @@ export default function CreateCampaignScreen(): React.JSX.Element {
           hitSlop={10}
           className="min-h-[44px] justify-center px-1"
         >
-          <Text className="text-sm text-stone-400">Cancel</Text>
+          <Text className="text-sm text-stone-400"><T k="common.cancel">{"Cancel"}</T></Text>
         </Pressable>
       </View>
 

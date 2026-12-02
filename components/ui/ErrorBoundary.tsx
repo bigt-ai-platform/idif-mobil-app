@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 /**
  * components/ui/ErrorBoundary.tsx
  * Production-ready React Error Boundary.
@@ -69,13 +70,9 @@ export class ErrorBoundary extends Component<Props, State> {
             <AlertTriangle size={32} color="#FFBB39" />
           </View>
 
-          <Text className="text-xl font-bold text-stone-100 text-center mb-2">
-            Something went wrong
-          </Text>
+          <Text className="text-xl font-bold text-stone-100 text-center mb-2"><T k="errors.generic">{"Something went wrong"}</T></Text>
 
-          <Text className="text-sm text-stone-400 text-center mb-6 leading-5">
-            An unexpected error occurred. The application state remains safely anchored to the ledger.
-          </Text>
+          <Text className="text-sm text-stone-400 text-center mb-6 leading-5"><T k="auto.1664a2ffc9">{"An unexpected error occurred. The application state remains safely anchored to the ledger."}</T></Text>
 
           {__DEV__ && this.state.error?.message ? (
             <ScrollView className="max-h-32 w-full p-3 bg-stone-900 rounded-xl mb-6 border border-stone-800">
@@ -92,9 +89,7 @@ export class ErrorBoundary extends Component<Props, State> {
             className="flex-row items-center gap-2 px-6 py-3.5 rounded-xl bg-amber-500 active:bg-amber-600"
           >
             <RefreshCw size={16} color="#16130E" />
-            <Text className="text-sm font-bold text-stone-950">
-              Restart
-            </Text>
+            <Text className="text-sm font-bold text-stone-950"><T k="auto.b134bd555a">{"Restart"}</T></Text>
           </Pressable>
         </View>
       );

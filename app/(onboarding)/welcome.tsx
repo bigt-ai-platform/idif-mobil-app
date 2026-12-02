@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -28,15 +29,11 @@ export default function WelcomeScreen() {
           <Text
             className="text-display text-text text-center"
             style={{ fontFamily: 'PlusJakartaSans_600SemiBold' }}
-          >
-            Welcome to IDIF
-          </Text>
+          ><T k="auto.42a582e87b">{"Welcome to IDIF"}</T></Text>
           <Text
             className="text-body text-muted text-center"
             style={{ maxWidth: 300, lineHeight: 22 }}
-          >
-            Register your ideas, collaborate with others, and raise funding — all from one place.
-          </Text>
+          ><T k="auto.278e41b0a0">{"Register your ideas, collaborate with others, and raise funding — all from one place."}</T></Text>
         </View>
 
         <View style={{ gap: 12, width: '100%' }}>

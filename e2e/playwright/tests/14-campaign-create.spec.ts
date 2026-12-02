@@ -24,7 +24,7 @@ test.describe('campaign creation', () => {
 
     await unlockWallet(page, '/funding/create');
     await page
-      .getByPlaceholder('e.g. AquaLoop atmospheric water harvester build')
+      .getByPlaceholder('e.g. Campaign title')
       .fill(title);
     await page.getByText('Continue', { exact: true }).click();
 

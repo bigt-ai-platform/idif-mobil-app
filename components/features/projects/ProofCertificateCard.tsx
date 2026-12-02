@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useEffect } from 'react';
 import {
   View,
@@ -90,9 +91,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
         }}
       >
         <ActivityIndicator color={palette.primary} />
-        <Text style={{ color: palette.onSurfaceVariant, fontSize: 13 }}>
-          Loading certificate…
-        </Text>
+        <Text style={{ color: palette.onSurfaceVariant, fontSize: 13 }}><T k="auto.4a07ad6294">{"Loading certificate…"}</T></Text>
       </View>
     );
   }
@@ -110,9 +109,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
           gap: 8,
         }}
       >
-        <Text style={{ color: palette.error, fontSize: 14, fontWeight: '700' }}>
-          Certificate unavailable
-        </Text>
+        <Text style={{ color: palette.error, fontSize: 14, fontWeight: '700' }}><T k="auto.c94e99f5be">{"Certificate unavailable"}</T></Text>
         <Text style={{ color: palette.onSurfaceVariant, fontSize: 12, lineHeight: 18 }}>
           {error ?? 'This record has no verifiable IP registration yet.'}
         </Text>
@@ -128,9 +125,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
             backgroundColor: palette.surfaceContainerHigh,
           }}
         >
-          <Text style={{ color: palette.text, fontSize: 12, fontWeight: '600' }}>
-            Retry
-          </Text>
+          <Text style={{ color: palette.text, fontSize: 12, fontWeight: '600' }}><T k="common.retry">{"Retry"}</T></Text>
         </Pressable>
       </View>
     );
@@ -215,9 +210,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
               letterSpacing: 0.8,
               textTransform: 'uppercase',
             }}
-          >
-            Cryptographically Verified & Immutable
-          </Text>
+          ><T k="auto.f055348ffc">{"Cryptographically Verified & Immutable"}</T></Text>
         </View>
 
         {/* Certificate Titles */}
@@ -230,9 +223,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
             lineHeight: 26,
             marginBottom: 8,
           }}
-        >
-          Certificate of Invention & Prior Art Notarization
-        </Text>
+        ><T k="auto.53f5849423">{"Certificate of Invention & Prior Art Notarization"}</T></Text>
 
         <View
           className="px-3 py-1 rounded-full mb-2"
@@ -258,9 +249,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
             fontFamily: 'Inter_400Regular',
             textAlign: 'center',
           }}
-        >
-          Archival Vault Entry • Confirmed Record
-        </Text>
+        ><T k="auto.d247759d85">{"Archival Vault Entry • Confirmed Record"}</T></Text>
 
         {/* Guilloche Decorative Divider */}
         <View className="w-full flex-row items-center justify-center mt-4 pt-2" style={{ gap: 8 }}>
@@ -281,9 +270,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                 fontFamily: 'PlusJakartaSans_600SemiBold',
                 fontSize: 15,
               }}
-            >
-              Cryptographic Ledger Proof
-            </Text>
+            ><T k="auto.ee1f3fb836">{"Cryptographic Ledger Proof"}</T></Text>
           </View>
           <Text
             style={{
@@ -293,9 +280,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
               letterSpacing: 1,
               textTransform: 'uppercase',
             }}
-          >
-            Record Verified
-          </Text>
+          ><T k="auto.df92ddb3ba">{"Record Verified"}</T></Text>
         </View>
 
         <View
@@ -312,9 +297,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                   fontSize: 13,
                   fontFamily: 'Inter_400Regular',
                 }}
-              >
-                Timestamp
-              </Text>
+              ><T k="proof.timestamp">{"Timestamp"}</T></Text>
             </View>
             <View className="items-end">
               <Text
@@ -350,9 +333,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                   fontSize: 13,
                   fontFamily: 'Inter_400Regular',
                 }}
-              >
-                Inventor Identity
-              </Text>
+              ><T k="auto.4604ebe680">{"Inventor Identity"}</T></Text>
             </View>
             <View className="items-end">
               <Text
@@ -388,9 +369,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                   fontSize: 13,
                   fontFamily: 'Inter_400Regular',
                 }}
-              >
-                Protection Standard
-              </Text>
+              ><T k="auto.9e987ce34e">{"Protection Standard"}</T></Text>
             </View>
             <View className="items-end" style={{ maxWidth: 200 }}>
               <Text
@@ -420,9 +399,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                   fontSize: 13,
                   fontFamily: 'Inter_400Regular',
                 }}
-              >
-                Blockchain Proof
-              </Text>
+              ><T k="auto.d82b892b87">{"Blockchain Proof"}</T></Text>
             </View>
             <View className="items-end" style={{ flexShrink: 1 }}>
               <Text
@@ -465,9 +442,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                     letterSpacing: 0.8,
                     textTransform: 'uppercase',
                   }}
-                >
-                  Root Merkle Hash
-                </Text>
+                ><T k="auto.ccbb090205">{"Root Merkle Hash"}</T></Text>
               </View>
               <Pressable
                 onPress={() => handleCopy(cert.fingerprint, 'Merkle Hash')}
@@ -481,9 +456,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                     fontSize: 11,
                     fontFamily: 'Inter_600SemiBold',
                   }}
-                >
-                  Copy
-                </Text>
+                ><T k="common.copy">{"Copy"}</T></Text>
               </Pressable>
             </View>
             <Text
@@ -513,9 +486,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                   letterSpacing: 0.8,
                   textTransform: 'uppercase',
                 }}
-              >
-                TxID Notarization
-              </Text>
+              ><T k="auto.89666e5a1b">{"TxID Notarization"}</T></Text>
               <Text
                 numberOfLines={1}
                 style={{
@@ -587,9 +558,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                 fontSize: 11,
                 fontFamily: 'Inter_600SemiBold',
               }}
-            >
-              Instant Verification
-            </Text>
+            ><T k="auto.e59a61c346">{"Instant Verification"}</T></Text>
           </View>
           <Text
             style={{
@@ -597,9 +566,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
               fontSize: 14,
               fontFamily: 'PlusJakartaSans_600SemiBold',
             }}
-          >
-            Scan for Live Proof
-          </Text>
+          ><T k="auto.9424c5d8c3">{"Scan for Live Proof"}</T></Text>
           <Text
             style={{
               color: palette.onSurfaceVariant,
@@ -607,9 +574,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
               lineHeight: 16,
               fontFamily: 'Inter_400Regular',
             }}
-          >
-            Inspect the signed IDIF record and its certificate from any device.
-          </Text>
+          ><T k="auto.d7231480e1">{"Inspect the signed IDIF record and its certificate from any device."}</T></Text>
         </View>
       </View>
 
@@ -627,9 +592,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
                 fontSize: 12,
                 fontFamily: 'Inter_600SemiBold',
               }}
-            >
-              Document Fingerprint
-            </Text>
+            ><T k="auto.7bf2edc15c">{"Document Fingerprint"}</T></Text>
           </View>
           <Text
             style={{
@@ -637,9 +600,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
               fontSize: 10,
               fontFamily: Platform.OS === 'ios' ? 'Courier' : 'monospace',
             }}
-          >
-            SHA-256
-          </Text>
+          ><T k="auto.45792d6be6">{"SHA-256"}</T></Text>
         </View>
 
         <View
@@ -716,9 +677,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
               fontSize: 15,
               fontFamily: 'PlusJakartaSans_600SemiBold',
             }}
-          >
-            Share Verification Link
-          </Text>
+          ><T k="auto.967801626b">{"Share Verification Link"}</T></Text>
         </Pressable>
       </View>
 
@@ -736,11 +695,7 @@ export function ProofCertificateCard({ projectId }: ProofCertificateCardProps): 
             lineHeight: 16,
             fontFamily: 'Inter_400Regular',
           }}
-        >
-          IDIF records the SHA-256 fingerprint and a device-signed timestamp. This
-          certificate is evidence of the record IDIF holds; it is not a legal
-          opinion or a registration granted by a patent office.
-        </Text>
+        ><T k="auto.dabcd45fe1">{"IDIF records the SHA-256 fingerprint and a device-signed timestamp. This certificate is evidence of the record IDIF holds; it is not a legal opinion or a registration granted by a patent office."}</T></Text>
       </View>
     </View>
   );

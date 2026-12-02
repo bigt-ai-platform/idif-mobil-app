@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 /**
  * components/features/legal/LicenseDetail.tsx
  * Shows full license text for a single package.
@@ -36,7 +37,7 @@ export function LicenseDetail({ entry }: LicenseDetailProps) {
           </Text>
         </View>
       ) : (
-        <Text className="text-stone-500 text-sm italic">No license text available.</Text>
+        <Text className="text-stone-500 text-sm italic"><T k="auto.aa1744eead">{"No license text available."}</T></Text>
       )}
     </ScrollView>
   );

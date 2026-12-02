@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { Image, Text, View } from "react-native";
 import { LockKeyhole, ShieldCheck } from "lucide-react-native";
@@ -28,9 +29,7 @@ export function PublishDetailsIntro({
             fontSize: 22,
             lineHeight: 29,
           }}
-        >
-          Idea Details &amp; Classification
-        </Text>
+        ><T k="auto.74f07fa50c">{"Idea Details & Classification"}</T></Text>
         <Text
           style={{
             color: "#D5C4AE",
@@ -38,10 +37,7 @@ export function PublishDetailsIntro({
             fontSize: 12,
             lineHeight: 18,
           }}
-        >
-          Define the public and metadata attributes for your cryptographic
-          invention record.
-        </Text>
+        ><T k="auto.b033aebb58">{"Define the public and metadata attributes for your cryptographic invention record."}</T></Text>
       </View>
 
       <View
@@ -93,9 +89,7 @@ export function PublishDetailsIntro({
               letterSpacing: 0.7,
               textTransform: "uppercase",
             }}
-          >
-            Target Archive File
-          </Text>
+          ><T k="auto.86b9f884d7">{"Target Archive File"}</T></Text>
           <Text
             numberOfLines={1}
             style={{

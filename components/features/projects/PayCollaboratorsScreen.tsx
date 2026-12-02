@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useMemo, useState } from "react";
 import { View, Text, TextInput, Pressable } from "react-native";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -168,8 +169,8 @@ export default function PayCollaboratorsScreen(): React.JSX.Element {
           <Text className="font-display text-3xl font-bold text-primary">
             {selectedTotal.toLocaleString()}
           </Text>
-          <Text className="text-sm font-semibold text-primary">BIG</Text>
-          <Text className="text-xs text-muted">selected for payout</Text>
+          <Text className="text-sm font-semibold text-primary"><T k="auto.dc01deceac">{"BIG"}</T></Text>
+          <Text className="text-xs text-muted"><T k="auto.f284cbf87b">{"selected for payout"}</T></Text>
         </View>
 
         <View className="mt-3 pt-2 border-t border-border/40 gap-2">
@@ -177,7 +178,7 @@ export default function PayCollaboratorsScreen(): React.JSX.Element {
             Unsettled: {cycleHours.toFixed(1)}h
           </Text>
           <View className="flex-row items-center justify-between">
-            <Text className="text-xs text-muted">Rate (BIG / hour)</Text>
+            <Text className="text-xs text-muted"><T k="auto.d6b131cb9a">{"Rate (BIG / hour)"}</T></Text>
             <TextInput
               value={rate}
               onChangeText={setRate}
@@ -191,22 +192,15 @@ export default function PayCollaboratorsScreen(): React.JSX.Element {
       </View>
 
       <View className="mb-3">
-        <Text className="text-xs font-medium text-muted">
-          Unsettled worklogs are listed below. Payouts are recorded as pending
-          until a transfer is verified on chain.
-        </Text>
+        <Text className="text-xs font-medium text-muted"><T k="auto.5150730c97">{"Unsettled worklogs are listed below. Payouts are recorded as pending until a transfer is verified on chain."}</T></Text>
       </View>
 
       {/* Payee Selection List */}
       <View className="gap-2 mb-6">
         {payees.length === 0 ? (
           <View className="p-4 rounded-card bg-surface-container border border-border/60">
-            <Text className="text-sm text-text font-medium">
-              No unsettled worklogs for this project.
-            </Text>
-            <Text className="text-xs text-muted mt-1">
-              Collaborators must log hours before a payout can be recorded.
-            </Text>
+            <Text className="text-sm text-text font-medium"><T k="auto.50b7aa1205">{"No unsettled worklogs for this project."}</T></Text>
+            <Text className="text-xs text-muted mt-1"><T k="auto.7c9572ff1b">{"Collaborators must log hours before a payout can be recorded."}</T></Text>
           </View>
         ) : null}
         {payees.map((payee) => {

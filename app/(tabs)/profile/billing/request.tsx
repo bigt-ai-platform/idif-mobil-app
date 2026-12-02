@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 ﻿import React, { useState } from "react";
 import {
   View,
@@ -136,9 +137,7 @@ export default function CreatePaymentRequestScreen() {
               >
                 <Text
                   className={`text-xs font-bold ${token === "BIG" ? "text-[#14110C]" : "text-[#A39B8F]"}`}
-                >
-                  BIG
-                </Text>
+                ><T k="auto.dc01deceac">{"BIG"}</T></Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setToken("USD")}
@@ -146,9 +145,7 @@ export default function CreatePaymentRequestScreen() {
               >
                 <Text
                   className={`text-xs font-bold ${token === "USD" ? "text-[#14110C]" : "text-[#A39B8F]"}`}
-                >
-                  USD
-                </Text>
+                ><T k="auto.57814cfbae">{"USD"}</T></Text>
               </TouchableOpacity>
             </View>
           </View>

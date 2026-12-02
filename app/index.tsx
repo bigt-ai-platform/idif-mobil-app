@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useEffect, useState } from "react";
 import { StatusBar, Text, View } from "react-native";
 import { useRouter, useRootNavigationState } from "expo-router";
@@ -84,9 +85,7 @@ export default function SplashScreen() {
               fontFamily: "Inter_500Medium",
               fontSize: 12,
             }}
-          >
-            Secure &amp; Private
-          </Text>
+          ><T k="auto.944cfd74c2">{"Secure & Private"}</T></Text>
         </View>
 
         <View className="flex-row items-center" style={{ gap: 6 }}>
@@ -130,9 +129,7 @@ export default function SplashScreen() {
               fontSize: 12,
               letterSpacing: 0.2,
             }}
-          >
-            End-to-end encrypted
-          </Text>
+          ><T k="auto.7f5a6512ad">{"End-to-end encrypted"}</T></Text>
           <Text style={{ color: colors.outline, opacity: 0.5, fontSize: 12 }}>
             •
           </Text>
@@ -142,9 +139,7 @@ export default function SplashScreen() {
               fontFamily: "Inter_400Regular",
               fontSize: 12,
             }}
-          >
-            Sovereign Vault
-          </Text>
+          ><T k="auto.e099ddefae">{"Sovereign Vault"}</T></Text>
         </View>
         <View
           className="rounded-full"

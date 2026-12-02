@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { Text, View } from 'react-native';
 import { FileRow } from './FileRow';
@@ -13,9 +14,7 @@ export function FileList({ files, onRemove, onRetry }: FileListProps): React.JSX
   if (!files.length) {
     return (
       <View style={{ paddingVertical: 12 }}>
-        <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_400Regular', fontSize: 12, textAlign: 'center' }}>
-          No files added yet.
-        </Text>
+        <Text style={{ color: '#D5C4AE', fontFamily: 'Inter_400Regular', fontSize: 12, textAlign: 'center' }}><T k="auto.79b51fa302">{"No files added yet."}</T></Text>
       </View>
     );
   }

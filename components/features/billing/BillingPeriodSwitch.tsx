@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 
@@ -34,9 +35,7 @@ export function BillingPeriodSwitch({
           className={`text-xs font-semibold ${
             !isYearly ? 'text-primary' : 'text-muted'
           }`}
-        >
-          Monthly billing
-        </Text>
+        ><T k="auto.faff578fdb">{"Monthly billing"}</T></Text>
       </Pressable>
 
       <Pressable
@@ -49,11 +48,9 @@ export function BillingPeriodSwitch({
           className={`text-xs font-semibold ${
             isYearly ? 'text-primary' : 'text-muted'
           }`}
-        >
-          Yearly billing
-        </Text>
+        ><T k="auto.fc768ee2e5">{"Yearly billing"}</T></Text>
         <View className="px-1.5 py-0.5 rounded-full bg-primary/20">
-          <Text className="text-[10px] text-primary font-semibold">Save 10%</Text>
+          <Text className="text-[10px] text-primary font-semibold"><T k="auto.efd94058fb">{"Save 10%"}</T></Text>
         </View>
       </Pressable>
     </View>

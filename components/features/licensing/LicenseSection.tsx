@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState, useRef } from "react";
 import { View, Text, Pressable, Alert } from "react-native";
 import { useRouter } from "expo-router";
@@ -64,9 +65,7 @@ export function LicenseSection({
   return (
     <View className="mt-6">
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="text-[13px] text-muted font-medium uppercase tracking-wider">
-          Licenses
-        </Text>
+        <Text className="text-[13px] text-muted font-medium uppercase tracking-wider"><T k="licensing.title">{"Licenses"}</T></Text>
         {isOwner && (
           <Pressable
             onPress={() => router.push(`/ip/${ipId}/license` as any)}
@@ -74,9 +73,7 @@ export function LicenseSection({
             hitSlop={6}
           >
             <Plus size={14} color="#E0A01B" />
-            <Text className="text-xs text-primary font-semibold ml-1">
-              Grant license
-            </Text>
+            <Text className="text-xs text-primary font-semibold ml-1"><T k="licensing.grantLicense">{"Grant license"}</T></Text>
           </Pressable>
         )}
       </View>
@@ -84,7 +81,7 @@ export function LicenseSection({
       <View className="bg-surface/80 border border-border/60 rounded-2xl px-4 divide-y divide-border/20">
         {licenses.length === 0 ? (
           <View className="py-6 items-center">
-            <Text className="text-sm text-muted">No licenses granted.</Text>
+            <Text className="text-sm text-muted"><T k="licensing.noLicenses">{"No licenses granted."}</T></Text>
           </View>
         ) : (
           licenses.map((lic, idx) => (

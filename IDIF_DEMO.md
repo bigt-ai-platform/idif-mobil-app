@@ -34,7 +34,7 @@ identity **Aurora Solitude** (`aurora.solitude`).
 ## Who does what
 
 One install holds one sign-in identity **and** one full wallet file (a
-post-quantum Bigtangle key plus an Ethereum EC key). A full demo uses one device
+post-quantum BIGT-AI key plus an Ethereum EC key). A full demo uses one device
 per actor (or a reset between roles). Each role only touches the screens it
 needs:
 
@@ -45,8 +45,9 @@ needs:
 | **Investor / backer** — Talia Osei | Discovers the campaign under **Funding**, opens the pitch, pledges a transfer and follows the milestone progress. Pays with BIG from the wallet file or with ETH/ERC-20 on Ethereum. |
 | **Manufacturer / licensee** — NimbusWorks GmbH | Receives the licence on the claim, sees it under **My licenses → Granted to me**, and reviews its scope. |
 
-**Inventor / owner.** Create the sign-in key and the full wallet file
-(**Profile → Wallet → Manage Keys**). Then **Profile → Publish** (payload,
+**Inventor / owner.** Register the sign-in key; on Android registration also
+creates the full wallet file (on web create it at **Profile → Wallet → Manage
+Keys**, where a wallet password is required). Then **Profile → Publish** (payload,
 details, protection, review) → sign with the device credential → **View proof
 certificate**. **Projects → New Project** opens that same publish wizard; the
 project projection appears once the IP record is registered. Then **Funding →
@@ -229,9 +230,14 @@ identified by its `did:key`. The app never uploads it; only the public key ever
 leaves the device.
 
 This sign-in key is separate from the **full wallet file** used for fees and
-payments. AQUA-1 only needs the sign-in key; the
-[full-wallet demo](#full-wallet-demo--wallet-file-fees-and-payments) creates the
-PQ + EC wallet file and pays with BIG or Ethereum.
+payments. On Android, **Create wallet key** also creates the PQ + EC wallet
+file and shows its `1…` wallet address next to the DID, so registration gives
+you both keys in one step. On web the wallet file is created from
+**Profile → Wallet → Manage Keys** with a wallet password. The sign-in DID
+authenticates the account; the wallet address is the one whose balances are
+read on L0 and the L1 order chain. AQUA-1 only needs the sign-in key; the
+[full-wallet demo](#full-wallet-demo--wallet-file-fees-and-payments) covers the
+PQ + EC wallet file and its BIG/Ethereum rails.
 
 ## Step 2 — The dashboard
 
@@ -239,7 +245,7 @@ PQ + EC wallet file and pays with BIG or Ethereum.
 
 The confirm step shows the profile and the new wallet key, then opens the
 **dashboard** — the projection of everything the ledger knows about this
-identity: projects, ideas, tasks, campaigns, the wallet balance and the current
+identity: projects, ideas, tasks, campaigns, the L0 and L1 order wallet balances and the current
 block height. It is empty for a new key and fills as records are anchored.
 
 ## Step 3 — Register the idea
@@ -293,7 +299,7 @@ the live projection.
 
 ![Profile](assets/demo/18-profile.jpg) ![Identity verification](assets/demo/19-kyc.jpg)
 
-The profile holds the identity, licence count, wallet balance and plan.
+The profile holds the identity, licence count, L0/L1 order wallet balances and plan.
 **Identity verification** starts the KYC flow: a tiered check whose result is a
 PII-free on-chain attestation (tier, issuer, expiry, hash), with the personal
 data encrypted off-chain. Publishing campaigns, collecting royalties and
@@ -307,8 +313,10 @@ file itself, the network fee, and paying from the two rails of the companion
 wallet (`../wallet`) — BIG on Bigt-Ai L0 and ETH/ERC-20 on Ethereum.
 
 Start clean: **Profile → Wallet → Manage Keys → Remove wallet** (or load a
-backup), then **Create wallet** so the whole flow is visible. Removing a wallet
-deletes the local file; export it first if it holds funds.
+backup), then **Create wallet** so the whole flow is visible. On Android the
+registration step already created a wallet, so remove it first for a fresh
+walkthrough; on web the wallet is created here with a password. Removing a
+wallet deletes the local file; export it first if it holds funds.
 
 With no wallet password, the **exported** full wallet file is plain JSON with
 one or more keys (the app still stores it encrypted at rest). With a password it
@@ -332,11 +340,14 @@ On web a wallet password is required.
 
 ### 1. Create the full wallet file
 
+On Android the registration step already created this file; this section is for
+a fresh/replacement wallet (and the required flow on web).
+
 **Profile → Wallet → Manage Keys → Create wallet.**
 
 ![Wallet file](assets/demo/23-wallet-file.png) ![Wallet keys](assets/demo/24-wallet-keys.png)
 
-The screen shows the primary **Bigtangle (PQ)** address and the **Ethereum
+The screen shows the primary **BIGT-AI (PQ)** address and the **Ethereum
 (EC)** address, plus the key count. From here:
 
 - **Export wallet file** writes `idif-wallet_<address>_<timestamp>.json` and
@@ -359,6 +370,19 @@ The screen shows the primary **Bigtangle (PQ)** address and the **Ethereum
 A wallet file created here is **not** the same object as the Ed25519 sign-in
 identity. The sign-in identity still proves “this device is this IDIF account”;
 the wallet file holds the keys that pay fees and sign wallet transfers.
+
+### Balances on L0 and the L1 order chain
+
+**Profile → Wallet** shows the **Available Balance** plus a breakdown:
+
+- **L0 balance** — BIG on the settlement chain, read from the public L0 node.
+- **L1 order balance** — BIG and project tokens on the order-match chain
+  (`EXPO_PUBLIC_L1_ORDER_URL`).
+
+The headline balance is the sum of the two. Reads are public and use the wallet
+file's public keys, so the app does not need the private keys to show a balance;
+writes still go through the selected payment rail (L1 order by default, L0 only
+when explicitly selected).
 
 ### 2. Review the fee before signing
 
@@ -413,7 +437,7 @@ shown with an EIP-55 checksum. The companion wallet provides the EVM rails:
   truncated; sending to the wallet's own address is rejected.
 
 The two addresses are linkable because they share one EC public key: whoever
-holds the wallet file controls both the Bigtangle and Ethereum funds. Treat the
+holds the wallet file controls both the BIGT-AI and Ethereum funds. Treat the
 exported file as the recovery secret.
 
 In the current IDIF Android build, the Ethereum rail is handed to the companion
@@ -429,9 +453,35 @@ The BIG rail is the in-app wallet file.
   wallet password.
 - Setting a wallet password protects the stored file and the exported JSON, and
   loading it again asks for that password.
+- The wallet screen shows the L0 and L1 order balances separately, and the
+  headline balance is their sum.
 - An L0 payment shows the 0.001 BIG fee and a change output.
 - An ETH payment shows the gas fee in ETH and a receipt/explorer link.
 - Re-importing the exported file restores the same two addresses.
+
+## Live verification
+
+The complete journey is covered by the live Playwright suite (no mock backend):
+
+```bash
+npm run e2e:live                 # starts dai + L1-SOCIAL, builds the web app, runs all specs
+E2E_KEEP_INFRA=1 npm run e2e:live # leave the stack running for inspection
+```
+
+It registers a fresh device, creates the wallet, publishes a project, checks
+the L0 and L1 order balances, follows the anchor to L1-SOCIAL finality, and
+exercises KYC, campaigns, billing, licensing, worklogs, messages and account
+export. After the run it deletes the test accounts and their projections, stops
+the services and drops the disposable `idif_e2e` / `social_e2e` databases.
+
+L1-SOCIAL can be checked directly:
+
+```bash
+curl -s -X POST http://127.0.0.1:10091/getChainNumber \
+  -H 'content-type: application/json' -d '{}'
+curl -s -X POST http://127.0.0.1:10091/getValidators \
+  -H 'content-type: application/json' -d '{}'
+```
 
 ## Features outside the AQUA-1 path
 

@@ -22,6 +22,12 @@ import { isBackendLive } from '@/constants/config';
 export { isBackendLive };
 
 const IS_PRODUCTION = !__DEV__;
+/**
+ * The Playwright live suite runs a production export against loopback HTTP
+ * services. Release builds reject EXPO_PUBLIC_E2E=1, so this cannot weaken a
+ * shipped app; it only lets the local full-stack run.
+ */
+const E2E_LOCAL_STACK = process.env.EXPO_PUBLIC_E2E === '1';
 
 function localHost(port: number): string {
   // Android emulators reach the host machine through 10.0.2.2.
@@ -32,12 +38,12 @@ function localHost(port: number): string {
 function serviceUrl(name: string, value: string | undefined, port: number): string {
   const base = (value ?? '').trim();
   if (base) {
-    if (IS_PRODUCTION && isBackendLive && !base.startsWith('https://')) {
+    if (IS_PRODUCTION && isBackendLive && !E2E_LOCAL_STACK && !base.startsWith('https://')) {
       throw new Error(`${name} must use HTTPS in a production build (got '${base}').`);
     }
     return base.replace(/\/+$/, '');
   }
-  if (IS_PRODUCTION && isBackendLive) {
+  if (IS_PRODUCTION && isBackendLive && !E2E_LOCAL_STACK) {
     throw new Error(
       `Missing ${name}. Production live builds must set every backend URL ` +
         `(see RELEASE.md); refusing to fall back to a loopback address.`,

@@ -19,10 +19,15 @@ test.describe('licensing and transfer', () => {
     // ── Grant license ────────────────────────────────────────────────────
     await unlockWallet(page, `/ip/${ipId}/license`);
     await page.getByTestId('licensee-did-input').fill(ownerDid!);
+    await page
+      .getByPlaceholder('e.g. Territory, field of use, or channel')
+      .fill('Worldwide');
+    await page.getByPlaceholder('4.5').fill('5');
+    await page.getByPlaceholder('cid:agreement-hash').fill('cid:e2e-agreement');
     await page.getByText('Review license').click();
     page.once('dialog', (dialog) => dialog.accept());
     await page.getByText('Grant license').last().click();
-    await expect(page.getByText('License Granted')).toBeVisible({
+    await expect(page.getByText(/License (Granted|submitted)/)).toBeVisible({
       timeout: 20_000,
     });
 

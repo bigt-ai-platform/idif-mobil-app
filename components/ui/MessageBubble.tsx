@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text } from 'react-native';
 import { ShieldCheck } from 'lucide-react-native';
@@ -49,7 +50,7 @@ export function MessageBubble({
         {isAttested && (
           <View className="flex-row items-center gap-1 mt-1.5 pt-1 border-t border-border/20 self-end">
             <ShieldCheck size={12} color="#3DBE7A" />
-            <Text className="text-[10px] font-mono text-success">Zero-Log Signed</Text>
+            <Text className="text-[10px] font-mono text-success"><T k="auto.29069864f9">{"Zero-Log Signed"}</T></Text>
           </View>
         )}
       </View>

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -225,9 +226,7 @@ export default function PublishReviewScreen() {
                 fontSize: 28,
                 lineHeight: 34,
               }}
-            >
-              Review & Confirm Notarization
-            </Text>
+            ><T k="auto.3690ab572f">{"Review & Confirm Notarization"}</T></Text>
             <Text
               style={{
                 color: "#D5C4AE",
@@ -235,10 +234,7 @@ export default function PublishReviewScreen() {
                 fontSize: 14,
                 lineHeight: 20,
               }}
-            >
-              Verify your idea metadata and cryptographic digest before
-              permanent blockchain anchoring.
-            </Text>
+            ><T k="auto.32cf3d1930">{"Verify your idea metadata and cryptographic digest before permanent blockchain anchoring."}</T></Text>
           </View>
 
           <ReviewSummary draft={draft} onEdit={onEdit} />
@@ -268,9 +264,7 @@ export default function PublishReviewScreen() {
               }}
             >
               <ActivityIndicator size="small" color="#FFBB39" />
-              <Text style={{ color: "#D5C4AE", fontSize: 12 }}>
-                Hashing selected files…
-              </Text>
+              <Text style={{ color: "#D5C4AE", fontSize: 12 }}><T k="auto.8bd1c0b3d8">{"Hashing selected files…"}</T></Text>
             </View>
           )}
 

@@ -60,13 +60,13 @@ CMD="up"
 for arg in "$@"; do
   case "$arg" in
     --minimal|--dai) MODE="minimal" ;;
-    up|down|status)  CMD="$arg" ;;
+    up|down|clean|status)  CMD="$arg" ;;
     -h|--help)
       sed -n '2,/^set -euo/p' "$0" | sed '$d'
       exit 0
       ;;
     *)
-      echo "usage: $0 [up|down|status] [--minimal|--dai]" >&2
+      echo "usage: $0 [up|down|clean|status] [--minimal|--dai]" >&2
       exit 1
       ;;
   esac
@@ -230,7 +230,7 @@ reset_social_db() {
     -c "CREATE DATABASE \"$E2E_SOCIAL_DB\";" >/dev/null 2>&1 || true
 }
 
-start_social_container() { # pub
+start_social_container() { # bootstrapPubCsv validatorPub
   local override=/tmp/opencode/idif-social-compose.yml
   {
     echo 'services:'
@@ -240,6 +240,9 @@ start_social_container() { # pub
     echo '      BIGT_AI_GENESIS_CSV: ""'
     echo "      BIGT_AI_GENESIS_L1_BOOTSTRAP_PUB: \"$1\""
     echo '      BIGT_AI_GENESIS_L1_BOOTSTRAP_SAT: "1000000000000"'
+    # A fresh PoS chain needs a bootstrap validator in genesis to author the
+    # first beacon. Must match the staked validator key below.
+    echo "      GENESIS_VALIDATORS: \"$2:32000000000\""
     echo '      REQUESTER: ""'
   } >"$override"
   (cd "$DAI_DIR" && BIGT_AI_TAG="$L1_SOCIAL_TAG" docker compose \
@@ -346,7 +349,7 @@ start_l1_social() {
   if [ "${L1_SOCIAL_RESET:-1}" = "1" ]; then
     reset_social_db
   fi
-  start_social_container "$bootstrap"
+  start_social_container "$bootstrap" "$pub"
   wait_chain || fail "L1-SOCIAL did not start (docker logs deploy-social-1)"
   local i=0
   while [ "$i" -lt 60 ] && [ "$(chain_blocks)" -lt 1 ]; do
@@ -358,7 +361,7 @@ start_l1_social() {
   # an older CSV-genesis image has none, so recreate it once and restart.
   if [ "${L1_SOCIAL_RESET:-1}" != "1" ] && [ "$(chain_output_count "$relay_pkh")" -lt 1 ]; then
     reset_social_db
-    start_social_container "$bootstrap"
+    start_social_container "$bootstrap" "$pub"
     wait_chain || fail "L1-SOCIAL did not start after reset (docker logs deploy-social-1)"
     i=0
     while [ "$i" -lt 60 ] && [ "$(chain_blocks)" -lt 1 ]; do
@@ -369,7 +372,7 @@ start_l1_social() {
   if ! stake_validator "$pub" "$pub_b64"; then
     info "L1-SOCIAL bootstrap stalled — resetting the disposable chain once"
     reset_social_db
-    start_social_container "$bootstrap"
+    start_social_container "$bootstrap" "$pub"
     wait_chain || fail "L1-SOCIAL did not start after reset (docker logs deploy-social-1)"
     stake_validator "$pub" "$pub_b64" || fail "L1-SOCIAL validator did not activate"
   fi
@@ -509,6 +512,17 @@ do_down() {
   log "Backend stopped (postgres/minio left running; docker compose -f deploy/compose-base.yml down to remove)."
 }
 
+do_clean() {
+  do_down
+  info "Dropping disposable E2E databases ($E2E_IDIF_DB, $E2E_SOCIAL_DB)..."
+  for db in "$E2E_IDIF_DB" "$E2E_SOCIAL_DB"; do
+    validate_e2e_db_name "$db"
+    docker exec deploy-postgres-1 psql -U dai -d dai \
+      -c "DROP DATABASE IF EXISTS \"$db\" WITH (FORCE);" >/dev/null 2>&1 || true
+  done
+  log "E2E databases dropped (postgres/minio containers remain)."
+}
+
 do_status() {
   for spec in \
     "auth:8101/healthz" "gateway:8102/healthz" "indexer:8103/healthz" \
@@ -543,9 +557,10 @@ case "$CMD" in
     fi
     ;;
   down)   do_down ;;
+  clean)  do_clean ;;
   status) do_status ;;
   *)
-    echo "usage: $0 [up|down|status] [--minimal|--dai]" >&2
+    echo "usage: $0 [up|down|clean|status] [--minimal|--dai]" >&2
     exit 1
     ;;
 esac

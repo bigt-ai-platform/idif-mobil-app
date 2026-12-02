@@ -30,5 +30,7 @@ export function canAutoCompleteStubKyc(
   backendLive: boolean,
   isDev: boolean,
 ): boolean {
-  return !backendLive || isDev;
+  // The live Playwright suite runs a production export with EXPO_PUBLIC_E2E=1;
+  // release-check rejects that flag in a shipped build.
+  return !backendLive || isDev || process.env.EXPO_PUBLIC_E2E === '1';
 }

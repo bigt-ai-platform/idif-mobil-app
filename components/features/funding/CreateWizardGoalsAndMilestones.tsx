@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { Pressable, Image, View, Text, TextInput } from "react-native";
 import * as ImagePicker from "expo-image-picker";
@@ -29,9 +30,7 @@ export function CreateStep2Goals({
   const durations = [14, 30, 60, 90];
   return (
     <View>
-      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400">
-        Target goal (BIG)
-      </Text>
+      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400"><T k="auto.256ad94000">{"Target goal (BIG)"}</T></Text>
       <TextInput
         value={goal > 0 ? String(goal) : ""}
         onChangeText={(v) =>
@@ -46,9 +45,7 @@ export function CreateStep2Goals({
         ≈ ${(goal * 0.5).toLocaleString()} USD (at 1 BIG = $0.50)
       </Text>
 
-      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400">
-        Campaign duration
-      </Text>
+      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400"><T k="auto.54789af2f3">{"Campaign duration"}</T></Text>
       <View className="mb-4 flex-row" style={{ gap: 8 }}>
         {durations.map((d) => {
           const active = days === d;
@@ -74,9 +71,7 @@ export function CreateStep2Goals({
         })}
       </View>
 
-      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400">
-        Receiving address
-      </Text>
+      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400"><T k="auto.e0e2368fab">{"Receiving address"}</T></Text>
       <TextInput
         value={address}
         onChangeText={onChangeAddress}
@@ -129,9 +124,7 @@ export function CreateStep3Story({
     <View>
       <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400">
         Cover image{" "}
-        <Text className="font-normal normal-case text-stone-500">
-          (optional)
-        </Text>
+        <Text className="font-normal normal-case text-stone-500"><T k="auto.b16c7ac6fa">{"(optional)"}</T></Text>
       </Text>
 
       {coverUrl ? (
@@ -146,16 +139,14 @@ export function CreateStep3Story({
           />
           <View className="flex-row items-center justify-between px-3 py-2">
             <Pressable onPress={pickImage} hitSlop={6} className="py-2">
-              <Text className="text-xs text-stone-300">Replace</Text>
+              <Text className="text-xs text-stone-300"><T k="auto.a7cf7b25a7">{"Replace"}</T></Text>
             </Pressable>
             <Pressable
               onPress={() => onChangeCoverUrl("")}
               hitSlop={6}
               className="py-2"
             >
-              <Text className="text-xs" style={{ color: colors.alert }}>
-                Remove
-              </Text>
+              <Text className="text-xs" style={{ color: colors.alert }}><T k="moderation.remove">{"Remove"}</T></Text>
             </Pressable>
           </View>
         </View>
@@ -166,14 +157,12 @@ export function CreateStep3Story({
           style={{ aspectRatio: 16 / 9 }}
         >
           <ImagePlus size={22} color={colors.outline} strokeWidth={1.8} />
-          <Text className="mt-2 text-sm text-stone-300">Choose a cover</Text>
-          <Text className="mt-1 text-xs text-stone-500">16:9 recommended</Text>
+          <Text className="mt-2 text-sm text-stone-300"><T k="auto.61c29be4b5">{"Choose a cover"}</T></Text>
+          <Text className="mt-1 text-xs text-stone-500"><T k="auto.e76ae2f056">{"16:9 recommended"}</T></Text>
         </Pressable>
       )}
 
-      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400">
-        Detailed pitch story
-      </Text>
+      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400"><T k="auto.da25d564a4">{"Detailed pitch story"}</T></Text>
       <TextInput
         value={story}
         onChangeText={onChangeStory}
@@ -234,9 +223,7 @@ export function CreateStep4Milestones({
 
   return (
     <View>
-      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400">
-        Milestone roadmap
-      </Text>
+      <Text className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-400"><T k="auto.b76257c3ce">{"Milestone roadmap"}</T></Text>
       <Text
         className={`mb-3 text-xs ${over ? "text-primary/90" : "text-stone-400"}`}
       >
@@ -259,9 +246,7 @@ export function CreateStep4Milestones({
       ))}
 
       <View className="mt-3 rounded-xl border border-stone-800 bg-stone-950 p-3">
-        <Text className="mb-2 text-xs font-semibold text-stone-300">
-          Add a milestone
-        </Text>
+        <Text className="mb-2 text-xs font-semibold text-stone-300"><T k="auto.90beb3d9be">{"Add a milestone"}</T></Text>
         <TextInput
           value={title}
           onChangeText={setTitle}
@@ -282,9 +267,7 @@ export function CreateStep4Milestones({
           accessibilityRole="button"
           className="min-h-[40px] items-center justify-center rounded-lg bg-stone-800 active:bg-stone-700"
         >
-          <Text className="text-xs font-semibold text-primary/90">
-            Add milestone
-          </Text>
+          <Text className="text-xs font-semibold text-primary/90"><T k="auto.25f2add71b">{"Add milestone"}</T></Text>
         </Pressable>
       </View>
     </View>

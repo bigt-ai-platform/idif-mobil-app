@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import type { Entitlements } from '@/utils/entitlements';
@@ -25,12 +26,10 @@ export function CurrentPlanBlock({ entitlements, onManage }: CurrentPlanBlockPro
   return (
     <View className="p-4 rounded-2xl bg-surface border border-border mb-5">
       <View className="flex-row items-center justify-between mb-1.5">
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium">
-          Current plan
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium"><T k="auto.ec5cfba8f0">{"Current plan"}</T></Text>
         {showManage && (
           <Pressable onPress={onManage} hitSlop={6}>
-            <Text className="text-xs text-primary font-semibold">Manage</Text>
+            <Text className="text-xs text-primary font-semibold"><T k="auto.bf58d17e56">{"Manage"}</T></Text>
           </Pressable>
         )}
       </View>
@@ -52,7 +51,7 @@ export function CurrentPlanBlock({ entitlements, onManage }: CurrentPlanBlockPro
 
         {isActive && (
           <View className="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30">
-            <Text className="text-[11px] text-emerald-400 font-semibold">Active</Text>
+            <Text className="text-[11px] text-emerald-400 font-semibold"><T k="collaboration.active">{"Active"}</T></Text>
           </View>
         )}
       </View>

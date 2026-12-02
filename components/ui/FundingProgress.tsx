@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -21,7 +22,7 @@ export function FundingProgress({
     <View className="w-full">
       {showPercentLabel && (
         <View className="flex-row justify-between mb-1">
-          <Text className="text-xs text-stone-400">Progress</Text>
+          <Text className="text-xs text-stone-400"><T k="projects.progress">{"Progress"}</T></Text>
           <Text className="text-xs font-semibold text-primary/90">
             {displayPercent}%
           </Text>

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { History, Copy, Fingerprint, ArrowRight, PenLine } from 'lucide-react-native';
@@ -160,9 +161,7 @@ export const ProjectListItem = React.memo(function ProjectListItem({
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
             <Fingerprint size={16} color={isPublished ? '#FFBB39' : '#7EFBB0'} />
-            <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#D5C4AE', flexShrink: 0 }}>
-SHA-256 Digest
-            </Text>
+            <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#D5C4AE', flexShrink: 0 }}><T k="auto.8d8c090f37">{"SHA-256 Digest"}</T></Text>
             <Text numberOfLines={1} style={{ fontFamily: 'Inter_400Regular', fontSize: 11, color: '#E9E1D8', flex: 1 }}>
               {shortHash(project.hash)}
             </Text>
@@ -190,11 +189,9 @@ SHA-256 Digest
         >
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 }}>
             <History size={16} color="#FE581B" />
-            <Text numberOfLines={1} style={{ fontFamily: 'Inter_400Regular', fontSize: 10, color: '#D5C4AE', flex: 1 }}>
-              Awaiting signature attestation (1/2)
-            </Text>
+            <Text numberOfLines={1} style={{ fontFamily: 'Inter_400Regular', fontSize: 10, color: '#D5C4AE', flex: 1 }}><T k="auto.a7500c597e">{"Awaiting signature attestation (1/2)"}</T></Text>
           </View>
-          <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#FFBB39' }}>Complete</Text>
+          <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 10, color: '#FFBB39' }}><T k="auto.1f5a1abf2f">{"Complete"}</T></Text>
         </View>
       ) : null}
 
@@ -251,7 +248,7 @@ SHA-256 Digest
               </Text>
             </>
           ) : (
-            <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 10, color: '#9D8F7A' }}>Only you</Text>
+            <Text style={{ fontFamily: 'Inter_400Regular', fontSize: 10, color: '#9D8F7A' }}><T k="auto.64fe846abb">{"Only you"}</T></Text>
           )}
         </View>
 
@@ -275,7 +272,7 @@ SHA-256 Digest
               borderRadius: 8,
             }}
           >
-            <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 12, color: '#FFBB39' }}>Resume Seal</Text>
+            <Text style={{ fontFamily: 'Inter_600SemiBold', fontSize: 12, color: '#FFBB39' }}><T k="auto.30aa17741e">{"Resume Seal"}</T></Text>
             <PenLine size={14} color="#FFBB39" />
           </View>
         )}

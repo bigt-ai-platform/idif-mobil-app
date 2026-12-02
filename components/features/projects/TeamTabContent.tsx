@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState, useMemo } from "react";
 import {
   View,
@@ -204,9 +205,7 @@ export function TeamTabContent({
             fontSize: 20,
             color: "#E9E1D8",
           }}
-        >
-          Team & Governance
-        </Text>
+        ><T k="auto.6da5bb9dfa">{"Team & Governance"}</T></Text>
         <View
           style={{
             flexDirection: "row",
@@ -337,9 +336,7 @@ export function TeamTabContent({
                       fontSize: 11,
                       color: "#16130E",
                     }}
-                  >
-                    Accept
-                  </Text>
+                  ><T k="notifications.accept">{"Accept"}</T></Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() =>
@@ -363,9 +360,7 @@ export function TeamTabContent({
                       fontSize: 11,
                       color: "#9D8F7A",
                     }}
-                  >
-                    Decline
-                  </Text>
+                  ><T k="notifications.decline">{"Decline"}</T></Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -447,9 +442,7 @@ export function TeamTabContent({
                       fontSize: 10,
                       color: "#FFBB39",
                     }}
-                  >
-                    Verify
-                  </Text>
+                  ><T k="auto.dda6ac27b9">{"Verify"}</T></Text>
                 </TouchableOpacity>
               ) : null}
             </View>
@@ -483,18 +476,14 @@ export function TeamTabContent({
                 fontSize: 15,
                 color: "#E9E1D8",
               }}
-            >
-              Project work
-            </Text>
+            ><T k="auto.d7303a9150">{"Project work"}</T></Text>
             <Text
               style={{
                 fontFamily: "Inter_400Regular",
                 fontSize: 12,
                 color: "#9D8F7A",
               }}
-            >
-              Recorded hours and pending settlements
-            </Text>
+            ><T k="auto.aa0b4e215b">{"Recorded hours and pending settlements"}</T></Text>
           </View>
         </View>
 
@@ -518,9 +507,7 @@ export function TeamTabContent({
                 fontSize: 11,
                 color: "#9D8F7A",
               }}
-            >
-              Roster
-            </Text>
+            ><T k="auto.e55198aca4">{"Roster"}</T></Text>
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -539,9 +526,7 @@ export function TeamTabContent({
                 fontSize: 10,
                 color: "#61DE97",
               }}
-            >
-              From ledger roles
-            </Text>
+            ><T k="auto.5cbded57cd">{"From ledger roles"}</T></Text>
           </View>
 
           <View style={{ width: 1, backgroundColor: "#382F24" }} />
@@ -554,9 +539,7 @@ export function TeamTabContent({
                 fontSize: 11,
                 color: "#9D8F7A",
               }}
-            >
-              Contributed
-            </Text>
+            ><T k="auto.5a4eb69dbc">{"Contributed"}</T></Text>
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -590,9 +573,7 @@ export function TeamTabContent({
                 fontSize: 11,
                 color: "#9D8F7A",
               }}
-            >
-              Payouts
-            </Text>
+            ><T k="wallet.payouts">{"Payouts"}</T></Text>
             <Text
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -610,9 +591,7 @@ export function TeamTabContent({
                 fontSize: 10,
                 color: "#9D8F7A",
               }}
-            >
-              Recorded by the owner
-            </Text>
+            ><T k="auto.e2867be7e0">{"Recorded by the owner"}</T></Text>
           </View>
         </View>
 
@@ -649,18 +628,14 @@ export function TeamTabContent({
                 fontSize: 15,
                 color: "#E9E1D8",
               }}
-            >
-              Secure Collaboration Space
-            </Text>
+            ><T k="auto.d986c2082e">{"Secure Collaboration Space"}</T></Text>
             <Text
               style={{
                 fontFamily: "Inter_400Regular",
                 fontSize: 12,
                 color: "#9D8F7A",
               }}
-            >
-              Shared drafts, design assets, and project repository
-            </Text>
+            ><T k="auto.ee07c33af7">{"Shared drafts, design assets, and project repository"}</T></Text>
           </View>
           <View
             style={{
@@ -680,9 +655,7 @@ export function TeamTabContent({
                 fontSize: 12,
                 color: "#D5C4AE",
               }}
-            >
-              Open
-            </Text>
+            ><T k="funding.milestone.open">{"Open"}</T></Text>
             <ChevronRight size={14} color="#D5C4AE" style={{ marginLeft: 2 }} />
           </View>
         </TouchableOpacity>
@@ -713,18 +686,14 @@ export function TeamTabContent({
                 fontSize: 15,
                 color: "#E9E1D8",
               }}
-            >
-              Contributor Compensation
-            </Text>
+            ><T k="auto.7948315d3b">{"Contributor Compensation"}</T></Text>
             <Text
               style={{
                 fontFamily: "Inter_400Regular",
                 fontSize: 12,
                 color: "#9D8F7A",
               }}
-            >
-              Review logged work hours and record payouts
-            </Text>
+            ><T k="auto.10ae8133d2">{"Review logged work hours and record payouts"}</T></Text>
           </View>
           <View
             style={{
@@ -744,9 +713,7 @@ export function TeamTabContent({
                 fontSize: 12,
                 color: "#FFBB39",
               }}
-            >
-              Review & Pay
-            </Text>
+            ><T k="auto.8bbe0f3734">{"Review & Pay"}</T></Text>
             <ChevronRight size={14} color="#FFBB39" style={{ marginLeft: 2 }} />
           </View>
         </TouchableOpacity>
@@ -884,9 +851,7 @@ export function TeamTabContent({
                     fontSize: 11,
                     color: "#61DE97",
                   }}
-                >
-                  Active
-                </Text>
+                ><T k="collaboration.active">{"Active"}</T></Text>
               </View>
             </Pressable>
           ))}
@@ -910,10 +875,7 @@ export function TeamTabContent({
             color: "#887B6A",
             lineHeight: 18,
           }}
-        >
-          Member permissions, signature thresholds, and payout escrows are
-          cryptographically verified by the project ledger.
-        </Text>
+        ><T k="auto.bdd0d1e7d3">{"Member permissions, signature thresholds, and payout escrows are cryptographically verified by the project ledger."}</T></Text>
       </View>
     </ScrollView>
   );

@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from 'react';
 import { View, Text } from 'react-native';
 import Svg, { Path, Circle, Defs, LinearGradient, Stop, RadialGradient } from 'react-native-svg';
@@ -74,9 +75,7 @@ export function WelcomeHero(): React.JSX.Element {
             className="absolute -top-3 px-2 py-0.5 rounded-badge"
             style={{ backgroundColor: '#38342e' }}
           >
-            <Text className="text-success font-semibold" style={{ fontSize: 9 }}>
-              SHA-256
-            </Text>
+            <Text className="text-success font-semibold" style={{ fontSize: 9 }}><T k="auto.45792d6be6">{"SHA-256"}</T></Text>
           </View>
         </View>
       </View>

@@ -15,7 +15,7 @@ export interface PlainWalletKey {
   keyType?: string;
   /** Network the EC address was derived on (EC keys only). */
   network?: string;
-  /** Wallet role: the Bigtangle key or the Ethereum (EVM) key. */
+  /** Wallet role: the BIGT-AI key or the Ethereum (EVM) key. */
   role?: 'bigtangle' | 'ethereum';
 }
 

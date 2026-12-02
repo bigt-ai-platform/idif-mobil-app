@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { Pressable, Text, View } from "react-native";
 import { Bell, ShieldCheck } from "lucide-react-native";
@@ -52,9 +53,7 @@ export function FundingHeaderBl(): React.JSX.Element {
               lineHeight: 18,
               letterSpacing: 0.4,
             }}
-          >
-            IDIF
-          </Text>
+          ><T k="auto.d6d74f05d9">{"IDIF"}</T></Text>
           <Text
             style={{
               color: colors.outline,
@@ -64,9 +63,7 @@ export function FundingHeaderBl(): React.JSX.Element {
               letterSpacing: 1,
               textTransform: "uppercase",
             }}
-          >
-            Funding
-          </Text>
+          ><T k="projects.funding">{"Funding"}</T></Text>
         </View>
       </View>
 

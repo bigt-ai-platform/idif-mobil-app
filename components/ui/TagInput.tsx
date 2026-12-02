@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from 'react';
 import { View, Text, TextInput, Pressable } from 'react-native';
 import { X } from 'lucide-react-native';
@@ -59,7 +60,7 @@ export function TagInput({
           disabled={!input.trim()}
           className="px-3 py-2 bg-primary/20 rounded-btn border border-primary/40 active:opacity-75 disabled:opacity-40"
         >
-          <Text className="text-xs font-semibold text-primary">Add</Text>
+          <Text className="text-xs font-semibold text-primary"><T k="auto.61cc55aa04">{"Add"}</T></Text>
         </Pressable>
       </View>
     </View>

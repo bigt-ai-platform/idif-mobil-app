@@ -18,7 +18,7 @@ test.describe('billing checkout', () => {
     await expect(page.getByText('Selected Plan')).toBeVisible();
     await page.getByText('Continue to Payment').click();
     await page
-      .getByPlaceholder('0x... or SIM-...')
+      .getByPlaceholder('0x… / transaction hash')
       .fill(`E2E-BILLING-${Date.now().toString(36)}`);
     await page.getByText('Verify & Activate').click();
 

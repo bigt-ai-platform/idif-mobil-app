@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -61,9 +62,7 @@ function LockedAppBar({ onBack }: { onBack: () => void }) {
               lineHeight: 18,
               letterSpacing: 0.4,
             }}
-          >
-            IDIF
-          </Text>
+          ><T k="auto.d6d74f05d9">{"IDIF"}</T></Text>
           <Text
             style={{
               color: colors.outline,
@@ -73,9 +72,7 @@ function LockedAppBar({ onBack }: { onBack: () => void }) {
               letterSpacing: 1,
               textTransform: "uppercase",
             }}
-          >
-            Wallet locked
-          </Text>
+          ><T k="ledger.walletLocked">{"Wallet locked"}</T></Text>
         </View>
       </View>
     </View>
@@ -134,11 +131,32 @@ export default function WalletLockedRoute() {
           "/(tabs)/publish/review",
           "/(tabs)/funding",
           "/(tabs)/projects",
+          "/funding",
           "/funding/create",
           "/funding/support",
           "/funding/campaign",
           "/projects",
           "/worklog",
+          "/profile",
+          "/settings",
+          "/messages",
+          "/notifications",
+          "/wallet-keys",
+          "/people",
+          "/ip",
+          "/proof",
+          "/verify",
+          "/join",
+          "/campaign",
+          "/files",
+          "/tasks",
+          "/matches",
+          "/apply",
+          "/account",
+          "/legal",
+          "/search",
+          "/ledger",
+          "/c",
         ];
         const target = allowed.find(
           (route) => returnTo === route || returnTo.startsWith(`${route}/`),
@@ -188,9 +206,7 @@ export default function WalletLockedRoute() {
             <Text
               className="font-display text-2xl font-semibold text-text"
               style={{ marginTop: 20, textAlign: "center" }}
-            >
-              Wallet locked
-            </Text>
+            ><T k="ledger.walletLocked">{"Wallet locked"}</T></Text>
             <Text
               className="text-muted"
               style={{

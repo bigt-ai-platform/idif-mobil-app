@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { useProfileStore } from "@/store/profileStore";
@@ -23,11 +24,9 @@ export function RecentSearches({ onSelectQuery }: RecentSearchesProps) {
       {recentSearches.length > 0 && (
         <View>
           <View className="flex-row items-center justify-between mb-2">
-            <Text className="text-xs uppercase tracking-wider text-muted font-medium">
-              Recent searches
-            </Text>
+            <Text className="text-xs uppercase tracking-wider text-muted font-medium"><T k="search.recentSearches">{"Recent searches"}</T></Text>
             <Pressable onPress={clearRecentSearches} hitSlop={6}>
-              <Text className="text-xs text-primary font-medium">Clear</Text>
+              <Text className="text-xs text-primary font-medium"><T k="search.clear">{"Clear"}</T></Text>
             </Pressable>
           </View>
           <View className="divide-y divide-border/30">
@@ -52,9 +51,7 @@ export function RecentSearches({ onSelectQuery }: RecentSearchesProps) {
 
       {/* Suggested searches */}
       <View>
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-2">
-          Suggestions
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-2"><T k="search.suggestions">{"Suggestions"}</T></Text>
         <View className="gap-y-2">
           {SUGGESTIONS.map((sug) => (
             <Pressable

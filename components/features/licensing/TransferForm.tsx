@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React, { useState } from "react";
 import { View, Text, TextInput, Pressable, ActivityIndicator } from "react-native";
 import { ShieldCheck, Check, AlertTriangle, Users } from "lucide-react-native";
@@ -115,9 +116,7 @@ export function TransferForm({
           </View>
           <View className="flex-row items-center bg-emerald-500/15 px-2 py-0.5 rounded-full">
             <Check size={11} color="#10B981" />
-            <Text className="text-[10px] text-emerald-400 font-semibold ml-1">
-              Verified
-            </Text>
+            <Text className="text-[10px] text-emerald-400 font-semibold ml-1"><T k="common.verified">{"Verified"}</T></Text>
           </View>
         </View>
       </View>
@@ -127,22 +126,15 @@ export function TransferForm({
         <View className="flex-row items-start">
           <AlertTriangle size={18} color="#E0A01B" style={{ marginTop: 1 }} />
           <View className="ml-2.5 flex-1">
-            <Text className="text-xs font-semibold text-primary uppercase tracking-wider mb-1">
-              Warning: Irreversible action
-            </Text>
-            <Text className="text-xs text-text leading-5">
-              The new owner will control this idea, its licenses and its
-              certificate. You will lose edit access. This can&apos;t be undone.
-            </Text>
+            <Text className="text-xs font-semibold text-primary uppercase tracking-wider mb-1"><T k="auto.150e114f34">{"Warning: Irreversible action"}</T></Text>
+            <Text className="text-xs text-text leading-5"><T k="licensing.transferWarning">{"The new owner will control this idea, its licenses and its certificate. You will lose edit access. This can't be undone."}</T></Text>
           </View>
         </View>
       </View>
 
       {/* New owner picker */}
       <View>
-        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5">
-          New Owner
-        </Text>
+        <Text className="text-xs uppercase tracking-wider text-muted font-medium mb-1.5"><T k="auto.2d5fff4c8a">{"New Owner"}</T></Text>
         <Pressable
           onPress={() => setPickerVisible(true)}
           disabled={Boolean(timelineStatus)}
@@ -163,11 +155,11 @@ export function TransferForm({
           ) : (
             <View className="flex-row items-center">
               <Users size={18} color="#A39B8F" />
-              <Text className="text-sm text-muted ml-2">Choose new owner</Text>
+              <Text className="text-sm text-muted ml-2"><T k="auto.0b7cd20de5">{"Choose new owner"}</T></Text>
             </View>
           )}
           {!timelineStatus && (
-            <Text className="text-xs font-semibold text-primary">Change</Text>
+            <Text className="text-xs font-semibold text-primary"><T k="auto.64fbd995d3">{"Change"}</T></Text>
           )}
         </Pressable>
         <TextInput
@@ -182,9 +174,7 @@ export function TransferForm({
           className="p-3 rounded-xl bg-surface border border-border text-xs text-text font-mono mt-2"
         />
         {isBackendLive && manualDid.trim() && !isValidDidKey(manualDid.trim()) ? (
-          <Text className="text-xs text-rose-400 mt-1">
-            Enter a valid Ed25519 did:key.
-          </Text>
+          <Text className="text-xs text-rose-400 mt-1"><T k="auto.7164fec538">{"Enter a valid Ed25519 did:key."}</T></Text>
         ) : null}
       </View>
 
@@ -197,15 +187,11 @@ export function TransferForm({
               onPress={() => router.back()}
               className="mt-4 w-full py-3 rounded-xl bg-surface border border-border/80 items-center justify-center active:bg-surface/50"
             >
-              <Text className="text-xs font-semibold text-text">
-                Return to project
-              </Text>
+              <Text className="text-xs font-semibold text-text"><T k="auto.c518ecd2ee">{"Return to project"}</T></Text>
             </Pressable>
           ) : (
             <View className="mt-2 items-center">
-              <Text className="text-xs text-muted">
-                Transferring ownership. Record is pending ledger consensus...
-              </Text>
+              <Text className="text-xs text-muted"><T k="auto.0c573cd981">{"Transferring ownership. Record is pending ledger consensus..."}</T></Text>
             </View>
           )}
         </View>
@@ -229,9 +215,7 @@ export function TransferForm({
             {submitting ? (
               <ActivityIndicator size="small" color="#EF4444" />
             ) : (
-              <Text className="text-sm font-semibold text-red-400">
-                Transfer rights
-              </Text>
+              <Text className="text-sm font-semibold text-red-400"><T k="licensing.transferRights">{"Transfer rights"}</T></Text>
             )}
           </Pressable>
         </>

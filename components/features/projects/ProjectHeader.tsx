@@ -1,3 +1,4 @@
+import { T } from '@/components/ui/T';
 import React from "react";
 import { View, Text } from "react-native";
 import { BadgeCheck } from "lucide-react-native";
@@ -190,9 +191,7 @@ export function ProjectHeaderBlock({ project }: { project: Project }) {
               typography.labelMd,
               { color: colors.primary, flexShrink: 1 },
             ]}
-          >
-            Bigt-AI Ledger
-          </Text>
+          ><T k="auto.20b0d6adf8">{"Bigt-AI Ledger"}</T></Text>
         </View>
       </View>
     </View>
