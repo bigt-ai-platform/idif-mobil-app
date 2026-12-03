@@ -2,7 +2,7 @@
   "expo": {
     "name": "IDIF",
     "slug": "idif",
-    "version": "1.0.14",
+    "version": "1.0.15",
     "orientation": "portrait",
     "icon": "./assets/logo.png",
     "userInterfaceStyle": "dark",
@@ -16,7 +16,7 @@
     },
     "android": {
       "package": "com.idif.app",
-      "versionCode": 1000014,
+      "versionCode": 1000015,
       "allowBackup": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/logo.png",
