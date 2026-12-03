@@ -89,10 +89,22 @@ function updateFilePath(versionCode: number): string {
 }
 
 /**
+ * A stalled CDN must not leave the UI on “Installing…” forever. A 61 MB APK
+ * over a slow link can legitimately take a few minutes; anything beyond this
+ * is treated as a failure and the user can retry.
+ */
+export const UPDATE_DOWNLOAD_TIMEOUT_MS = 5 * 60_000;
+
+export type UpdateProgress = (fraction: number) => void;
+
+/**
  * Download and install one update. The APK's own signature is verified by
  * Android at install time; the MD5 check catches a truncated/cached download.
  */
-export async function downloadAndInstall(manifest: OtaManifest): Promise<void> {
+export async function downloadAndInstall(
+  manifest: OtaManifest,
+  onProgress?: UpdateProgress,
+): Promise<void> {
   if (Platform.OS !== 'android') {
     throw new Error('APK installation is only available on Android.');
   }
@@ -102,10 +114,43 @@ export async function downloadAndInstall(manifest: OtaManifest): Promise<void> {
   const fileUri = updateFilePath(manifest.versionCode);
   await FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => undefined);
 
-  const result = await FileSystem.downloadAsync(manifest.url, fileUri, {
-    // The release bucket is public-read; a cache-buster keeps CDNs honest.
-    headers: { 'cache-control': 'no-cache' },
-  });
+  const download = FileSystem.createDownloadResumable(
+    manifest.url,
+    fileUri,
+    {
+      // The release bucket is public-read; a cache-buster keeps CDNs honest.
+      headers: { 'cache-control': 'no-cache' },
+    },
+    (progress) => {
+      if (progress.totalBytesExpectedToWrite > 0) {
+        onProgress?.(
+          Math.min(1, progress.totalBytesWritten / progress.totalBytesExpectedToWrite),
+        );
+      }
+    },
+  );
+
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    void download.cancelAsync().catch(() => undefined);
+  }, UPDATE_DOWNLOAD_TIMEOUT_MS);
+
+  let result: Awaited<ReturnType<typeof download.downloadAsync>>;
+  try {
+    result = await download.downloadAsync();
+  } finally {
+    clearTimeout(timer);
+  }
+
+  if (timedOut) {
+    await FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => undefined);
+    throw new Error('Update download timed out. Try again on a stable connection.');
+  }
+  if (!result) {
+    await FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => undefined);
+    throw new Error('Update download was cancelled.');
+  }
   if (result.status !== 200) {
     await FileSystem.deleteAsync(fileUri, { idempotent: true }).catch(() => undefined);
     throw new Error(`Download failed (HTTP ${result.status}).`);
@@ -120,6 +165,7 @@ export async function downloadAndInstall(manifest: OtaManifest): Promise<void> {
     }
   }
 
+  onProgress?.(1);
   const contentUri = await FileSystem.getContentUriAsync(fileUri);
   try {
     await IntentLauncher.startActivityAsync('android.intent.action.VIEW', {

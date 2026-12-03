@@ -15,6 +15,8 @@ export interface AppUpdateState {
   current: CurrentVersion;
   checking: boolean;
   installing: boolean;
+  /** Download progress 0..1 while installing, otherwise null. */
+  progress: number | null;
   lastCheck: UpdateCheck | null;
   check: (manual?: boolean) => Promise<void>;
   install: (manifest: OtaManifest) => Promise<void>;
@@ -25,13 +27,15 @@ export function useAppUpdate(): AppUpdateState {
   const [current, setCurrent] = useState<CurrentVersion>(() => getCurrentVersion());
   const [checking, setChecking] = useState(false);
   const [installing, setInstalling] = useState(false);
+  const [progress, setProgress] = useState<number | null>(null);
   const [lastCheck, setLastCheck] = useState<UpdateCheck | null>(null);
 
   const install = useCallback(
     async (manifest: OtaManifest) => {
       setInstalling(true);
+      setProgress(0);
       try {
-        await downloadAndInstall(manifest);
+        await downloadAndInstall(manifest, setProgress);
       } catch (error) {
         Alert.alert(
           t('updates.failed', 'Update failed'),
@@ -39,6 +43,7 @@ export function useAppUpdate(): AppUpdateState {
         );
       } finally {
         setInstalling(false);
+        setProgress(null);
       }
     },
     [t],
@@ -101,7 +106,7 @@ export function useAppUpdate(): AppUpdateState {
     [checking, installing, install, t],
   );
 
-  return { current, checking, installing, lastCheck, check, install };
+  return { current, checking, installing, progress, lastCheck, check, install };
 }
 
 /** Silent check after first paint; prompts only when a newer APK exists. */

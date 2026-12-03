@@ -44,7 +44,7 @@ export default function SettingsScreen() {
   const { t } = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { current, checking, installing, check } = useAppUpdate();
+  const { current, checking, installing, progress, check } = useAppUpdate();
   const {
     previewEscrow,
     setPreviewEscrow,
@@ -175,7 +175,9 @@ export default function SettingsScreen() {
                 checking
                   ? t("updates.checking", "Checking…")
                   : installing
-                    ? t("updates.installing", "Installing…")
+                    ? `${t("updates.installing", "Installing…")}${
+                        progress !== null ? ` ${Math.round(progress * 100)}%` : ""
+                      }`
                     : t("updates.check", "Check for updates")
               }
               onPress={() => void check(true)}
