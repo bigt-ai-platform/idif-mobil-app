@@ -285,7 +285,7 @@ export default function PublishReviewScreen() {
         label={
           submitting
             ? "Publishing…"
-            : `Publish to Ledger (${draft.feeTokens || fee.tokens} tokens) →`
+            : `Publish to Ledger`
         }
         secondaryLabel="Save Draft & Exit"
         onSecondaryPress={() => router.back()}
@@ -310,7 +310,7 @@ export default function PublishReviewScreen() {
         ref={sheetRef}
         title="Publish to blockchain"
         description="Unlock your wallet key with your device credential before signing this record."
-        summary={`Publish “${draft.title}” as ${draft.protection?.replace("-", " ") || "timestamp only"} for ${draft.feeTokens || fee.tokens} tokens. This can't be undone.`}
+        summary={`Publish “${draft.title}” as ${draft.protection?.replace("-", " ") || "timestamp only"}. This can't be undone.`}
         confirmLabel="Continue to wallet unlock"
         cancelLabel="Keep editing"
         onConfirm={async () => {
