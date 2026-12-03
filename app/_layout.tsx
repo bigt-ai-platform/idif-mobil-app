@@ -69,7 +69,9 @@ export default function RootLayout() {
   const resumeFromBackground = useAuthStore((s) => s.resumeFromBackground);
   const hydrateWallet = useWalletStore((s) => s.hydrate);
   const lockWalletFile = useWalletStore((s) => s.lock);
-  const segments = useSegments();
+  // `useSegments()` is a union of per-route tuples under typed routes, so
+  // index access is not valid for every member. Normalise it to a plain list.
+  const segments = useSegments() as string[];
   const pathname = usePathname();
   const router = useRouter();
   const isReady = fontsLoaded;
@@ -148,7 +150,7 @@ export default function RootLayout() {
   useEffect(() => {
     if (!isReady || !hasHydrated) return;
 
-    const top = segments[0] as string | undefined;
+    const top = segments[0];
     const inAuthGroup = top === '(auth)';
     const inOnboardingGroup = top === '(onboarding)';
     const isUiKit = top === 'ui-kit' && DEV_TOOLS_ENABLED;
@@ -159,7 +161,7 @@ export default function RootLayout() {
     const isPublicContent =
       top === 'proof' ||
       (top === 'funding' &&
-        ['campaign', 'support', 'backers'].includes(segments[1] as string));
+        ['campaign', 'support', 'backers'].includes(segments[1] ?? ''));
     const isPublicLink =
       top === 'join' || top === 'c' || top === 'verify' || isPublicContent;
     const isSplash = pathname === '/';
